@@ -1,0 +1,13 @@
+{
+  "source_path": "C:\\Users\\Ejimk\\Desktop\\product-search\\docs\\API_CONTRACT.md",
+  "type": "SPEC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "V1 API Contract",
+  "summary": "Defines the V1 API contract: authentication approach, fit-profile CRUD, fit evaluation and extraction endpoints with request/response schemas and API principles.",
+  "scope": ["fit profiles", "product fit evaluation", "extraction", "authentication", "API principles"],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null,
+  "notes": ""
+}

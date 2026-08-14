@@ -1,0 +1,13 @@
+{
+  "source_path": "C:\\Users\\Ejimk\\Desktop\\product-search\\.gsd\\CODEBASE.md",
+  "type": "DOC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Codebase Map",
+  "summary": "Auto-generated repository file map listing 33 files across root, docs, and packages/types directories.",
+  "scope": ["repository structure", "docs", "packages/types"],
+  "cross_refs": ["docs/API_CONTRACT.md", "docs/ARCHITECTURE_DIAGRAM.mmd", "docs/ARCHITECTURE.md", "docs/DATA_MODEL.md", "docs/DECISIONS.md", "docs/EXTRACTION.md", "docs/FIT_ENGINE.md", "docs/README.md", "docs/V1_PLAN.md", "docs/Fit-Aware Shopping — V1 Implementation Handoff.md", "packages/types/README.md"],
+  "locked": false,
+  "precedence": null,
+  "notes": ""
+}

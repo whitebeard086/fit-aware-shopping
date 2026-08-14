@@ -1,0 +1,13 @@
+{
+  "source_path": "C:\\Users\\Ejimk\\Desktop\\product-search\\docs\\Fit-Aware Shopping — V1 Implementation Handoff.md",
+  "type": "DOC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Fit-Aware Shopping — V1 Codex Implementation Handoff",
+  "summary": "Implementation handoff defining V1 of a browser-first clothing fit evaluation system: scope, package structure, fit engine, extraction, API, and milestones.",
+  "scope": ["fit evaluation", "browser extension", "fit engine", "canonical measurements", "fit profile", "marketplace extraction", "API", "NestJS", "Prisma", "Redis", "BullMQ", "Playwright", "WXT", "React"],
+  "cross_refs": ["README.md", "ARCHITECTURE.md", "ARCHITECTURE_DIAGRAM.mmd", "DATA_MODEL.md", "DECISIONS.md", "EXTRACTION.md", "FIT_ENGINE.md", "API_CONTRACT.md", "V1_PLAN.md"],
+  "locked": false,
+  "precedence": null,
+  "notes": ""
+}

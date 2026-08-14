@@ -1,0 +1,13 @@
+{
+  "source_path": "C:\\Users\\Ejimk\\Desktop\\product-search\\.gsd\\phases\\01-m001\\01-01-PLAN.md",
+  "type": "SPEC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "S01: Monorepo foundation + domain types",
+  "summary": "Phase plan for milestone M001 slice S01: stand up Nx 23 + pnpm monorepo and packages/types domain model with module-boundary isolation.",
+  "scope": ["Nx 23 monorepo", "pnpm workspace", "packages/types", "domain types", "MeasurementType", "FitProfile", "ProductSize", "FitEvaluation", "module-boundary lint"],
+  "cross_refs": ["docs/DATA_MODEL.md", "ADR-004"],
+  "locked": false,
+  "precedence": null,
+  "notes": ""
+}

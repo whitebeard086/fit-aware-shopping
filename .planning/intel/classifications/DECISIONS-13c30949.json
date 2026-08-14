@@ -1,0 +1,13 @@
+{
+  "source_path": "C:\\Users\\Ejimk\\Desktop\\product-search\\docs\\DECISIONS.md",
+  "type": "ADR",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Architecture Decisions",
+  "summary": "Collection of ten architecture decisions: browser-first V1, TypeScript monorepo, NestJS backend, deterministic fit engine, and related choices.",
+  "scope": ["browser extension", "TypeScript monorepo", "NestJS API", "fit engine", "LLM extraction fallback", "marketplace adapters", "BullMQ/Redis", "PostgreSQL", "raw and normalized data", "fit score and confidence"],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null,
+  "notes": ""
+}

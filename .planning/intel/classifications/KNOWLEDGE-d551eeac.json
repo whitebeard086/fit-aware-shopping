@@ -1,0 +1,13 @@
+{
+  "source_path": "C:\\Users\\Ejimk\\Desktop\\product-search\\.gsd\\KNOWLEDGE.md",
+  "type": "DOC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Project Knowledge",
+  "summary": "Append-only register template for project-specific rules, patterns, and lessons learned.",
+  "scope": ["rules", "patterns", "lessons learned", "project knowledge"],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null,
+  "notes": ""
+}

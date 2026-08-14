@@ -1,0 +1,13 @@
+{
+  "source_path": "C:\\Users\\Ejimk\\Desktop\\product-search\\docs\\ARCHITECTURE.md",
+  "type": "ADR",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "V1 Software Architecture",
+  "summary": "Describes the V1 system architecture: browser extension, web app, NestJS API, worker, fit engine, and data layer with data flows, security, and observability.",
+  "scope": ["browser extension", "Web app", "NestJS API", "Node worker", "fit engine", "measurement parser", "PostgreSQL", "Redis", "object storage", "BullMQ", "Playwright"],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null,
+  "notes": "MANIFEST_TYPE (ADR) treated as authoritative; skipped heuristic classification. No status field present in source, so locked=false. Content reads as a system architecture/spec; manifest type overrides."
+}

@@ -1,0 +1,13 @@
+{
+  "source_path": "C:\\Users\\Ejimk\\Desktop\\product-search\\.gsd\\phases\\01-m001\\01-CONTEXT.md",
+  "type": "DOC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "M001: Domain Foundation",
+  "summary": "Milestone context for M001 Domain Foundation: proving a pure TypeScript fit engine with canonical measurement normalization, deterministic scoring, and zero infrastructure dependencies.",
+  "scope": ["Fit-Aware Shopping", "fit engine", "measurement normalization", "FitProfile", "Product", "ProductSize", "FitEvaluation", "packages/types", "packages/measurements", "packages/fit-engine"],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null,
+  "notes": ""
+}

@@ -1,0 +1,13 @@
+{
+  "source_path": "C:\\Users\\Ejimk\\Desktop\\product-search\\docs\\EXTRACTION.md",
+  "type": "SPEC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "V1 Product and Size-Chart Extraction",
+  "summary": "Specifies layered extraction pipeline: marketplace extraction, normalization, validation, fit evaluation, LLM fallback, caching.",
+  "scope": ["product extraction", "size charts", "marketplace adapter", "normalization", "validation", "fit evaluation", "LLM fallback", "caching", "test fixtures"],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null,
+  "notes": ""
+}

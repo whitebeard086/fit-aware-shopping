@@ -1,0 +1,13 @@
+{
+  "source_path": "C:\\Users\\Ejimk\\Desktop\\product-search\\.gsd\\PROJECT.md",
+  "type": "DOC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Fit-Aware Shopping",
+  "summary": "Project overview for a browser-first clothing fit evaluation system: extension detects marketplace product pages, a deterministic engine scores sizes against the user's fit profile.",
+  "scope": ["fit evaluation", "browser extension", "size chart extraction", "deterministic fit engine", "fit profile", "marketplace adapters", "Gemini vision", "NestJS API", "Next.js web app", "Postgres/Prisma", "Docker"],
+  "cross_refs": [".gsd/REQUIREMENTS.md", "docs/", "ADR-004", "ADR-005", "ADR-006", "ADR-009", "ADR-010"],
+  "locked": false,
+  "precedence": null,
+  "notes": ""
+}

@@ -1,0 +1,13 @@
+{
+  "source_path": "C:\\Users\\Ejimk\\Desktop\\product-search\\docs\\FIT_ENGINE.md",
+  "type": "SPEC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "V1 Fit Engine Specification",
+  "summary": "Specification for a deterministic fit engine scoring garment measurements against a FitProfile to recommend a size.",
+  "scope": ["fit engine", "FitProfile", "garment measurements", "size recommendation", "fit score", "confidence", "unit conversion", "fit categories"],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null,
+  "notes": ""
+}

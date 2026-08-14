@@ -1,0 +1,13 @@
+{
+  "source_path": "C:\\Users\\Ejimk\\Desktop\\product-search\\docs\\README.md",
+  "type": "DOC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Fit-Aware Shopping — V1 Implementation Context",
+  "summary": "Implementation context for V1 of a browser-extension fit-check tool: scope, recommended architecture, and principles for fit-aware shopping.",
+  "scope": ["Chrome/Edge browser extension", "React + TypeScript", "WXT", "NestJS API", "PostgreSQL", "Prisma", "Redis", "BullMQ", "Playwright", "deterministic fit engine", "vision LLM fallback", "body/fit profile", "size-chart extraction", "fit scoring", "confidence scoring", "Temu"],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null,
+  "notes": ""
+}

@@ -1,0 +1,13 @@
+{
+  "source_path": "C:\\Users\\Ejimk\\Desktop\\product-search\\.gsd\\REQUIREMENTS.md",
+  "type": "PRD",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Requirements",
+  "summary": "Project capability contract: fit profiles, deterministic explainable fit engine, canonical size-chart normalization, marketplace extraction (Temu first), extension UX, and V1 hardening.",
+  "scope": ["fit profiles", "fit evaluation engine", "size chart normalization", "browser extension", "marketplace adapters (Temu)", "Redis", "BullMQ", "Postgres", "Docker Compose", "authentication/JWT"],
+  "cross_refs": ["ADR-001", "ADR-007"],
+  "locked": false,
+  "precedence": null,
+  "notes": ""
+}

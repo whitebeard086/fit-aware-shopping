@@ -1,0 +1,13 @@
+{
+  "source_path": "C:\\Users\\Ejimk\\Desktop\\product-search\\.gsd\\phases\\01-m001\\01-01-RESEARCH.md",
+  "type": "DOC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "S01 Research — Monorepo foundation + domain types",
+  "summary": "Research and implementation plan for the S01 monorepo foundation: Nx 23 workspace scaffold, tooling version pins, and the packages/types domain library.",
+  "scope": ["Nx 23 workspace", "packages/types", "domain types", "pnpm", "tooling version pins", "module-boundary isolation"],
+  "cross_refs": ["docs/DATA_MODEL.md", "docs/ARCHITECTURE.md", "docs/DECISIONS.md", "docs/FIT_ENGINE.md", "docs/Fit-Aware Shopping — V1 Implementation Handoff.md", "ADR-002", "ADR-004"],
+  "locked": false,
+  "precedence": null,
+  "notes": ""
+}

@@ -1,0 +1,13 @@
+{
+  "source_path": "C:\\Users\\Ejimk\\Desktop\\product-search\\docs\\DATA_MODEL.md",
+  "type": "SPEC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "V1 Data Model",
+  "summary": "Defines the V1 data model: measurement types, fit profiles, product sizes, fit evaluation, units, and persistence guidance.",
+  "scope": ["measurement types", "fit profile", "product", "product size", "fit evaluation", "units", "persistence"],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null,
+  "notes": ""
+}
