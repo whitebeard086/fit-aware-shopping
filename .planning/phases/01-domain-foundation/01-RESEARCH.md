@@ -498,13 +498,15 @@ it.each(PURE_PACKAGES)('%s imports no infrastructure code', (pkg) => {
 | A10 | `Array.prototype.sort` stability should not be relied on; total-order comparator required (ES2019 mandates stable sort, but cross-engine determinism demands full ordering) | Pitfall 3 | Minor — total-order comparator is correct regardless |
 | A11 | Demo runs as `tools/demo.mjs` on built dist with plain node | Pattern structure / S05 | If the user prefers a TS script, tsx (a devDep) or a dedicated tsconfig is needed |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Plateau semantics (A1) — highest-impact.** The locked decisions don't explicitly resolve "full score across the whole acceptable range" vs "linear from target". Recommendation: adopt the plateau model (Pattern 1); it matches FIT_ENGINE.md verbatim. The planner should state it in PLAN.md and add a boundary test (measurement exactly at acceptable max → 1.0).
-2. **Empty-overlap scoring (A2).** D-02 defines overlap midpoint but not the no-overlap case. Recommendation: nearest-edge scoring (Pattern 2) — deterministic, monotonic, explainable.
-3. **Confidence weighting (A6) — the agent's discretion item.** Recommendation: plain availability ratio per size; revisit weighting in Phase 5 when extraction-quality variance exists (D-07 notes Phase 1 has fixture data only).
-4. **Demo script placement.** Recommendation: `tools/demo.mjs` importing built dist (zero-dep, isolation-proof, run twice to demonstrate determinism). Alternative if the user wants TS: add tsx as a root devDep.
-5. **T05 scope.** The git log shows the S01 baseline (types + workspace) is already committed (`375c5aa`); T05 likely reduces to "verify green baseline + commit phase artifacts" — planner should not plan a redundant scaffold commit.
+> All five questions were resolved during planning; the adopted resolution is inline on each. Each resolution is pinned by the plan tasks cited.
+
+1. **Plateau semantics (A1) — highest-impact. (RESOLVED → plateau model adopted.)** The locked decisions don't explicitly resolve "full score across the whole acceptable range" vs "linear from target". Recommendation: adopt the plateau model (Pattern 1); it matches FIT_ENGINE.md verbatim. The planner should state it in PLAN.md and add a boundary test (measurement exactly at acceptable max → 1.0). **Adopted:** full score 1.0 across the acceptable plateau with linear falloff to 0 at the tolerance edge (D-01 + FIT_ENGINE.md). Pinned by 01-03 Task 1 Tests 1-2.
+2. **Empty-overlap scoring (A2). (RESOLVED → nearest-edge scoring.)** D-02 defines overlap midpoint but not the no-overlap case. Recommendation: nearest-edge scoring (Pattern 2) — deterministic, monotonic, explainable. **Adopted:** empty overlap scores the nearest seller-range edge (A2). Pinned by 01-03 Task 1 Test 4.
+3. **Confidence weighting (A6) — the agent's discretion item. (RESOLVED → plain availability ratio per size.)** Recommendation: plain availability ratio per size; revisit weighting in Phase 5 when extraction-quality variance exists (D-07 notes Phase 1 has fixture data only). **Adopted:** plain availability ratio (A6) within the D-08 thresholds. Pinned by 01-04 Task 1 Tests 3-4.
+4. **Demo script placement. (RESOLVED → `tools/demo.mjs` on built dist.)** Recommendation: `tools/demo.mjs` importing built dist (zero-dep, isolation-proof, run twice to demonstrate determinism). Alternative if the user wants TS: add tsx as a root devDep. **Adopted:** `tools/demo.mjs` importing built dist (A11). Pinned by 01-05 Task 1 (byte-identical double-run determinism proof).
+5. **T05 scope. (RESOLVED → verification + workspace wiring only, no redundant scaffold commit.)** The git log shows the S01 baseline (types + workspace) is already committed (`375c5aa`); T05 likely reduces to "verify green baseline + commit phase artifacts" — planner should not plan a redundant scaffold commit. **Adopted:** T05 = verify green baseline + pre-register Wave 2 tsconfig references, per 01-01 Task 3.
 
 ## Environment Availability
 
