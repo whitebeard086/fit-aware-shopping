@@ -1,0 +1,47 @@
+flowchart TB
+    U[User]
+
+    subgraph Browser[User Browser]
+        MARKET[Marketplace Product Page]
+        EXT[WXT + React Extension]
+        WEB[Next.js Web App]
+    end
+
+    subgraph App[Application]
+        API[NestJS API]
+        FIT[Pure TypeScript Fit Engine]
+        MEAS[Measurement Parser + Normalizer]
+        QUEUE[BullMQ]
+        WORKER[Node Worker]
+        PW[Playwright Adapter]
+        AI[Vision LLM Adapter]
+    end
+
+    subgraph Storage[Storage]
+        PG[(PostgreSQL)]
+        REDIS[(Redis)]
+        OBJ[(S3-compatible Object Storage)]
+    end
+
+    U --> MARKET
+    U --> WEB
+    MARKET --> EXT
+
+    EXT --> API
+    WEB --> API
+
+    API --> MEAS
+    API --> FIT
+    API --> PG
+    API --> QUEUE
+
+    QUEUE --> REDIS
+    REDIS --> WORKER
+
+    WORKER --> PW
+    WORKER --> AI
+    WORKER --> MEAS
+    WORKER --> PG
+    WORKER --> OBJ
+
+    PW --> MARKET
