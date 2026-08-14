@@ -31,8 +31,14 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. The same profile + product input always produces the same output — determinism is repeatable across runs.
   3. Raw seller labels normalize to canonical cm ranges (e.g. `"XL: Bust 45-47\", Length 30.5\", Shoulder 18\""` → canonical cm ranges with diagnostics); ambiguous units are rejected with explicit diagnostics; raw source values are retained.
   4. Missing measurements are reported `unavailable` (never a silent match) and, when trust is too low, the evaluation returns an explicit insufficient-data outcome with no invented recommendation.
-  5. `nx run-many -t typecheck build test lint` passes, and the module-boundary gate blocks any infra import (NestJS, Prisma, Redis, BullMQ, Playwright, LLM SDKs) into `packages/types` / `packages/measurements` / `packages/fit-engine` — proving ADR-004 isolation.
-**Plans**: TBD
+   5. `nx run-many -t typecheck build test lint` passes, and the module-boundary gate blocks any infra import (NestJS, Prisma, Redis, BullMQ, Playwright, LLM SDKs) into `packages/types` / `packages/measurements` / `packages/fit-engine` — proving ADR-004 isolation.
+**Plans**: 5 plans
+Plans:
+- [ ] 01-01-PLAN.md — S01 remainder: module-boundary gate (T03), fast-check + types smoke (Wave 0), baseline verification + wiring (T05)
+- [ ] 01-02-PLAN.md — S02: @fit/measurements canonical normalization (convert, labels, normalize, tolerant parser, R003 end-to-end)
+- [ ] 01-03-PLAN.md — S03: @fit/fit-engine scoring core (config, combined bounds, plateau+falloff, rank, weighted score)
+- [ ] 01-04-PLAN.md — S04: confidence/insufficient-data + evaluate() orchestrator + T04 smoke spec
+- [ ] 01-05-PLAN.md — S05: determinism/monotonicity property tests, isolation audit, tools/demo.mjs
 
 ### Phase 2: API
 **Goal**: A NestJS API serves fit-profile CRUD and fit evaluation with persistence (Prisma/Postgres), email+password JWT auth, and a local Docker Compose runtime — the backend the extension and web app call.
