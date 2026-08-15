@@ -5,14 +5,9 @@
  * Never relies on Array.prototype.sort stability (Pitfall 3).
  */
 
-/**
- * Confidence levels for fit evaluation.
- *
- * This is a local placeholder (Wave 2). Plan 01-04 (Wave 3) will export
- * the canonical type from confidence.ts and this file will be updated
- * to import it.
- */
-export type ConfidenceLevel = 'high' | 'medium' | 'low' | 'insufficient';
+import type { ConfidenceLevel } from './confidence.js';
+
+export type { ConfidenceLevel } from './confidence.js';
 
 /**
  * Rank mapping for confidence levels.
