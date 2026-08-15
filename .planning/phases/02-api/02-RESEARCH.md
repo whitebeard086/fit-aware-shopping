@@ -44,7 +44,7 @@
 | ID | Description | Research Support |
 |----|-------------|------------------|
 | R001 | Users can create, read, update, delete fit profiles (per-measurement min/max and/or target, tolerance, weight, required; garment category; preferred fit; display unit) | REST controller + DTO validation (§Architecture Patterns) over Prisma `FitProfile` model with `requirements` JSON column (§Persistence), `@default(uuid())` ids (D-08), cm-canonical storage with boundary conversion (D-09) |
-| R006 | Evaluation works without authentication (inline profile); saving profiles requires email+password identity with JWT; stored profiles private per user; LLM credentials never reach the extension | Auth module with `POST /v1/auth/register` + `/v1/auth/login` returning JWT (D-04/D-05), `AuthGuard` + `@Public()` for anonymous evaluate (D-06), ownership checks in profile service; no LLM SDKs anywhere in the app (module-boundary gate) |
+| R006 | Evaluation works without authentication (inline profile); saving profiles requires email+password identity with JWT; stored profiles private per user; LLM credentials never reach the extension | Auth module with `POST /v1/auth/register` + `/v1/auth/login` returning JWT (D-04/D-05), `AuthGuard` + `@OptionalAuth()` for anonymous evaluate (checker finding — NOT `@Public()`, which would skip the guard and leave `request.user` undefined; D-06), ownership checks in profile service; no LLM SDKs anywhere in the app (module-boundary gate) |
 | R013 | All backend services run in Docker Compose on the local PC; extension targets localhost; no hosted infrastructure | Compose file with `api` + `postgres` services, `healthcheck` + `depends_on: condition: service_healthy`, `/v1/health` endpoint, CORS for `localhost` + `chrome-extension://` origins (§Docker Compose) |
 </phase_requirements>
 
@@ -206,7 +206,7 @@ flowchart TB
     end
 ```
 
-Data flow for the primary use case (anonymous evaluate): extension sends `{ product, sizes: StructuredSizeRow[] }` → `ValidationPipe` rejects malformed payloads (400/422) → `FitService.evaluate` calls `normalizeChart(sizes)` → if `result.fail` throw 422 `UNPARSEABLE_CHART` (D-03) → map `NormalizedSize[]` → `ProductSize[]` (cm) → build `Product` from metadata → call `evaluate(profile, product, sizes)` (deterministic, D-10 stateless) → merge normalization diagnostics into `warnings[]` (D-02) → return `FitEvaluation`-shaped response. Authenticated evaluate adds a `fitProfileId` branch: `AuthGuard` verifies JWT, service loads the profile with `where: { id, userId }` (D-06 ownership).
+Data flow for the primary use case (anonymous evaluate): extension sends `{ product, sizes: StructuredSizeRow[] }` → `ValidationPipe` rejects malformed payloads (400/422) → `FitService.evaluate` calls `normalizeChart(sizes)` → if `result.fail` throw 422 `UNPARSEABLE_CHART` (D-03) → map `NormalizedSize[]` → `ProductSize[]` (cm) → build `Product` from metadata → call `evaluate(profile, product, sizes)` (deterministic, D-10 stateless) → merge normalization diagnostics into `warnings[]` (D-02) → return `FitEvaluation`-shaped response. Authenticated evaluate adds a `fitProfileId` branch: the route is `@OptionalAuth()` (checker finding — NOT `@Public()`, which would skip the guard entirely and leave `request.user` undefined) so a present Bearer token is verified while anonymous calls pass; `fit.service` is the enforcement point — it throws 401 `AUTH_REQUIRED` when `fitProfileId` arrives without a `userSub`, then loads the profile with `where: { id, userId }` (D-06 ownership).
 
 ### Recommended Project Structure
 
@@ -299,9 +299,9 @@ bootstrap();
 
 ### Pattern 2: Auth — email+password, JWT access + refresh, @Public() guard
 
-**What:** `POST /v1/auth/register` and `POST /v1/auth/login` (D-04) hash passwords with argon2id and return `{ accessToken, refreshToken }` (D-05). A hand-rolled `AuthGuard` (docs pattern, no Passport) verifies the Bearer token via `JwtService.verifyAsync`, sets `request.user`, and a `@Public()` decorator marks the anonymous endpoints (evaluate, register, login, health).
+**What:** `POST /v1/auth/register` and `POST /v1/auth/login` (D-04) hash passwords with argon2id and return `{ accessToken, refreshToken }` (D-05). A hand-rolled `AuthGuard` (docs pattern, no Passport) verifies the Bearer token via `JwtService.verifyAsync`, sets `request.user`, and a `@Public()` decorator marks the anonymous endpoints (register, login, health). NOTE (checker finding): the evaluate route is NOT `@Public()` — it uses `@OptionalAuth()`, an extended guard branch (plan 02-04): a present Bearer token is verified (invalid/expired -> 401), an absent header passes with `request.user` undefined, and `fit.service` is the enforcement point for the `fitProfileId` path (401 `AUTH_REQUIRED` when `fitProfileId` arrives without a `userSub`).
 
-**When to use:** All profile routes + `fitProfileId` evaluate require the guard; anonymous inline evaluate is `@Public()`.
+**When to use:** All profile routes + `fitProfileId` evaluate require the guard; anonymous inline evaluate is `@OptionalAuth()` (not `@Public()`) — the guard admits the anonymous call but still verifies a present Bearer token, and the service rejects `fitProfileId` without a user (401 `AUTH_REQUIRED`).
 
 **Example (guard — Source: docs.nestjs.com/security/authentication):**
 ```typescript
@@ -827,7 +827,7 @@ export class HealthController {
 
 | Req ID | Behavior | Test Type | Automated Command | File Exists? |
 |--------|----------|-----------|-------------------|-------------|
-| R001 | Profile CRUD: create/list/get/patch/delete happy path + 404 + ownership 403 | integration (supertest vs test DB) | `nx test api --testPathPattern=e2e` | ❌ Wave 0 |
+| R001 | Profile CRUD: create/list/get/patch/delete happy path + 404 + ownership 403 | integration (supertest vs test DB) | `nx test api -- src/app/fit-profiles/fit-profiles.e2e-spec.ts` | ❌ Wave 0 |
 | R001 | DTO validation rejects malformed profile (bad type union, missing required, negative values) | integration | same | ❌ Wave 0 |
 | R006 | register → argon2 hash stored (never plaintext); login → JWT; wrong password 401 | integration + unit | same | ❌ Wave 0 |
 | R006 | evaluate with `fitProfileId` requires auth; other user's profile → 403 | integration | same | ❌ Wave 0 |
