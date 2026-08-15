@@ -4,7 +4,13 @@
   "files": [],
   "references": [
     {
-      "path": "./packages/types/tsconfig.json"
+      "path": "./packages/types"
+    },
+    {
+      "path": "./packages/measurements"
+    },
+    {
+      "path": "./packages/fit-engine"
     }
   ],
   "compilerOptions": {}
