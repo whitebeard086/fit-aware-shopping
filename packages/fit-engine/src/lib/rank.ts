@@ -31,6 +31,7 @@ const SIZE_RANK_TABLE: Record<string, number> = {
   l: 3,
   xl: 4,
   xxl: 5,
+  '2xl': 5, // alias: 2XL == XXL
   '3xl': 6,
   '4xl': 7,
   '5xl': 8,
@@ -101,5 +102,9 @@ export function compareSizes(
 
   // Size order ascending (smaller size first)
   const sizeDiff = sizeOrder(a.label) - sizeOrder(b.label);
+  // WR-04: break hash collisions for unknown labels with lexicographic tiebreaker
+  if (sizeDiff === 0 && a.label !== b.label) {
+    return a.label < b.label ? -1 : 1;
+  }
   return sizeDiff;
 }
