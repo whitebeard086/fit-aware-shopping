@@ -45,3 +45,6 @@ export {
 
 // Normalization
 export { normalizeChart } from './lib/normalize.js';
+
+// Parser
+export { parseChartText } from './lib/parse.js';
