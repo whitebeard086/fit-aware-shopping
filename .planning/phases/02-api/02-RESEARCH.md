@@ -664,9 +664,11 @@ export class FitProfilesService {
   }
 
   async getOwnedProfile(id: string, userId: string) {
-    const p = await this.prisma.fitProfile.findUnique({ where: { id } });
+    // CHOSEN PATTERN (review finding): findFirst({ where: { id, userId } }) — fail-closed
+    // Returns null for both not-found and not-owner; caller always gets 404 PROFILE_NOT_FOUND
+    // NOT findUnique + compare (which reveals existence via 403 vs 404)
+    const p = await this.prisma.fitProfile.findFirst({ where: { id, userId } });
     if (!p) throw new NotFoundException({ code: 'PROFILE_NOT_FOUND' });
-    if (p.userId !== userId) throw new ForbiddenException({ code: 'NOT_OWNER' }); // D-06
     return p;
   }
 
