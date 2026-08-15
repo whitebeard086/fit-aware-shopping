@@ -75,6 +75,10 @@ export type StructuredSizeRow = {
     max?: number;
     /** Source unit as parsed: 'cm', 'in', or undefined if absent. */
     unit?: 'cm' | 'in';
+    /** Per-bound unit for min (when different from max — mixed-unit range). */
+    minUnit?: 'cm' | 'in';
+    /** Per-bound unit for max (when different from min — mixed-unit range). */
+    maxUnit?: 'cm' | 'in';
     /** Original label text from the chart. */
     rawLabel?: string;
     /** Original value text from the chart. */

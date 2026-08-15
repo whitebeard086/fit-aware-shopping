@@ -21,22 +21,21 @@ import type { MeasurementType } from '@fit/types';
 const LABEL_TABLE: Record<string, MeasurementType> = {
   bust: 'chest',
   chest: 'chest',
-  chestwidth: 'chest',
+  'chest width': 'chest',
   'across shoulder': 'shoulder',
   shoulder: 'shoulder',
-  shoulderwidth: 'shoulder',
-  bodylength: 'length',
-  shirtlength: 'length',
+  'shoulder width': 'shoulder',
+  'body length': 'length',
+  'shirt length': 'length',
   length: 'length',
-  armlength: 'sleeve',
-  sleevelength: 'sleeve',
+  'arm length': 'sleeve',
+  'sleeve length': 'sleeve',
   sleeve: 'sleeve',
   waist: 'waist',
   hip: 'hip',
   inseam: 'inseam',
   rise: 'rise',
   thigh: 'thigh',
-  legopening: 'leg_opening',
   'leg opening': 'leg_opening',
 };
 
@@ -49,8 +48,9 @@ const LABEL_TABLE: Record<string, MeasurementType> = {
 function normalizeLabelKey(label: string): string {
   return label
     .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, '') // strip punctuation
-    .replace(/\s+/g, '')         // strip whitespace
+    .replace(/-/g, ' ')           // hyphens → spaces
+    .replace(/[^a-z0-9\s]/g, '') // strip remaining punctuation
+    .replace(/\s+/g, ' ')        // normalize whitespace to single space
     .trim();
 }
 

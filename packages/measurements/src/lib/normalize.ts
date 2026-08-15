@@ -108,12 +108,20 @@ export function normalizeChart(rows: StructuredSizeRow[]): NormalizeResult {
 
       // Range row (min/max)
       if (measurement.min !== undefined && measurement.max !== undefined) {
-        // Check for mixed units (both units present and different)
-        // In the structured row, each measurement has one unit field,
-        // so mixed-unit ranges come from the parser emitting different units
-        // for min and max. We detect this by checking if the raw value
-        // contains range separators with different unit tokens.
-        // For structured rows, we accept the unit as-is and convert both bounds.
+        // Check for mixed units: per-bound units differ (parser detected different units
+        // for min and max, e.g. "45 cm - 47 in"). Never infer a unit silently (D-12).
+        const minUnit = measurement.minUnit ?? sourceUnit;
+        const maxUnit = measurement.maxUnit ?? sourceUnit;
+        if (minUnit !== maxUnit) {
+          const diag = errorDiagnostic(
+            MIXED_UNIT_RANGE,
+            `Mixed units in range: min=${minUnit}, max=${maxUnit} for "${measurement.label}"`,
+            rowRef,
+          );
+          sizeDiagnostics.push(diag);
+          allDiagnostics.push(diag);
+          continue;
+        }
 
         if (measurement.min <= 0 || measurement.max <= 0) {
           const diag = errorDiagnostic(
@@ -193,8 +201,12 @@ export function normalizeChart(rows: StructuredSizeRow[]): NormalizeResult {
       allDiagnostics.push(diag);
     }
 
-    // Add size-level diagnostics to the all-diagnostics list
-    allDiagnostics.push(...sizeDiagnostics);
+    // Add size-level diagnostics (only those not already in allDiagnostics)
+    for (const diag of sizeDiagnostics) {
+      if (!allDiagnostics.includes(diag)) {
+        allDiagnostics.push(diag);
+      }
+    }
 
     normalizedSizes.push({
       label: row.sizeLabel,
@@ -206,6 +218,6 @@ export function normalizeChart(rows: StructuredSizeRow[]): NormalizeResult {
   return {
     sizes: normalizedSizes,
     diagnostics: allDiagnostics,
-    fail: normalizedSizes.length === 0,
+    fail: normalizedSizes.every((s) => s.measurements.length === 0),
   };
 }
