@@ -12,7 +12,7 @@ export default [
       ]
   },
   {
-    files: ['*.ts', '*.tsx', '*.js', '*.jsx'],
+    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
     rules: {
       '@nx/enforce-module-boundaries': [
         'error',
@@ -23,7 +23,19 @@ export default [
             // since all projects will depend on this base file.
             '^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$',
           ],
-          depConstraints: [{ sourceTag: '*', onlyDependOnLibsWithTags: ['*'] }],
+          depConstraints: [
+            {
+              sourceTag: 'scope:pure',
+              onlyDependOnLibsWithTags: ['scope:pure'],
+              bannedExternalImports: [
+                '@nestjs/*', 'prisma', '@prisma/*', 'ioredis', 'redis', 'bullmq',
+                'playwright', '@playwright/*', 'wxt', '@wxt-dev/*', 'react',
+                '@google/genai', '@google/generative-ai',
+              ],
+            },
+            { sourceTag: 'scope:app', onlyDependOnLibsWithTags: ['scope:pure', 'scope:app'] },
+            { sourceTag: '*', onlyDependOnLibsWithTags: ['*'] },
+          ],
         },
       ],
     },
