@@ -1,0 +1,9 @@
+{
+  "name": "@fit/measurements",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/measurements/src",
+  "projectType": "library",
+  "tags": ["scope:pure"],
+  "// targets": "to see all targets run: nx show project measurements --web",
+  "targets": {}
+}
