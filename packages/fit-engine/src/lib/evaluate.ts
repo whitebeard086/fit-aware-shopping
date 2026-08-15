@@ -24,6 +24,7 @@ import { ENGINE_VERSION } from '@fit/types';
 import { completenessForSize, type ConfidenceLevel } from './confidence.js';
 import { DEFAULT_CONFIG, fitCategory, type EngineConfig, validateConfig } from './config.js';
 import { scoreForRequirement, weightedScore } from './scoring.js';
+import { combinedBounds } from './acceptable-range.js';
 import { compareSizes } from './rank.js';
 import { measurementLabel, warningForRangeDistance, warningForTargetDelta } from './warnings.js';
 
@@ -131,7 +132,10 @@ export function evaluate(
       if (result.status === 'close' || result.status === 'miss') {
         const label = measurementLabel(req.type);
         // Compute delta for explanation
-        const sellerVal = seller.value ?? ((seller.min ?? 0) + (seller.max ?? 0)) / 2;
+        const sellerVal = seller.value
+          ?? (seller.min !== undefined && seller.max !== undefined
+            ? (seller.min + seller.max) / 2
+            : seller.min ?? seller.max ?? 0);
         const targetVal = req.target;
         if (targetVal !== undefined) {
           const delta = Math.abs(sellerVal - targetVal);
@@ -139,7 +143,7 @@ export function evaluate(
           explanation = warningForTargetDelta(label, delta, wider);
         } else {
           // Use range-based warning
-          const combined = combinedBoundsForWarning(req);
+          const combined = combinedBounds(req);
           if (combined) {
             const outsideAbove = sellerVal > combined.max;
             const distance = outsideAbove
@@ -216,7 +220,8 @@ export function evaluate(
   const winner = ranked[0]!;
 
   // Build overall-fit warning as first entry
-  const overallFitWarning = `Overall fit: ${fitCategory(winner.score! * 100, config)} (${winner.score! * 100}%).`;
+  const pct = Math.round(winner.score! * 10000) / 100; // round to 2dp
+  const overallFitWarning = `Overall fit: ${fitCategory(winner.score! * 100, config)} (${pct}%).`;
 
   return {
     productId: product.id,
@@ -229,39 +234,4 @@ export function evaluate(
   };
 }
 
-/**
- * Helper to compute combined bounds for warning generation.
- * Internal — not exported.
- */
-function combinedBoundsForWarning(req: {
-  min?: number;
-  max?: number;
-  target?: number;
-  tolerance?: number;
-}): { min: number; max: number } | null {
-  const { min, max, target, tolerance } = req;
 
-  if (target !== undefined && tolerance !== undefined) {
-    if (min !== undefined && max !== undefined) {
-      const lower = Math.max(min, target - tolerance);
-      const upper = Math.min(max, target + tolerance);
-      if (lower > upper) return null;
-      return { min: lower, max: upper };
-    }
-    return { min: target - tolerance, max: target + tolerance };
-  }
-
-  if (min !== undefined && max !== undefined) {
-    return { min, max };
-  }
-
-  if (min !== undefined) {
-    return { min, max: Infinity };
-  }
-
-  if (max !== undefined) {
-    return { min: -Infinity, max };
-  }
-
-  return null;
-}
