@@ -156,10 +156,6 @@ function parseSizeHeader(line: string): string | null {
   const bareMatch = line.match(/^([^:]+?)\s*:\s*$/);
   if (bareMatch) return bareMatch[1]!.trim();
 
-  // Bare label without colon: "XL" (standalone line)
-  const noColonMatch = line.match(/^([A-Za-z0-9]+)\s*$/);
-  if (noColonMatch) return noColonMatch[1]!.trim();
-
   return null;
 }
 
