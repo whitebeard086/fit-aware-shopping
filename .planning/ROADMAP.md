@@ -68,7 +68,23 @@ Plans:
   4. Invalid payloads are rejected with structured errors (DTO validation per API contract).
   5. API + Postgres run in Docker Compose on the local PC and respond to health checks; the extension targets localhost.
 
-**Plans**: TBD
+**Plans**: 4 plans
+Plans:
+**Wave 1** *(scaffold + tracer)*
+
+- [ ] 02-01-PLAN.md — Workspace scaffold + tracer: apps/api (Nest 11, v1, Vitest), packages/db (Prisma 7 User+FitProfile, generate target, initial migration), /v1/health DB round-trip, scope:infra gate, Docker Compose + test profile
+
+**Wave 2** *(blocked on 02-01)*
+
+- [ ] 02-02-PLAN.md — Auth: register/login/refresh, argon2id hashing, access+refresh JWT, AuthGuard + @Public() (R006)
+
+**Wave 3** *(blocked on 02-02)*
+
+- [ ] 02-03-PLAN.md — Fit-profile CRUD: guarded routes, ownership where-clauses, JSON requirements column, UUID ids, cm canonicalization (R001)
+
+**Wave 4** *(blocked on 02-03)*
+
+- [ ] 02-04-PLAN.md — Evaluate endpoint: normalizeChart + engine orchestration, warnings merge, 422 UNPARSEABLE_CHART, anonymous + fitProfileId paths (R001/R006)
 
 ### Phase 3: Extension Fixture Demo
 
