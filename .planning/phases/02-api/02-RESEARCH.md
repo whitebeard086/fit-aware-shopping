@@ -777,22 +777,25 @@ export class HealthController {
 | A7 | The evaluate request's `sizes` are `StructuredSizeRow[]` (the `normalizeChart` input), which is the Phase 1 D-11 contract the discussion log references — D-01's "RawSizeRow[]" naming is loose | Code Examples | If Phase 3 sends a genuinely different shape, the DTO must be adapted — but both types are nearly identical and `StructuredSizeRow` is what normalizeChart consumes |
 | A8 | Vitest 4 (via `@nx/vitest:configuration`) runs Nest e2e specs with supertest correctly under the repo's `testMode: watch` plugin config | Validation Architecture | If the plugin's inferred `test` target misses `*.e2e-spec.ts`, adjust vitest include globs — verified the plugin's schema supports testEnvironment node |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **`packages/config` — create in this phase or defer?**
    - What we know: handoff lists `packages/config` as a target package; nothing requires it yet — `@nestjs/config` in `apps/api` reads env directly.
    - What's unclear: whether config belongs in a shared package now (Phase 3 web + extension won't run on the API's Nest config).
    - Recommendation: defer `packages/config` to Phase 3 (when a second consumer appears); Phase 2 uses `@nestjs/config` inside `apps/api` only. Flag to user if they want it now.
+   - **RESOLVED:** deferred as recommended — Phase 2 ships without `packages/config` (plan 02-01 Task 2 uses `@nestjs/config` in apps/api only); revisit in Phase 3 when the web/extension consumer appears.
 
 2. **`measurements[]` response mapping detail (discretion item)**
    - What we know: `FitEvaluation.measurements` (MeasurementEvaluation: type/status/score/weight/explanation) maps 1:1 to the API_CONTRACT response `measurements[]`.
    - What's unclear: whether per-size rejected-row diagnostics (D-02) should also set `status: 'unavailable'` on the corresponding measurement type when a row was rejected vs. simply missing.
    - Recommendation: rejected row → measurement excluded from the size + a warning; the engine already marks missing requirements `unavailable`. Keep it: warnings carry the diagnostic; measurements reflect the engine's verdict.
+   - **RESOLVED (plan 02-04 Task 1):** per-size rejected-row diagnostics flow into `warnings[]` via the `${code}: ${message}` mapping (OQ2); measurements reflect the engine's verdict — rejected rows excluded from the size, missing requirements `unavailable`.
 
 3. **`product.id` generation (discretion item)**
    - What we know: `@fit/types Product.id` is a required string; the evaluate request's product metadata may not carry an id.
    - What's unclear: source of the id — client-supplied, or derived (e.g. hash of marketplace+url)?
    - Recommendation: accept `product.id` when present, else derive a stable id from `marketplace + url` (e.g. short hash) — stateless per D-10; Phase 4/5 caching (R010) will key on it.
+   - **RESOLVED (plan 02-04 Task 1):** accept client-supplied `product.id` when present, else derive a stable id from `marketplace + url` via a short deterministic hash (exact derivation documented in the plan summary) — stateless per D-10; Phase 4/5 caching keys on it.
 
 ## Environment Availability
 
