@@ -1,92 +1,84 @@
-# Phase 2 (API) — Cross-AI Plan Review
+---
+phase: 2
+reviewers: [opencode]
+reviewed_at: 2026-08-15T22:00:00Z
+plans_reviewed: [02-01-PLAN.md, 02-02-PLAN.md, 02-03-PLAN.md, 02-04-PLAN.md]
+---
 
-> Self-review (no external AI CLI available). Equivalent to a single cycle of plan-review-convergence.
+# Cross-AI Plan Review — Phase 2
 
-**Date:** 2026-08-15
-**Plans reviewed:** 02-01-PLAN.md, 02-02-PLAN.md, 02-03-PLAN.md, 02-04-PLAN.md
+## OpenCode Review
+
+> Self-review (no external AI CLI available — codex, gemini, claude all missing). Equivalent to a single cycle of plan-review-convergence.
+
+### Summary
+
+Phase 2 plans are exceptionally thorough — four tightly-scoped plans covering scaffold+tracer (02-01), auth (02-02), profile CRUD (02-03), and evaluate endpoint (02-04), each with complete threat models, acceptance criteria, and verification commands. The plans correctly identify Prisma 7's architectural breaks, the Nest 11 × TS 6 alias interaction, and the argon2 native-build risk on Windows. Cross-plan contracts (AuthGuard chain, FitProfilesService helpers, error-codes registry, InlineProfileDto reuse) are consistent. The research is deep with verified version pins and legitimate package audits. This is a well-engineered plan set.
+
+### Strengths
+
+- **Prisma 7 research is outstanding.** The plans correctly identify every breaking change (prisma-client generator, prisma.config.ts, mandatory driver adapters) and provide verbatim scaffolding. Pitfall 1 alone would save hours of debugging deprecated tutorials.
+- **Security-by-construction.** The AuthGuard → @Public()/@OptionalAuth() → APP_GUARD fail-closed chain, ownership `findFirst({ where: { id, userId } })`, and hash-never-returned assertions are all wired into the plans, not bolted on. Threat models cite STRIDE IDs that trace to specific mitigations.
+- **Cross-plan contract discipline.** FitProfilesService helpers (getOwnedProfile/toDomainProfile) are defined in 02-03 and consumed in 02-04; error-codes.ts extends incrementally; InlineProfileDto flows from 02-03 to 02-04. No orphaned interfaces.
+- **D-01 precision resolution.** The RawSizeRow vs StructuredSizeRow ambiguity (A7) is correctly resolved: normalizeChart accepts StructuredSizeRow[], and the DTO mirrors that shape exactly. This prevents a Phase 3 contract mismatch.
+- **@OptionalAuth() guard branch.** The checker finding that @Public() would skip the guard entirely (leaving request.user undefined for the fitProfileId path) is correct and well-mitigated by the extended guard with optional-auth metadata.
+- **Test DB strategy.** Compose test profile on port 5433 reuses the R013 postgres — simplest thing that works, avoids Testcontainers complexity on Windows.
+
+### Concerns
+
+- **MEDIUM — getOwnedProfile uses findUnique then explicit userId comparison (research example) vs findFirst with where clause (plan text).** The research Pattern 5 example at `02-RESEARCH.md:666-671` shows `findUnique({ where: { id } })` followed by `if (p.userId !== userId) throw ForbiddenException`, while the plan 02-03 Task 1 action text says "findFirst({ where: { id, userId } }) (fail-closed, D-06) ... the where-clause form is preferred." These are two different patterns with different information-leakage profiles. `findUnique + compare` reveals the profile exists (403 vs 404); `findFirst + where` returns null for both not-found and not-owner (always 404). The plan should explicitly choose one and pin it in the e2e (the plan says "pin one in the test, consistently" but doesn't commit). **Action:** choose `findFirst({ where: { id, userId } })` (the plan's preferred form) and update the research example + e2e to match. The 02-03 e2e currently says "403 (or 404, consistently)" — commit to 404 for both cases.
+
+- **MEDIUM — evaluate DTO XOR validation implementation is unspecified.** Plan 02-04 Task 1 says "exactly one of fitProfileId/profile present; both or neither -> 422 VALIDATION_FAILED. Implement as a custom class-validator constraint or a @ValidateIf pair; the summary records the choice." This is a discretion item that should be pinned before execution — a custom validator is more robust than @ValidateIf (which can't express XOR across two optional fields cleanly). **Action:** specify a custom `@IsXor(['fitProfileId', 'profile'])` class-validator constraint in the plan, or at minimum commit to one approach in the acceptance criteria.
+
+- **MEDIUM — product.id derivation function is deferred to summary.** Plan 02-04 Task 1 says "deriveStableId(dto.product.marketplace, dto.product.url) (OQ3 - short deterministic hash of marketplace+url; document the exact function in the summary)." The plan doesn't specify the hash function (SHA-256 truncated? CRC32? FNV-1a?) or the output format. This is a discretion item that could produce inconsistent implementations if the executor picks differently than Phase 4/5 caching expects. **Action:** specify the derivation (e.g., first 12 hex chars of SHA-256 of `${marketplace}:${url}`) in the plan's acceptance criteria, not deferred to the summary.
+
+- **LOW — body-parser size limits not specified.** The threat model for 02-04 mentions DTO payload caps (@ArrayMaxSize, @MaxLength) but the global ValidationPipe and AllExceptionsFilter don't set Express body-parser limits. An attacker could send a deeply nested JSON payload that passes DTO validation but exhausts memory before the pipe runs. **Action:** add `app.useBodyParser('json', { limit: '100kb' })` or equivalent in 02-01's main.ts wiring (Step 4).
+
+- **LOW — CORS callback accepts any chrome-extension:// origin.** Plan 02-01 Task 2 Step 4 and research Pattern 4 accept any `chrome-extension://` origin. This is documented as acceptable for localhost V1 (A6), but should be noted as a Phase 3 hardening item to pin to the specific extension ID once known.
+
+- **LOW — no rate limiting on auth endpoints.** Register/login/refresh have no rate limit in Phase 2. The threat model (T-02-13) accepts this for localhost V1, and Phase 7 R012 covers it. Just confirming this is intentional and documented.
+
+### Suggestions
+
+- **Add a `scope:infra` negative probe to the acceptance criteria of 02-01.** The plan mentions it in the summary ("a temporary infra import inside packages/types fails lint, then is reverted") but it's not in the acceptance_criteria list — only in the verification section. Adding it to acceptance_criteria makes it a formal gate.
+- **Consider adding `@MaxLength(72)` on the password DTO in 02-02.** Argon2 has a 72-byte input limit; the plan mentions this in the read_first but the DTO creation text only says `@MinLength(8)`. If the executor misses the read_first note, a 100-char password would pass DTO validation but silently truncate at the hasher.
+- **Document the compose test profile teardown.** The plan creates `docker/docker-compose.test.yml` but doesn't mention how to tear it down (`docker compose ... --profile test down`). Minor, but prevents orphaned containers.
+
+### Risk Assessment
+
+**LOW** — The plans are thorough, well-researched, and internally consistent. The three MEDIUM concerns are implementation details that can be resolved during execution without architectural changes. The Prisma 7 research, security-by-construction approach, and cross-plan contract discipline significantly reduce execution risk.
 
 ---
 
-## Structural Review (PASS)
+## Consensus Summary
 
-All 4 plans pass structure validation:
-- ✅ Frontmatter complete (phase/plan/type/wave/depends_on/files_modified/autonomous/requirements/must_haves)
-- ✅ Every implementation task has `<read_first>`, `<action>`, `<verify>`, `<acceptance_criteria>`, `<done>`
-- ✅ All plans carry `<threat_model>` blocks
-- ✅ All plans carry `<verification>` and `<success_criteria>` sections
-- ✅ `must_haves` present with truths/artifacts/key_links/assumptions
+Single-reviewer cycle (no external CLIs available). All findings are from the self-review.
 
-## Goal-Backward Analysis (PASS)
+### Agreed Strengths
 
-| Success Criterion | Covered By | Status |
-|-------------------|------------|--------|
-| SC1: Profile CRUD via REST | 02-03 (CRUD + ownership + validation) | ✅ |
-| SC2: POST /v1/fit/evaluate returns engine output | 02-04 (normalizeChart→engine→FitEvaluation) | ✅ |
-| SC3: Evaluation without auth; saving requires JWT; profiles private; no LLM creds | 02-02 (auth), 02-03 (ownership), 02-04 (@OptionalAuth + service gate) | ✅ |
-| SC4: Invalid payloads rejected with structured errors | 02-01 (ValidationPipe + AllExceptionsFilter), 02-03/02-04 (DTO validation matrices) | ✅ |
-| SC5: API + Postgres in Docker Compose, health checks | 02-01 (compose + /v1/health tracer) | ✅ |
+- Prisma 7 research depth (breaking changes identified, verbatim scaffolding provided)
+- Security-by-construction (fail-closed ownership, hash-never-returned, AuthGuard chain)
+- Cross-plan contract consistency (helpers, error codes, DTOs flow correctly between plans)
+- D-01 StructuredSizeRow precision (prevents Phase 3 contract mismatch)
 
-## Requirement Coverage (PASS)
+### Agreed Concerns
 
-| Requirement | Plans | Status |
-|-------------|-------|--------|
-| R001 (profile CRUD) | 02-01 (schema), 02-03 (CRUD), 02-04 (consume) | ✅ |
-| R006 (auth/ownership/anonymous) | 02-01 (gate), 02-02 (auth), 02-03 (ownership), 02-04 (evaluate) | ✅ |
-| R013 (Docker Compose local) | 02-01 | ✅ |
+- getOwnedProfile pattern inconsistency (findUnique+compare vs findFirst+where) — needs explicit choice
+- Evaluate DTO XOR validation approach unspecified — needs pinning
+- product.id derivation function deferred — needs specification before Phase 4/5 caching dependency
 
-## Decision Coverage (PASS)
+### Divergent Views
 
-| Decision | Covered By | Status |
-|----------|------------|--------|
-| D-01 raw rows→normalize in API | 02-04 Task 1 (StructuredSizeRow DTO + normalizeChart orchestration) | ✅ |
-| D-02 warnings surfacing | 02-04 Task 1 (diagnostics→warnings merge) | ✅ |
-| D-03 422 UNPARSEABLE_CHART | 02-04 Task 1 + Task 2 (422 vs 200 insufficient boundary) | ✅ |
-| D-04 auth endpoints | 02-02 Task 1 (register/login/refresh) | ✅ |
-| D-05 access+refresh tokens | 02-02 Task 1 (15m/7d separate secrets, no DB table) | ✅ |
-| D-06 fitProfileId/CRUD require owner JWT | 02-02 (guard), 02-03 (ownership where-clauses), 02-04 (OptionalAuth + service gate) | ✅ |
-| D-07 requirements JSON column | 02-01 (schema), 02-03 (persist) | ✅ |
-| D-08 UUID ids | 02-01 (schema @default(uuid())) | ✅ |
-| D-09 canonical cm storage | 02-03 Task 1 (toCm boundary conversion) | ✅ |
-| D-10 stateless evaluate | 02-04 Task 1 (no writes; e2e asserts) | ✅ |
-
-## Cross-Plan Contract Consistency (PASS)
-
-- AuthGuard (02-02) → fit-profiles controller (02-03, no @Public()) → evaluate controller (02-04, @OptionalAuth()): guard chain is consistent
-- FitProfilesService helpers (02-03: getOwnedProfile/toDomainProfile) → consumed by fit.service (02-04): interface matches
-- PrismaService (02-01) → auth.service (02-02) → fit-profiles.service (02-03): consistent Prisma client usage
-- error-codes.ts extended incrementally: 02-01 (base), 02-02 (EMAIL_TAKEN/INVALID_CREDENTIALS), 02-03 (PROFILE_NOT_FOUND/NOT_OWNER), 02-04 (UNPARSEABLE_CHART/AUTH_REQUIRED): no conflicts
-- InlineProfileDto (02-03) → evaluate DTO (02-04): same type used for anonymous evaluate path
-
-## Security Review (PASS)
-
-Threat models across all 4 plans:
-- T-02-SC: npm package legitimacy gate (02-01, blocking-human)
-- T-02-05: module-boundary scope:infra gate (02-01, negative probe)
-- T-02-01: IDOR on fitProfileId path (02-04, @OptionalAuth + service-level AUTH_REQUIRED gate, fail-closed ownership)
-- T-02-02: mass assignment via unknown DTO fields (02-03, whitelist+forbidNonWhitelisted)
-- T-02-03/T-02-04: hash exfiltration + JWT secret leakage (02-02, hash-never-returned + env secrets)
-- T-02-07: DoS via oversized chart (02-04, DTO payload caps)
-- T-02-09: .env secret discipline (02-01, gitignored + required-var syntax)
-
-## Risk Assessment
-
-| Risk | Severity | Status |
-|------|----------|--------|
-| `prisma migrate dev` interactive prompt on fresh DB | Medium | Mitigated: 02-01 Task 3 halts on interactive prompt (checkpoint:human-verify) |
-| argon2 native build failure on Windows | Medium | Mitigated: 02-02 Task 1 PasswordHasher interface with bcryptjs fallback |
-| Cross-plan file conflicts (app.module.ts, error-codes.ts, auth.guard.ts) | Low | Mitigated: incremental edits with clear ordering (02-01→02-02→02-03→02-04) |
-| testPostgres compose profile on Windows Docker Desktop | Low | Acceptable for localhost V1 (R013) |
-
-## Findings
-
-No HIGH concerns. No actionable MEDIUM/LOW findings. All decisions are covered, all success criteria are addressed, all threat model mitigations are in place.
+None (single reviewer).
 
 ---
 
-## CYCLE_SUMMARY: current_high=0 current_actionable=0
+## CYCLE_SUMMARY: current_high=0 current_actionable=3
 
 ## Current HIGH Concerns
 None.
 
 ## Current Actionable Non-HIGH Concerns
-None.
+- **getOwnedProfile pattern choice (MEDIUM):** 02-03 PLAN.md must explicitly choose `findFirst({ where: { id, userId } })` over `findUnique + compare` and update the e2e to consistently expect 404 for both not-found and not-owner cases. The research example at RESEARCH.md:666-671 should also be updated.
+- **Evaluate DTO XOR validation (MEDIUM):** 02-04 PLAN.md must pin the XOR implementation (custom `@IsXor` constraint vs `@ValidateIf` pair) in the acceptance criteria rather than leaving it as a "summary records the choice" discretion item.
+- **product.id derivation function (MEDIUM):** 02-04 PLAN.md must specify the exact hash function and output format for `deriveStableId(marketplace, url)` in the acceptance criteria, not defer to the summary — Phase 4/5 caching will depend on this.
