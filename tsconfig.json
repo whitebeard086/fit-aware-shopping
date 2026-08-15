@@ -11,6 +11,12 @@
     },
     {
       "path": "./packages/fit-engine"
+    },
+    {
+      "path": "./apps/api"
+    },
+    {
+      "path": "./packages/db"
     }
   ],
   "compilerOptions": {}

@@ -32,6 +32,8 @@ node_modules/
 .next/
 dist/
 build/
+packages/db/src/generated/
+apps/api/dist/
 __pycache__/
 *.pyc
 .venv/
