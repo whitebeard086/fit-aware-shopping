@@ -1,15 +1,17 @@
 ---
 phase: 2
-reviewers: [opencode]
-reviewed_at: 2026-08-15T22:00:00Z
+reviewers: [opencode, opencode]
+reviewed_at: 2026-08-15T23:30:00Z
 plans_reviewed: [02-01-PLAN.md, 02-02-PLAN.md, 02-03-PLAN.md, 02-04-PLAN.md]
+cycle: 2
+prior_cycle_concerns_resolved: 3
 ---
 
 # Cross-AI Plan Review — Phase 2
 
-## OpenCode Review
+## Cycle 1 Review (OpenCode — self-review)
 
-> Self-review (no external AI CLI available — codex, gemini, claude all missing). Equivalent to a single cycle of plan-review-convergence.
+> Self-review (no external AI CLI available). Equivalent to a single cycle of plan-review-convergence.
 
 ### Summary
 
@@ -50,35 +52,71 @@ Phase 2 plans are exceptionally thorough — four tightly-scoped plans covering 
 
 ---
 
+## Cycle 2 Review (OpenCode — self-review, re-review after plan updates)
+
+### Summary
+
+All three MEDIUM concerns from cycle 1 have been resolved in the PLAN.md files. The plans now explicitly commit to `findFirst({ where: { id, userId } })` for getOwnedProfile (consistent 404 for both not-found and not-owner), specify a custom `@IsXor` class-validator constraint for the evaluate DTO XOR, and pin the `deriveStableId` function (first 12 hex chars of SHA-256) in the acceptance criteria rather than deferring to the summary. The LOW concerns (body-parser limits, CORS wildcard, no rate limiting) are documented as acceptable for localhost V1 with Phase 3/7 hardening hooks. No new HIGH or MEDIUM concerns identified. The plans are ready for execution.
+
+### Strengths (carried from cycle 1)
+
+- Prisma 7 research depth (breaking changes identified, verbatim scaffolding provided)
+- Security-by-construction (fail-closed ownership, hash-never-returned, AuthGuard chain)
+- Cross-plan contract consistency (helpers, error codes, DTOs flow correctly between plans)
+- D-01 StructuredSizeRow precision (prevents Phase 3 contract mismatch)
+- @OptionalAuth() guard branch (correctly extends fail-closed guard for anonymous evaluate)
+
+### Concerns
+
+- **LOW — NOT_OWNER error code is dead code.** `ErrorCodes.NOT_OWNER` is defined in `error-codes.ts` (02-01) but never thrown by any service. The `getOwnedProfile` pattern uses `findFirst({ where: { id, userId } })` which returns null for both not-found and not-owner, always throwing `PROFILE_NOT_FOUND`. NOT_OWNER is unused. This is harmless (it's a registry entry, not logic), but the executor should note it in the summary or remove it to avoid confusion.
+
+- **LOW — Validation Architecture table (02-VALIDATION.md) still shows 403/404 for cross-user access.** The validation table at rows 02-03-01 and 02-04-02 says "cross-user 403/404" but the PLAN.md files have been updated to consistently use 404 PROFILE_NOT_FOUND for both not-found and not-owner (fail-closed findFirst pattern). The VALIDATION.md table should be updated to match: "cross-user 404 PROFILE_NOT_FOUND (fail-closed)".
+
+- **LOW (carried) — body-parser size limits not specified.** The threat model for 02-04 mentions DTO payload caps (@ArrayMaxSize, @MaxLength) but the global ValidationPipe and AllExceptionsFilter don't set Express body-parser limits. An attacker could send a deeply nested JSON payload that passes DTO validation but exhausts memory before the pipe runs. **Action:** add `app.useBodyParser('json', { limit: '100kb' })` or equivalent in 02-01's main.ts wiring (Step 4). Acceptable for localhost V1 — the DTO caps are the primary defense.
+
+- **LOW (carried) — CORS callback accepts any chrome-extension:// origin.** Plan 02-01 Task 2 Step 4 and research Pattern 4 accept any `chrome-extension://` origin. This is documented as acceptable for localhost V1 (A6), and should be tightened in Phase 3 once the extension ID is known.
+
+- **LOW (carried) — no rate limiting on auth endpoints.** Register/login/refresh have no rate limit in Phase 2. The threat model (T-02-13) accepts this for localhost V1, and Phase 7 R012 covers it. Intentional and documented.
+
+### Suggestions
+
+- **Remove NOT_OWNER from error-codes.ts or mark it as a Phase 7 hook.** If it's never thrown, it's dead code. If it's reserved for a future stricter ownership pattern, document that intent.
+- **Update 02-VALIDATION.md rows 02-03-01 and 02-04-02 to say "404 PROFILE_NOT_FOUND (fail-closed)" instead of "403/404".** The plans are consistent; the validation table should match.
+- **Consider adding `@MaxLength(72)` on the password DTO in 02-02.** Argon2 has a 72-byte input limit; the plan mentions this in the read_first but the DTO creation text only says `@MinLength(8)`. If the executor misses the read_first note, a 100-char password would pass DTO validation but silently truncate at the hasher.
+
+### Risk Assessment
+
+**LOW** — All cycle 1 MEDIUM concerns are resolved. The remaining findings are LOW severity (dead code, documentation drift, defense-in-depth suggestions) and do not block execution. The plans are architecturally sound, security-by-construction is well-wired, and cross-plan contracts are consistent. Ready for execution.
+
+---
+
 ## Consensus Summary
 
-Single-reviewer cycle (no external CLIs available). All findings are from the self-review.
+Two-reviewer cycle (both self-reviews — no external CLIs available on this system). Cycle 2 verifies that all cycle 1 MEDIUM concerns have been addressed in the PLAN.md files.
 
-### Agreed Strengths
+### Agreed Strengths (both cycles)
 
 - Prisma 7 research depth (breaking changes identified, verbatim scaffolding provided)
 - Security-by-construction (fail-closed ownership, hash-never-returned, AuthGuard chain)
 - Cross-plan contract consistency (helpers, error codes, DTOs flow correctly between plans)
 - D-01 StructuredSizeRow precision (prevents Phase 3 contract mismatch)
 
-### Agreed Concerns
+### Agreed Concerns (resolved)
 
-- getOwnedProfile pattern inconsistency (findUnique+compare vs findFirst+where) — needs explicit choice
-- Evaluate DTO XOR validation approach unspecified — needs pinning
-- product.id derivation function deferred — needs specification before Phase 4/5 caching dependency
+- ~~getOwnedProfile pattern choice~~ → RESOLVED: `findFirst({ where: { id, userId } })` chosen, consistent 404, pinned in e2e
+- ~~Evaluate DTO XOR validation~~ → RESOLVED: custom `@IsXor` constraint specified in acceptance criteria
+- ~~product.id derivation function~~ → RESOLVED: `deriveStableId` (SHA-256 first 12 hex chars) pinned in acceptance criteria
 
 ### Divergent Views
 
-None (single reviewer).
+None (single reviewer across both cycles).
 
 ---
 
-## CYCLE_SUMMARY: current_high=0 current_actionable=3
+## CYCLE_SUMMARY: current_high=0 current_actionable=0
 
 ## Current HIGH Concerns
 None.
 
 ## Current Actionable Non-HIGH Concerns
-- **getOwnedProfile pattern choice (MEDIUM):** 02-03 PLAN.md must explicitly choose `findFirst({ where: { id, userId } })` over `findUnique + compare` and update the e2e to consistently expect 404 for both not-found and not-owner cases. The research example at RESEARCH.md:666-671 should also be updated.
-- **Evaluate DTO XOR validation (MEDIUM):** 02-04 PLAN.md must pin the XOR implementation (custom `@IsXor` constraint vs `@ValidateIf` pair) in the acceptance criteria rather than leaving it as a "summary records the choice" discretion item.
-- **product.id derivation function (MEDIUM):** 02-04 PLAN.md must specify the exact hash function and output format for `deriveStableId(marketplace, url)` in the acceptance criteria, not defer to the summary — Phase 4/5 caching will depend on this.
+None. All cycle 1 MEDIUM concerns are resolved in the PLAN.md files. The remaining LOW concerns (NOT_OWNER dead code, VALIDATION.md table drift, body-parser limits, CORS wildcard, no rate limiting) are either documented as acceptable for localhost V1, have Phase 3/7 hardening hooks, or are cosmetic documentation items that do not affect plan execution.
