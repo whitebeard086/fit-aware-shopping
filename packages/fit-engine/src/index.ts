@@ -21,3 +21,4 @@ export {
   scoreStatus,
   weightedScore,
 } from './lib/scoring.js';
+export { compareSizes, sizeOrder, type ConfidenceLevel } from './lib/rank.js';
