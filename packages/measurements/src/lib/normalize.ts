@@ -201,13 +201,6 @@ export function normalizeChart(rows: StructuredSizeRow[]): NormalizeResult {
       allDiagnostics.push(diag);
     }
 
-    // Add size-level diagnostics (only those not already in allDiagnostics)
-    for (const diag of sizeDiagnostics) {
-      if (!allDiagnostics.includes(diag)) {
-        allDiagnostics.push(diag);
-      }
-    }
-
     normalizedSizes.push({
       label: row.sizeLabel,
       measurements,
