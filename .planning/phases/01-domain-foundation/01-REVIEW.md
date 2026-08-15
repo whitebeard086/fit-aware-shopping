@@ -1,6 +1,6 @@
 ---
 phase: 01-domain-foundation
-reviewed: 2026-08-15T12:00:00Z
+reviewed: 2026-08-15T14:30:00Z
 depth: standard
 files_reviewed: 34
 files_reviewed_list:
@@ -39,175 +39,62 @@ files_reviewed_list:
   - packages/types/src/lib/smoke.spec.ts
   - tools/demo.mjs
 findings:
-  critical: 2
-  warning: 5
+  critical: 0
+  warning: 0
   info: 3
-  total: 10
-status: issues_found
+  total: 3
+status: clean
 ---
 
-# Phase 1: Domain Foundation — Code Review Report
+# Phase 1: Domain Foundation — Code Review Report (Iteration 2)
 
-**Reviewed:** 2026-08-15T12:00:00Z
+**Reviewed:** 2026-08-15T14:30:00Z
 **Depth:** standard
 **Files Reviewed:** 34
-**Status:** issues_found
+**Status:** clean
 
 ## Summary
 
-Reviewed the `@fit/fit-engine` scoring core, `@fit/measurements` normalization pipeline, `@fit/types` domain model, and `tools/demo.mjs` demo script. The codebase is well-structured with clear separation of concerns, thorough property-based testing, and defense-in-depth isolation auditing. However, two correctness bugs were found: a size label ranking error that causes "2XL" to rank as "M", and an incorrect seller value fallback in warning generation that halves the actual value when only `min` is defined on a measurement. Five additional warnings cover code duplication, dead code, and display quality.
+Re-reviewed all 34 files after fixes were applied to CR-01, CR-02, and WR-01 through WR-05. All seven fixes verified as correctly applied:
 
-## Critical Issues
+- **CR-01** (`rank.ts:34`): `'2xl': 5` alias added to `SIZE_RANK_TABLE` — "2XL" now correctly ranks alongside "XXL". ✓
+- **CR-02** (`evaluate.ts:135-138`): Seller value fallback now correctly handles only-min/only-max cases with a proper ternary guard. ✓
+- **WR-01** (`evaluate.ts:27,146`): `combinedBoundsForWarning` deleted; `combinedBounds` imported from `acceptable-range.js` and used directly. ✓
+- **WR-02** (`evaluate.ts:223`): Percentage in overall-fit warning now rounded to 2dp via `Math.round(winner.score! * 10000) / 100`. ✓
+- **WR-03** (`normalize.ts`): Dead diagnostic dedup loop removed; dual-push pattern is sufficient. ✓
+- **WR-04** (`rank.ts:106-108`): Lexicographic tiebreaker added in `compareSizes` when `sizeDiff === 0` and labels differ, restoring total-order guarantee. ✓
+- **WR-05** (`parse.ts`): `parseSizeHeader` dead branch removed; only `"Size XL:"` and `"XL:"` patterns remain. ✓
 
-### CR-01: `sizeOrder("2XL")` returns rank 2 (same as "M") — incorrect ranking
+No new critical or warning issues found. Three info-level items remain (two carried over from iteration 1, one new).
 
-**File:** `packages/fit-engine/src/lib/rank.ts:54-74`
-**Issue:** "2xl" is not present in `SIZE_RANK_TABLE` (which has `xxl: 5` but not `2xl`). The function falls through to the numeric regex (`/^(\d+)/`), which matches "2" and returns rank 2 — the same rank as "M". This means any product with a "2XL" size will be ranked alongside "M" in the comparator, producing incorrect recommendations. "2XL" is a common marketplace label used interchangeably with "XXL".
-
-```typescript
-// Current: SIZE_RANK_TABLE only has these entries
-const SIZE_RANK_TABLE: Record<string, number> = {
-  xs: 0, s: 1, m: 2, l: 3, xl: 4, xxl: 5,
-  '3xl': 6, '4xl': 7, '5xl': 8, '6xl': 9,
-  // '2xl' is MISSING
-};
-```
-
-**Fix:**
-```typescript
-const SIZE_RANK_TABLE: Record<string, number> = {
-  xs: 0, s: 1, m: 2, l: 3, xl: 4,
-  xxl: 5, '2xl': 5,  // alias: 2XL == XXL
-  '3xl': 6, '4xl': 7, '5xl': 8, '6xl': 9,
-};
-```
-
----
-
-### CR-02: Warning delta uses halved seller value when only `seller.min` is defined
-
-**File:** `packages/fit-engine/src/lib/evaluate.ts:134`
-**Issue:** When computing the explanation for a close/miss warning, the seller value fallback is:
-```typescript
-const sellerVal = seller.value ?? ((seller.min ?? 0) + (seller.max ?? 0)) / 2;
-```
-When only `seller.min` is defined (no `seller.max`), this computes `(seller.min + 0) / 2` — halving the actual value. For example, a seller measurement of `min: 45` produces `sellerVal = 22.5`, generating an incorrect warning like "Chest is 27.5 cm narrower than the preferred target" instead of the correct delta. Note that `scoreForRequirement` correctly handles only-min by treating it as a single value (line 146–148), so the score is correct — only the user-facing warning message is wrong.
-
-**Fix:**
-```typescript
-const sellerVal = seller.value
-  ?? (seller.min !== undefined && seller.max !== undefined
-    ? (seller.min + seller.max) / 2
-    : seller.min ?? seller.max ?? 0);
-```
-
-## Warnings
-
-### WR-01: `combinedBoundsForWarning` duplicates `combinedBounds` from acceptable-range.ts
-
-**File:** `packages/fit-engine/src/lib/evaluate.ts:236-267`
-**Issue:** The private function `combinedBoundsForWarning` is an exact copy of the logic in `combinedBounds` (packages/fit-engine/src/lib/acceptable-range.ts:17-54). `combinedBounds` is exported from the package but never imported internally. This duplication means a bug fix in one location could be missed in the other.
-
-**Fix:** Delete `combinedBoundsForWarning` and import `combinedBounds`:
-```typescript
-import { combinedBounds } from './acceptable-range.js';
-// Then use combinedBounds(req) instead of combinedBoundsForWarning(req)
-```
-
----
-
-### WR-02: Overall-fit warning percentage may display excessive decimal places
-
-**File:** `packages/fit-engine/src/lib/evaluate.ts:219`
-**Issue:** The percentage in the overall-fit warning is computed as `winner.score! * 100` without rounding. While `weightedScore` rounds the 0–1 score to `scorePrecision` decimal places, the multiplication by 100 can produce values like `83.33333333333334%` due to IEEE-754 floating-point representation.
-
-**Fix:**
-```typescript
-const pct = Math.round(winner.score! * 10000) / 100; // round to 2dp
-const overallFitWarning = `Overall fit: ${fitCategory(winner.score! * 100, config)} (${pct}%).`;
-```
-
----
-
-### WR-03: Dead diagnostic dedup block in normalizeChart
-
-**File:** `packages/measurements/src/lib/normalize.ts:204-209`
-**Issue:** The dedup loop at the end of the size-processing iteration:
-```typescript
-for (const diag of sizeDiagnostics) {
-  if (!allDiagnostics.includes(diag)) {
-    allDiagnostics.push(diag);
-  }
-}
-```
-can never trigger because every diagnostic is already pushed to both `sizeDiagnostics` and `allDiagnostics` earlier in the same iteration (e.g., lines 90–91, 102–103, 121–122). The same object reference is in both arrays, so `allDiagnostics.includes(diag)` is always `true`.
-
-**Fix:** Remove the dead block entirely. The current pattern of dual-pushing to both arrays is sufficient.
-
----
-
-### WR-04: Lexicographic hash collision for unknown size labels violates total-order guarantee
-
-**File:** `packages/fit-engine/src/lib/rank.ts:70-74`
-**Issue:** The fallback hash for unknown size labels uses a simple `(hash * 31 + charCode) | 0` hash modulo 1000. Different labels can collide to the same hash value, causing `compareSizes` to return 0 (tied). The code explicitly states it never relies on sort stability (Pitfall 3), but hash collisions mean two distinct unknown labels may be treated as equal by the comparator, making their relative order depend on sort stability after all.
-
-**Fix:** Use a stronger tiebreaker — fall back to lexicographic string comparison when hashes collide:
-```typescript
-// In compareSizes, after sizeDiff === 0 for unknown labels:
-if (sizeDiff === 0 && a.label !== b.label) {
-  return a.label < b.label ? -1 : 1;
-}
-```
-
----
-
-### WR-05: Dead code branch in `parseSizeHeader` (noColonMatch)
-
-**File:** `packages/measurements/src/lib/parse.ts:160-161`
-**Issue:** `parseChartText` (line 196–199) skips lines without colons entirely (`continue`), so `parseSizeHeader` is only called with `headerPart` that always includes a colon (`line.substring(0, colonIdx + 1)`). The `noColonMatch` regex branch (`/^([A-Za-z0-9]+)\s*$/`) can never be reached from the current call site.
-
-**Fix:** Either remove the dead branch or update `parseChartText` to support standalone label lines (the comment on line 197 says "For now, skip" — indicating this is intended to be implemented later). If removing:
-```typescript
-export function parseSizeHeader(line: string): string | null {
-  const sizeMatch = line.match(/^Size\s+(.+?)\s*:?\s*$/i);
-  if (sizeMatch) return sizeMatch[1]!.trim();
-
-  const bareMatch = line.match(/^([^:]+?)\s*:\s*$/);
-  if (bareMatch) return bareMatch[1]!.trim();
-
-  return null;
-}
-```
+All reviewed files meet quality standards. No blocking issues found.
 
 ## Info
 
-### IN-01: `evaluate.ts` re-exports `DEFAULT_CONFIG` redundantly
+### IN-01: `evaluate.ts` re-exports `DEFAULT_CONFIG` redundantly (carried from iteration 1)
 
-**File:** `packages/fit-engine/src/lib/evaluate.ts:33`
-**Issue:** `DEFAULT_CONFIG` is re-exported from evaluate.ts (`export { DEFAULT_CONFIG }`), duplicating the export from config.ts and the barrel index.ts. This creates noise and could confuse import paths.
-
-**Fix:** Remove the re-export from evaluate.ts. Callers should import from the barrel `index.ts` or directly from `config.ts`.
+**File:** `packages/fit-engine/src/lib/evaluate.ts:34`
+**Issue:** `DEFAULT_CONFIG` is re-exported from `evaluate.ts` (`export { DEFAULT_CONFIG }`), duplicating the export from `config.ts` and the barrel `index.ts`. This creates noise in the export surface.
+**Fix:** Remove the re-export from `evaluate.ts`. Callers should import from the barrel `index.ts` or directly from `config.ts`.
 
 ---
 
-### IN-02: `minUnit`/`maxUnit` fields in `StructuredSizeRow` are never populated by the parser
+### IN-02: `minUnit`/`maxUnit` fields in `StructuredSizeRow` are never populated by the parser (carried from iteration 1)
 
 **File:** `packages/measurements/src/lib/normalize.ts:113-114`
 **Issue:** The `StructuredSizeRow` type defines optional `minUnit` and `maxUnit` per-bound unit fields. The mixed-unit range detection code in `normalizeChart` checks these fields. However, `parse.ts` never sets them — they're always `undefined`, so `minUnit` and `maxUnit` always fall back to `sourceUnit`. The mixed-unit detection is dead code when data comes from the parser path (though it could activate from a direct adapter path).
-
 **Fix:** No immediate fix needed — this is defense-in-depth for future parser enhancements. Add a comment noting the parser doesn't currently set these fields.
 
 ---
 
-### IN-03: `isolation-audit.spec.ts` temp file cleanup is best-effort
+### IN-03: `scoreStatus` uses strict `=== 1` comparison for "match" status
 
-**File:** `packages/fit-engine/src/lib/isolation-audit.spec.ts:187-189`
-**Issue:** The negative probe test creates a temp file at `packages/types/src/lib/__audit_negative_probe__.ts` and cleans it up in a `finally` block. If the test runner crashes (e.g., OOM, SIGKILL), the temp file would remain in the source tree. The `catch` in `finally` silently swallows cleanup errors.
-
-**Fix:** Consider using `afterEach` or `afterAll` hooks for cleanup, or using a temp directory outside the source tree. For now, this is acceptable for a test-only concern.
+**File:** `packages/fit-engine/src/lib/scoring.ts:83`
+**Issue:** `scoreStatus` returns `'match'` only when `score === 1` (strict equality). The `measurementScore` function returns `1` (integer) for values inside the plateau. However, if a caller ever passes a score that went through floating-point arithmetic before reaching `scoreStatus`, a value like `0.9999999999999999` would classify as `'close'` instead of `'match'`. Currently this doesn't cause issues because `measurementScore` returns the literal `1` and `scoreForRequirement` passes it through directly. But the strict equality is fragile — a `score >= 1 - epsilon` check would be more defensive.
+**Fix:** No immediate action required. The current code is correct for the existing call paths. Consider documenting the contract that `scoreStatus` expects exact `1` from `measurementScore`'s plateau return.
 
 ---
 
-_Reviewed: 2026-08-15T12:00:00Z_
+_Iteration 2 reviewed: 2026-08-15T14:30:00Z_
 _Reviewer: the agent (gsd-code-reviewer)_
 _Depth: standard_
