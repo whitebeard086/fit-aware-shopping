@@ -169,3 +169,15 @@ None - no external service configuration required.
 ---
 *Phase: 01-domain-foundation*
 *Completed: 2026-08-15*
+
+## Self-Check: PASSED
+
+- [x] SUMMARY.md exists at .planning/phases/01-domain-foundation/01-01-SUMMARY.md
+- [x] eslint.config.mjs exists with three depConstraints
+- [x] packages/types/src/lib/smoke.spec.ts exists
+- [x] packages/measurements/tsconfig.json exists
+- [x] packages/fit-engine/tsconfig.json exists
+- [x] Commit 2dd8fa5 (Task 1) exists
+- [x] Commit 4e323bc (Task 2) exists
+- [x] Commit 2ba74b7 (Task 3) exists
+- [x] Commit f5fc9fc (docs) exists
