@@ -1,15 +1,17 @@
 import { defineConfig } from 'vitest/config';
 import { resolve } from 'node:path';
 
+const apiDir = import.meta.dirname;
+
 export default defineConfig(() => ({
-  root: __dirname,
+  root: apiDir,
   cacheDir: '../../node_modules/.vite/apps/api',
   resolve: {
     alias: {
-      '@fit/types': resolve(__dirname, '../types/src/index.ts'),
-      '@fit/measurements': resolve(__dirname, '../measurements/src/index.ts'),
-      '@fit/fit-engine': resolve(__dirname, '../fit-engine/src/index.ts'),
-      '@fit/db': resolve(__dirname, '../db/src/index.ts'),
+      '@fit/types': resolve(apiDir, '../../packages/types/src/index.ts'),
+      '@fit/measurements': resolve(apiDir, '../../packages/measurements/src/index.ts'),
+      '@fit/fit-engine': resolve(apiDir, '../../packages/fit-engine/src/index.ts'),
+      '@fit/db': resolve(apiDir, '../../packages/db/src/index.ts'),
     },
   },
   test: {
@@ -17,7 +19,7 @@ export default defineConfig(() => ({
     watch: false,
     globals: true,
     environment: 'node',
-    include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
+    include: ['{src,tests}/**/*.{test,spec,e2e-spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     reporters: ['default'],
     coverage: {
       reportsDirectory: './test-output/vitest/coverage',

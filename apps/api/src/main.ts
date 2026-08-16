@@ -28,8 +28,8 @@ async function bootstrap() {
       errorHttpStatusCode: 422,
     }),
   );
-  const { httpAdapter } = app.get(HttpAdapterHost);
-  app.useGlobalFilters(new AllExceptionsFilter(httpAdapter));
+  const httpAdapterHost = app.get(HttpAdapterHost);
+  app.useGlobalFilters(new AllExceptionsFilter(httpAdapterHost));
   app.enableCors({ origin: corsOrigins() });
   const port = process.env.PORT || 3000;
   await app.listen(port);

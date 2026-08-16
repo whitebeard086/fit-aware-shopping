@@ -1,0 +1,22 @@
+services:
+  postgres-test:
+    image: postgres:17-alpine
+    profiles: ["test"]
+    environment:
+      POSTGRES_USER: fit
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fit}
+      POSTGRES_DB: fit_test
+    ports:
+      - "5433:5432"
+    volumes:
+      - fit_test_pgdata:/var/lib/postgresql/data
+      - ./postgres-init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fit -d fit_test"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  fit_test_pgdata:

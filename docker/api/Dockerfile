@@ -46,10 +46,10 @@ COPY packages/fit-engine/package.json ./packages/fit-engine/
 # Install production dependencies only
 RUN pnpm install --frozen-lockfile --prod
 
-# Copy built output from builder
-COPY --from=builder /app/dist/apps/api ./dist/apps/api
+# Copy built output from builder (webpack emits to apps/api/dist per webpack.config.js)
+COPY --from=builder /app/apps/api/dist ./apps/api/dist
 COPY --from=builder /app/packages/db/src/generated ./packages/db/src/generated
 
 EXPOSE 3000
 
-CMD ["node", "dist/apps/api/main.js"]
+CMD ["node", "apps/api/dist/main.js"]

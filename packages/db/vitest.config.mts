@@ -1,12 +1,14 @@
 import { defineConfig } from 'vitest/config';
 import { resolve } from 'node:path';
 
+const dbDir = import.meta.dirname;
+
 export default defineConfig(() => ({
-  root: __dirname,
+  root: dbDir,
   cacheDir: '../../node_modules/.vite/packages/db',
   resolve: {
     alias: {
-      '@fit/types': resolve(__dirname, '../types/src/index.ts'),
+      '@fit/types': resolve(dbDir, '../types/src/index.ts'),
     },
   },
   test: {

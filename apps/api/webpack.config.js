@@ -1,4 +1,5 @@
 const { NxAppWebpackPlugin } = require('@nx/webpack/app-plugin');
+const nodeExternals = require('webpack-node-externals');
 const { join } = require('path');
 
 module.exports = {
@@ -9,8 +10,18 @@ module.exports = {
       devtoolModuleFilenameTemplate: '[absolute-resource-path]',
     }),
   },
+  // Externalize all node_modules so Node's native CJS handling resolves them at
+  // runtime (webpack's ESM interop breaks pg's `class extends Pool`), but bundle
+  // @fit/* workspace packages (TS source, resolved via tsconfig paths) — the
+  // Dockerfile runtime copies only dist/apps/api + the generated prisma client.
+  externals: [
+    nodeExternals({
+      modulesDir: join(__dirname, '../../node_modules'),
+      allowlist: [/^@fit\//],
+    }),
+  ],
   resolve: {
-    conditionNames: ['@fit/source', 'node', 'import', 'require'],
+    conditionNames: ['@fit/source', 'node', 'require', 'import'],
   },
   plugins: [
     new NxAppWebpackPlugin({
@@ -23,6 +34,8 @@ module.exports = {
       outputHashing: 'none',
       generatePackageJson: false,
       sourceMap: true,
+      externalDependencies: 'none',
+      mergeExternals: true,
     })
   ],
 };

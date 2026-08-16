@@ -2,6 +2,7 @@ packages:
   - "apps/*"
   - "packages/*"
   - "packages"
+shamefullyHoist: true
 allowBuilds:
   '@parcel/watcher': true
   "@swc/core": true
