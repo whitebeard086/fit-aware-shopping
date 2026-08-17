@@ -8,8 +8,9 @@ function corsOrigins() {
     'http://localhost:3000',
     'http://127.0.0.1:3000',
   ]);
+  const isDev = process.env.NODE_ENV !== 'production';
   return (origin: string | undefined, cb: (err: Error | null, allow?: boolean) => void) => {
-    if (!origin || origin.startsWith('chrome-extension://') || allowed.has(origin)) {
+    if (!origin || (isDev && origin.startsWith('chrome-extension://')) || allowed.has(origin)) {
       cb(null, true);
     } else {
       cb(null, false);
