@@ -21,6 +21,13 @@ export default defineConfig(() => ({
     environment: 'node',
     include: ['{src,tests}/**/*.{test,spec,e2e-spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     reporters: ['default'],
+    // Hermetic test secrets: JwtModule.register reads process.env at module-import
+    // time, before any spec code runs; the repo-root .env is not loaded when the
+    // test cwd is apps/api. Test-only values (>=32 bytes for HS256).
+    env: {
+      JWT_SECRET: 'test-jwt-secret-0123456789abcdef',
+      REFRESH_TOKEN_SECRET: 'test-refresh-secret-0123456789abcdef',
+    },
     coverage: {
       reportsDirectory: './test-output/vitest/coverage',
       provider: 'v8' as const,
