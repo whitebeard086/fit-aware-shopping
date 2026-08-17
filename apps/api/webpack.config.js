@@ -33,7 +33,7 @@ module.exports = {
       optimization: false,
       outputHashing: 'none',
       generatePackageJson: false,
-      sourceMap: true,
+      sourceMap: process.env.NODE_ENV !== 'production',
       externalDependencies: 'none',
       mergeExternals: true,
     })
