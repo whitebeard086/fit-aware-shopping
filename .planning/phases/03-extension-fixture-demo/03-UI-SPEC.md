@@ -1,10 +1,11 @@
 ---
 phase: 3
 slug: extension-fixture-demo
-status: draft
+status: approved
 shadcn_initialized: true
 preset: default
 created: 2026-08-17
+reviewed_at: 2026-08-17T04:45:00.000Z
 ---
 
 # Phase 3 — UI Design Contract
@@ -193,7 +194,7 @@ Applicable state considerations resolved: 14 covered, 2 backstop, 0 unresolved
 | Action area | "Check My Fit" button (full-width, blue accent). Disabled until product detected. |
 | Result area (post-evaluation) | Evaluation card: recommended size (display/28px, blue), fit score bar (full-width, height 8px), per-measurement indicators (list, sm gap), warnings (list, body/14px), confidence badge (top-right of card). |
 | Profile section (if signed in) | "Use saved profile" select dropdown + "Edit profiles" link to web app. |
-| Profile section (anonymous) | Inline mini-form: garment type + key measurements. "Evaluate" button. |
+| Profile section (anonymous) | Inline mini-form: garment type + key measurements. "Evaluate Fit" button. |
 
 ### Extension Floating Button
 
@@ -202,7 +203,7 @@ Applicable state considerations resolved: 14 covered, 2 backstop, 0 unresolved
 | Position | fixed, bottom 16px, right 16px |
 | Size | 48px × 48px (circular) |
 | Background | `#2563eb` (blue accent) |
-| Icon | Lucide `Ruler` or `Check` icon, white, 20px |
+| Icon | Lucide `Ruler` or `Check` icon, white, 20px. `aria-label="Check My Fit"` for screen readers. |
 | Shadow | `shadow-lg` |
 | Hover | Slight scale (1.05), darker blue |
 | Z-index | 9999 (above page content) |
@@ -211,11 +212,11 @@ Applicable state considerations resolved: 14 covered, 2 backstop, 0 unresolved
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
-- [ ] Dimension 6 Registry Safety: PASS
+- [x] Dimension 1 Copywriting: FLAG → "Evaluate Fit" (fixed)
+- [x] Dimension 2 Visuals: FLAG → aria-label added (fixed)
+- [x] Dimension 3 Color: PASS
+- [x] Dimension 4 Typography: PASS
+- [x] Dimension 5 Spacing: PASS
+- [x] Dimension 6 Registry Safety: PASS
 
-**Approval:** pending
+**Approval:** approved — 2026-08-17T04:45:00.000Z
