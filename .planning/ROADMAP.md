@@ -13,8 +13,8 @@ V1 proves the core loop end-to-end on the owner's local PC: a deterministic, exp
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Domain Foundation** - Finish M001: canonical normalization, deterministic fit engine, confidence/insufficient-data, isolation proof — pure TS, zero infra deps
-- [ ] **Phase 2: API** - NestJS backend: fit-profile CRUD, evaluate endpoint, Prisma/Postgres, email+password JWT auth, Docker Compose local runtime
+- [x] **Phase 1: Domain Foundation** - Finish M001: canonical normalization, deterministic fit engine, confidence/insufficient-data, isolation proof — pure TS, zero infra deps
+- [x] **Phase 2: API** - NestJS backend: fit-profile CRUD, evaluate endpoint, Prisma/Postgres, email+password JWT auth, Docker Compose local runtime
 - [ ] **Phase 3: Extension Fixture Demo** - WXT extension product detection + Check My Fit + result rendering on fixture data; Next.js web app account/profile UI
 - [ ] **Phase 4: Real Marketplace Adapter** - Temu deterministic extraction behind the adapter interface, fixture-tested
 - [ ] **Phase 5: AI Fallback** - Gemini vision extraction for image-only charts, strict schema validation, versioned chart caching
