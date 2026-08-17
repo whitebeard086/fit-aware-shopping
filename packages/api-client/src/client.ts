@@ -4,12 +4,14 @@
  * The `createApiClient` factory returns an object with typed endpoint methods
  * for all Phase 2 API endpoints. Auth headers are injected automatically when
  * a token is available; omitted for anonymous calls.
+ *
+ * Endpoint methods are composed from separate modules (auth, fit-profiles, fit)
+ * — each receives the internal `request` function.
  */
 import { ApiError } from './errors.js';
-import type { AuthTokens, EvaluateInput, EvaluateRequest } from './types.js';
-import type { FitProfile, FitEvaluation } from '@fit/types';
-import type { StructuredSizeRow } from '@fit/measurements';
-import { rawToStructured } from './convert.js';
+import { createAuthEndpoints } from './auth.js';
+import { createFitProfileEndpoints } from './fit-profiles.js';
+import { createFitEndpoints } from './fit.js';
 
 /**
  * Configuration for the API client.
@@ -26,7 +28,7 @@ export type ApiClientConfig = {
 /**
  * Internal request function type passed to endpoint modules.
  */
-type RequestFn = <T>(path: string, init?: RequestInit) => Promise<T>;
+export type RequestFn = <T>(path: string, init?: RequestInit) => Promise<T>;
 
 /**
  * Creates the core request wrapper that handles auth headers, error parsing,
@@ -71,109 +73,15 @@ function createRequest(config: ApiClientConfig): RequestFn {
 }
 
 /**
- * Checks whether a sizes array is RawSizeRow[] (has `rows` with RawMeasurementRow shape)
- * vs StructuredSizeRow[]. RawSizeRow rows have no minUnit/maxUnit fields.
- */
-function isRawSizeRow(
-  sizes: EvaluateInput['sizes'],
-): sizes is import('@fit/measurements').RawSizeRow[] {
-  if (sizes.length === 0) return false;
-  const firstRow = sizes[0];
-  if (!firstRow.rows || firstRow.rows.length === 0) return false;
-  // StructuredSizeRow rows have minUnit/maxUnit fields; RawSizeRow rows do not.
-  // If the first measurement row has minUnit or maxUnit, it's already structured.
-  const firstMeasurement = firstRow.rows[0] as Record<string, unknown>;
-  return !('minUnit' in firstMeasurement) && !('maxUnit' in firstMeasurement);
-}
-
-/**
  * Creates an API client with typed methods for all Phase 2 endpoints.
+ * Composed from auth, fit-profiles, and fit endpoint modules.
  */
 export function createApiClient(config: ApiClientConfig) {
   const request = createRequest(config);
 
-  // --- Auth endpoints ---
-  const auth = {
-    register(email: string, password: string): Promise<AuthTokens> {
-      return request<AuthTokens>('/v1/auth/register', {
-        method: 'POST',
-        body: JSON.stringify({ email, password }),
-      });
-    },
-
-    login(email: string, password: string): Promise<AuthTokens> {
-      return request<AuthTokens>('/v1/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({ email, password }),
-      });
-    },
-
-    refresh(refreshToken: string): Promise<AuthTokens> {
-      return request<AuthTokens>('/v1/auth/refresh', {
-        method: 'POST',
-        body: JSON.stringify({ refreshToken }),
-      });
-    },
-  };
-
-  // --- Fit profile endpoints ---
-  const fitProfiles = {
-    listProfiles(): Promise<FitProfile[]> {
-      return request<FitProfile[]>('/v1/fit-profiles');
-    },
-
-    getProfile(id: string): Promise<FitProfile> {
-      return request<FitProfile>(`/v1/fit-profiles/${id}`);
-    },
-
-    createProfile(data: Omit<FitProfile, 'id' | 'userId' | 'createdAt' | 'updatedAt'>): Promise<FitProfile> {
-      return request<FitProfile>('/v1/fit-profiles', {
-        method: 'POST',
-        body: JSON.stringify(data),
-      });
-    },
-
-    updateProfile(id: string, data: Partial<FitProfile>): Promise<FitProfile> {
-      return request<FitProfile>(`/v1/fit-profiles/${id}`, {
-        method: 'PATCH',
-        body: JSON.stringify(data),
-      });
-    },
-
-    deleteProfile(id: string): Promise<FitProfile> {
-      return request<FitProfile>(`/v1/fit-profiles/${id}`, {
-        method: 'DELETE',
-      });
-    },
-  };
-
-  // --- Fit evaluation endpoints ---
-  const fit = {
-    evaluate(params: EvaluateInput): Promise<FitEvaluation> {
-      // Always convert to StructuredSizeRow[] before sending on the wire.
-      // This ensures the wire format always matches StructuredSizeRowDto[]
-      // that the API expects.
-      const sizes: StructuredSizeRow[] = isRawSizeRow(params.sizes)
-        ? rawToStructured(params.sizes)
-        : (params.sizes as StructuredSizeRow[]);
-
-      const body: EvaluateRequest = {
-        fitProfileId: params.fitProfileId,
-        profile: params.profile,
-        product: params.product,
-        sizes,
-      };
-
-      return request<FitEvaluation>('/v1/fit/evaluate', {
-        method: 'POST',
-        body: JSON.stringify(body),
-      });
-    },
-  };
-
   return {
-    ...auth,
-    ...fitProfiles,
-    ...fit,
+    ...createAuthEndpoints(request),
+    ...createFitProfileEndpoints(request),
+    ...createFitEndpoints(request),
   };
 }

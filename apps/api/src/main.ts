@@ -7,7 +7,7 @@ function corsOrigins() {
   const isDev = process.env.NODE_ENV !== 'production';
   const allowed = new Set(
     isDev
-      ? ['http://localhost:3000', 'http://127.0.0.1:3000']
+      ? ['http://localhost:3000', 'http://127.0.0.1:3000', 'http://localhost:4200']
       : (process.env.CORS_ALLOWED_ORIGINS ?? '').split(',').filter(Boolean),
   );
   return (origin: string | undefined, cb: (err: Error | null, allow?: boolean) => void) => {
