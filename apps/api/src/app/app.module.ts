@@ -1,11 +1,21 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { PrismaService } from '@fit/db';
+import { APP_GUARD } from '@nestjs/core';
+import { PrismaModule } from '@fit/db';
+import { AuthGuard } from './auth/auth.guard';
+import { AuthModule } from './auth/auth.module';
 import { HealthController } from './health/health.controller';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true })],
+  // ConfigModule must precede the rest: it loads .env into process.env before
+  // JwtModule.register reads JWT_SECRET at module-evaluation time.
+  imports: [ConfigModule.forRoot({ isGlobal: true }), PrismaModule, AuthModule],
   controllers: [HealthController],
-  providers: [PrismaService],
+  providers: [
+    // Global fail-closed guard: every route requires a valid Bearer token unless
+    // marked @Public() (register/login/refresh/health). No route can be left
+    // unguarded by omission.
+    { provide: APP_GUARD, useClass: AuthGuard },
+  ],
 })
 export class AppModule {}

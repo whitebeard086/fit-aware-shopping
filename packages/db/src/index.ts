@@ -8,5 +8,6 @@
  * @packageDocumentation
  */
 
+export { PrismaModule } from './lib/prisma.module.js';
 export { PrismaService } from './lib/prisma.service.js';
 export type { User, FitProfile } from './generated/prisma/client.ts';
