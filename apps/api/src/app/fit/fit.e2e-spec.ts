@@ -11,7 +11,10 @@ import { AllExceptionsFilter } from '../common/filters/all-exceptions.filter';
 import { createValidationPipe } from '../common/validation-pipe';
 
 /**
- * POST /v1/fit/evaluate (D-01/D-02/D-03/D-06/D-10) — Task 1 anonymous tracer.
+ * POST /v1/fit/evaluate (D-01/D-02/D-03/D-06/D-10) — full e2e suite.
+ *
+ * Task 1: anonymous tracer (Behaviors 1-4 + D-02 + D-10).
+ * Task 2: fitProfileId path + XOR edge cases + payload-size guards.
  *
  * The extension's wire shape is StructuredSizeRow[] (sizeLabel + rows with
  * label/value/min/max/unit + raw fields) — D-01 precision: normalizeChart's
@@ -20,6 +23,12 @@ import { createValidationPipe } from '../common/validation-pipe';
 
 const CONFIDENCE_LEVELS = ['high', 'medium', 'low', 'insufficient'] as const;
 const MEASUREMENT_STATUSES = ['match', 'close', 'miss', 'unavailable'] as const;
+
+// Run-scoped fixture identities so leftover rows from prior runs never collide
+// (the 02-02/02-03 convention). Profiles cascade-delete with their user.
+const runId = Date.now();
+const userA = { email: `fit-eval-a-${runId}@example.com`, password: 'correct-horse-battery' };
+const userB = { email: `fit-eval-b-${runId}@example.com`, password: 'correct-horse-battery' };
 
 /** Inline profile (D-06 anonymous path) — requirements in canonical cm. */
 const inlineProfile = {
@@ -92,9 +101,14 @@ const chestOnlyChart = [{ sizeLabel: 'M', rows: [{ label: 'chest', value: 100, u
 describe('Fit evaluate (e2e)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
+  let accessTokenA: string;
+  let accessTokenB: string;
+  let profileIdA: string;
 
-  function postEvaluate(payload: Record<string, unknown>) {
-    return request(app.getHttpServer()).post('/v1/fit/evaluate').send(payload);
+  function postEvaluate(payload: Record<string, unknown>, token?: string) {
+    const req = request(app.getHttpServer()).post('/v1/fit/evaluate');
+    if (token) req.set('Authorization', `Bearer ${token}`);
+    return req.send(payload);
   }
 
   beforeAll(async () => {
@@ -110,9 +124,27 @@ describe('Fit evaluate (e2e)', () => {
     await app.init();
 
     prisma = app.get(PrismaService);
+
+    // Task 2 fixture setup: register two users, login both, create a profile for A.
+    // Run-scoped emails so leftover rows from prior runs never collide.
+    await prisma.user.deleteMany({ where: { email: { in: [userA.email, userB.email] } } });
+    await request(app.getHttpServer()).post('/v1/auth/register').send(userA).expect(201);
+    await request(app.getHttpServer()).post('/v1/auth/register').send(userB).expect(201);
+    const loginA = await request(app.getHttpServer()).post('/v1/auth/login').send(userA).expect(200);
+    const loginB = await request(app.getHttpServer()).post('/v1/auth/login').send(userB).expect(200);
+    accessTokenA = loginA.body.accessToken;
+    accessTokenB = loginB.body.accessToken;
+
+    const created = await request(app.getHttpServer())
+      .post('/v1/fit-profiles')
+      .set('Authorization', `Bearer ${accessTokenA}`)
+      .send(inlineProfile)
+      .expect(201);
+    profileIdA = created.body.id;
   });
 
   afterAll(async () => {
+    await prisma.user.deleteMany({ where: { email: { in: [userA.email, userB.email] } } });
     await app.close();
   });
 
@@ -210,6 +242,140 @@ describe('Fit evaluate (e2e)', () => {
       const profilesBefore = await prisma.fitProfile.count();
 
       await postEvaluate({ profile: inlineProfile, product, sizes: mixedChart }).expect(200);
+
+      expect(await prisma.user.count()).toBe(usersBefore);
+      expect(await prisma.fitProfile.count()).toBe(profilesBefore);
+    });
+  });
+
+  /**
+   * Task 2: fitProfileId path + DTO/XOR edge cases + payload-size DoS guards.
+   * Implementation is already in place from Task 1 (FitService D-06 gate,
+   * getOwnedProfile fail-closed ownership, IsXor constraint, DTO size caps).
+   * These tests pin the behaviors end-to-end.
+   */
+
+  describe('Task 2 Behavior 1: fitProfileId + valid owner token -> 200 (D-06)', () => {
+    it('saved-profile evaluate returns identical results to the same inline profile', async () => {
+      const inlineRes = await postEvaluate({
+        profile: inlineProfile,
+        product,
+        sizes: mixedChart,
+      }).expect(200);
+
+      const savedRes = await postEvaluate(
+        { fitProfileId: profileIdA, product, sizes: mixedChart },
+        accessTokenA,
+      ).expect(200);
+
+      // Same engine, same profile content, same chart -> byte-identical outcome
+      // (the saved profile's canonical-cm requirements match the inline cm payload).
+      expect(savedRes.body).toEqual(inlineRes.body);
+    });
+  });
+
+  describe('Task 2 Behavior 2: fitProfileId auth/ownership (D-06 fail-closed)', () => {
+    it('fitProfileId + no token -> 401 AUTH_REQUIRED (service gate, since @OptionalAuth admits the anonymous request)', async () => {
+      const res = await postEvaluate({
+        fitProfileId: profileIdA,
+        product,
+        sizes: mixedChart,
+      }).expect(401);
+      expect(res.body.error.code).toBe(ErrorCodes.AUTH_REQUIRED);
+    });
+
+    it("fitProfileId + another user's token -> 404 PROFILE_NOT_FOUND (fail-closed: findFirst({ id, userId }) returns null)", async () => {
+      const res = await postEvaluate(
+        { fitProfileId: profileIdA, product, sizes: mixedChart },
+        accessTokenB,
+      ).expect(404);
+      expect(res.body.error.code).toBe(ErrorCodes.PROFILE_NOT_FOUND);
+    });
+
+    it('fitProfileId + unknown id + owner token -> 404 PROFILE_NOT_FOUND (consistent with not-owner)', async () => {
+      const unknownId = '00000000-0000-4000-8000-000000000000';
+      const res = await postEvaluate(
+        { fitProfileId: unknownId, product, sizes: mixedChart },
+        accessTokenA,
+      ).expect(404);
+      expect(res.body.error.code).toBe(ErrorCodes.PROFILE_NOT_FOUND);
+    });
+  });
+
+  describe('Task 2 Behavior 3: XOR validation (research Pitfall 4)', () => {
+    it('both fitProfileId AND profile -> 422 VALIDATION_FAILED', async () => {
+      const res = await postEvaluate(
+        { fitProfileId: profileIdA, profile: inlineProfile, product, sizes: mixedChart },
+        accessTokenA,
+      ).expect(422);
+      expect(res.body.error.code).toBe(ErrorCodes.VALIDATION_FAILED);
+      expect(res.body.error.message).toEqual(
+        expect.arrayContaining([expect.stringMatching(/exactly one of/)]),
+      );
+    });
+
+    it('neither fitProfileId nor profile -> 422 VALIDATION_FAILED', async () => {
+      const res = await postEvaluate({ product, sizes: mixedChart }).expect(422);
+      expect(res.body.error.code).toBe(ErrorCodes.VALIDATION_FAILED);
+    });
+  });
+
+  describe('Task 2 Behavior 4: payload-size DoS guards (T-02-07, ASVS V5)', () => {
+    it('sizes > 50 -> 422 VALIDATION_FAILED (@ArrayMaxSize(50))', async () => {
+      const oversizedSizes = Array.from({ length: 51 }, (_, i) => ({
+        sizeLabel: `S${i}`,
+        rows: [{ label: 'chest', value: 100, unit: 'cm' }],
+      }));
+      const res = await postEvaluate({
+        profile: inlineProfile,
+        product,
+        sizes: oversizedSizes,
+      }).expect(422);
+      expect(res.body.error.code).toBe(ErrorCodes.VALIDATION_FAILED);
+    });
+
+    it('rows per size > 20 -> 422 VALIDATION_FAILED (@ArrayMaxSize(20))', async () => {
+      const oversizedRows = Array.from({ length: 21 }, (_, i) => ({
+        label: 'chest',
+        value: 100 + i,
+        unit: 'cm',
+      }));
+      const res = await postEvaluate({
+        profile: inlineProfile,
+        product,
+        sizes: [{ sizeLabel: 'M', rows: oversizedRows }],
+      }).expect(422);
+      expect(res.body.error.code).toBe(ErrorCodes.VALIDATION_FAILED);
+    });
+
+    it('sizeLabel > 64 chars -> 422 VALIDATION_FAILED (@MaxLength(64))', async () => {
+      const res = await postEvaluate({
+        profile: inlineProfile,
+        product,
+        sizes: [{ sizeLabel: 'M'.repeat(65), rows: [{ label: 'chest', value: 100, unit: 'cm' }] }],
+      }).expect(422);
+      expect(res.body.error.code).toBe(ErrorCodes.VALIDATION_FAILED);
+    });
+
+    it('product url > 512 chars -> 422 VALIDATION_FAILED (@MaxLength(512))', async () => {
+      const res = await postEvaluate({
+        profile: inlineProfile,
+        product: { ...product, url: `https://example.com/${'x'.repeat(500)}` },
+        sizes: mixedChart,
+      }).expect(422);
+      expect(res.body.error.code).toBe(ErrorCodes.VALIDATION_FAILED);
+    });
+  });
+
+  describe('Task 2 D-10 statelessness on the authed path', () => {
+    it('authenticated fitProfileId evaluate writes nothing to Postgres', async () => {
+      const usersBefore = await prisma.user.count();
+      const profilesBefore = await prisma.fitProfile.count();
+
+      await postEvaluate(
+        { fitProfileId: profileIdA, product, sizes: mixedChart },
+        accessTokenA,
+      ).expect(200);
 
       expect(await prisma.user.count()).toBe(usersBefore);
       expect(await prisma.fitProfile.count()).toBe(profilesBefore);
