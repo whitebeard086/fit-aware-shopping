@@ -15,9 +15,9 @@ Requirements for initial release. Each maps to exactly one roadmap phase (owner 
 
 ### API (owner M002 → Phase 2)
 
-- [ ] **R001**: Users can create, read, update, and delete fit profiles defining preferred garment dimensions — per measurement type a min/max range and/or target, tolerance, weight, and required flag — plus garment category, preferred fit style (slim/regular/relaxed/oversized), and display unit.
-- [ ] **R006**: Evaluation works without authentication (profile sent inline or stored locally); saving profiles requires an email+password identity with JWT; stored profiles are private per user; LLM credentials never reach the extension.
-- [ ] **R013**: All backend services run in Docker Compose on the owner's local PC (Postgres, Redis, API, worker when it lands); the extension targets localhost; no hosted infrastructure.
+- [x] **R001**: Users can create, read, update, and delete fit profiles defining preferred garment dimensions — per measurement type a min/max range and/or target, tolerance, weight, and required flag — plus garment category, preferred fit style (slim/regular/relaxed/oversized), and display unit.
+- [x] **R006**: Evaluation works without authentication (profile sent inline or stored locally); saving profiles requires an email+password identity with JWT; stored profiles are private per user; LLM credentials never reach the extension.
+- [x] **R013**: All backend services run in Docker Compose on the owner's local PC (Postgres, Redis, API, worker when it lands); the extension targets localhost; no hosted infrastructure.
 
 ### Extension & Web UX (owner M003 → Phase 3)
 
@@ -65,19 +65,19 @@ Explicitly excluded. Documented to prevent scope creep.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| R001 | Phase 2 | Pending |
+| R001 | Phase 2 | Complete |
 | R002 | Phase 1 | Pending |
 | R003 | Phase 1 | Pending |
 | R004 | Phase 1 | Pending |
 | R005 | Phase 3 | Pending |
-| R006 | Phase 2 | Pending |
+| R006 | Phase 2 | Complete |
 | R007 | Phase 3 | Pending |
 | R008 | Phase 4 | Pending |
 | R009 | Phase 5 | Pending |
 | R010 | Phase 5 | Pending |
 | R011 | Phase 6 | Pending |
 | R012 | Phase 7 | Pending |
-| R013 | Phase 2 | Pending |
+| R013 | Phase 2 | Complete |
 | REQ-V1-DONE | Phase 7 | Pending |
 | R014 | Deferred (v2) | Deferred |
 | R015 | Deferred (v2) | Deferred |
@@ -88,6 +88,7 @@ Explicitly excluded. Documented to prevent scope creep.
 | R020 | Out of scope | n/a |
 
 **Coverage:**
+
 - v1 requirements: 14 total (13 active + REQ-V1-DONE definition)
 - Mapped to phases: 14
 - Unmapped: 0 ✓
