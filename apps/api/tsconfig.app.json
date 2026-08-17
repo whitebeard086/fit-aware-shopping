@@ -18,6 +18,9 @@
       "path": "../../packages/types/tsconfig.lib.json"
     },
     {
+      "path": "../../packages/measurements/tsconfig.lib.json"
+    },
+    {
       "path": "../../packages/db/tsconfig.lib.json"
     }
   ]
