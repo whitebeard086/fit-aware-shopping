@@ -102,19 +102,19 @@ Plans:
 Plans:
 **Wave 1**
 
-- [ ] 03-01-PLAN.md — Shared api-client package + API CORS update for web app origin
+- [ ] 03-01-PLAN.md — Shared api-client package (typed HTTP client + rawToStructured conversion) + API CORS update for web app origin
 
 **Wave 2** *(blocked on 03-01)*
 
-- [ ] 03-02-PLAN.md — Extension scaffold (WXT), fixture server, content script, floating button, side panel with evaluation card (tracer)
+- [ ] 03-02-PLAN.md — Extension scaffold (WXT + project.json), fixture server, content script, floating button, side panel with evaluation card (tracer)
 
 **Wave 3** *(blocked on 03-02)*
 
-- [ ] 03-03-PLAN.md — Extension auth (chrome.storage.session JWT), profile CRUD form + selector in side panel
+- [ ] 03-03-PLAN.md — Extension auth (chrome.storage.session JWT + transparent token refresh), profile CRUD form + selector in side panel
 
 **Wave 4** *(blocked on 03-01)*
 
-- [ ] 03-04-PLAN.md — Next.js web app scaffold (shadcn/ui), auth page, profile CRUD pages (list, create, edit)
+- [ ] 03-04-PLAN.md — Next.js web app scaffold (shadcn/ui + AuthGuard layout), auth page, profile CRUD pages (list, create, edit)
 **UI hint**: yes
 
 ### Phase 4: Real Marketplace Adapter
