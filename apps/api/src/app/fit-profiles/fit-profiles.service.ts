@@ -55,15 +55,17 @@ export class FitProfilesService {
     const existing = await this.getOwnedProfile(id, userId);
     const unit = (dto.unit ?? existing.unit) as 'cm' | 'in';
 
-    const data = {
-      ...(dto.name !== undefined && { name: dto.name }),
-      ...(dto.garmentCategory !== undefined && { garmentCategory: dto.garmentCategory }),
-      ...(dto.preferredFit !== undefined && { preferredFit: dto.preferredFit }),
-      ...(dto.unit !== undefined && { unit: dto.unit }),
-      ...(dto.requirements !== undefined && {
-        requirements: this.canonicalizeForStorage(unit, dto.requirements),
-      }),
-    };
+    const data: Record<string, unknown> = {};
+    if (dto.name !== undefined) data.name = dto.name;
+    if (dto.garmentCategory !== undefined) data.garmentCategory = dto.garmentCategory;
+    if (dto.preferredFit !== undefined) data.preferredFit = dto.preferredFit;
+    if (dto.unit !== undefined) data.unit = dto.unit;
+    if (dto.requirements !== undefined) {
+      data.requirements = this.canonicalizeForStorage(unit, dto.requirements);
+    }
+
+    // No-op: nothing to update — return the existing profile unchanged.
+    if (Object.keys(data).length === 0) return existing;
 
     return this.prisma.fitProfile.update({ where: { id }, data });
   }
