@@ -4,11 +4,12 @@ import { AllExceptionsFilter } from './app/common/filters/all-exceptions.filter'
 import { createValidationPipe } from './app/common/validation-pipe';
 
 function corsOrigins() {
-  const allowed = new Set([
-    'http://localhost:3000',
-    'http://127.0.0.1:3000',
-  ]);
   const isDev = process.env.NODE_ENV !== 'production';
+  const allowed = new Set(
+    isDev
+      ? ['http://localhost:3000', 'http://127.0.0.1:3000']
+      : (process.env.CORS_ALLOWED_ORIGINS ?? '').split(',').filter(Boolean),
+  );
   return (origin: string | undefined, cb: (err: Error | null, allow?: boolean) => void) => {
     if (!origin || (isDev && origin.startsWith('chrome-extension://')) || allowed.has(origin)) {
       cb(null, true);
