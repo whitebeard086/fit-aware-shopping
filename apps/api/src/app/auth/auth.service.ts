@@ -1,4 +1,5 @@
 import { ConflictException, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '@fit/db';
 import { randomUUID } from 'node:crypto';
@@ -27,6 +28,7 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
+    private readonly configService: ConfigService,
     @Inject(PASSWORD_HASHER) private readonly passwordHasher: PasswordHasher,
   ) {}
 
@@ -71,7 +73,7 @@ export class AuthService {
     let payload: RefreshPayload;
     try {
       payload = await this.jwtService.verifyAsync<RefreshPayload>(refreshToken, {
-        secret: process.env.REFRESH_TOKEN_SECRET,
+        secret: this.configService.getOrThrow<string>('REFRESH_TOKEN_SECRET'),
       });
     } catch {
       throw new UnauthorizedException(INVALID_REFRESH_TOKEN);
@@ -93,7 +95,7 @@ export class AuthService {
     const refreshToken = await this.jwtService.signAsync(
       { sub: userId, tokenType: 'refresh', jti: randomUUID() },
       // SEPARATE secret from the access token (research Pattern 2, T-02-04).
-      { secret: process.env.REFRESH_TOKEN_SECRET, expiresIn: '7d' },
+      { secret: this.configService.getOrThrow<string>('REFRESH_TOKEN_SECRET'), expiresIn: '7d' },
     );
     return { accessToken, refreshToken };
   }
