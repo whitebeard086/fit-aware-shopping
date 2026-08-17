@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Req } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Req, UnauthorizedException } from '@nestjs/common';
 import { Request } from 'express';
 import { CreateProfileDto } from './dto/create-profile.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
@@ -18,19 +18,27 @@ interface AuthenticatedRequest extends Request {
 export class FitProfilesController {
   constructor(private readonly fitProfilesService: FitProfilesService) {}
 
+  /** Extract userId from the request, throwing 401 if the guard did not set it (WR-03). */
+  private requireUserId(req: AuthenticatedRequest): string {
+    if (!req.user?.sub) {
+      throw new UnauthorizedException();
+    }
+    return req.user.sub;
+  }
+
   @Get()
   list(@Req() req: AuthenticatedRequest) {
-    return this.fitProfilesService.listForUser(req.user!.sub);
+    return this.fitProfilesService.listForUser(this.requireUserId(req));
   }
 
   @Post()
   create(@Req() req: AuthenticatedRequest, @Body() dto: CreateProfileDto) {
-    return this.fitProfilesService.create(req.user!.sub, dto);
+    return this.fitProfilesService.create(this.requireUserId(req), dto);
   }
 
   @Get(':id')
   get(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
-    return this.fitProfilesService.getOwnedProfile(id, req.user!.sub);
+    return this.fitProfilesService.getOwnedProfile(id, this.requireUserId(req));
   }
 
   @Patch(':id')
@@ -39,13 +47,13 @@ export class FitProfilesController {
     @Req() req: AuthenticatedRequest,
     @Body() dto: UpdateProfileDto,
   ) {
-    return this.fitProfilesService.update(id, req.user!.sub, dto);
+    return this.fitProfilesService.update(id, this.requireUserId(req), dto);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
     // Returns 200 with the deleted row (chosen over 204 so the client sees what
     // was removed; noted in the plan summary).
-    return this.fitProfilesService.remove(id, req.user!.sub);
+    return this.fitProfilesService.remove(id, this.requireUserId(req));
   }
 }
