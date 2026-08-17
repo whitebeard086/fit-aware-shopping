@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaService } from '@fit/db';
+import { Prisma, PrismaService } from '@fit/db';
 import { toCm } from '@fit/measurements';
 import type { FitProfile, MeasurementRequirement, MeasurementType } from '@fit/types';
 import { ErrorCodes } from '../common/errors/error-codes';
@@ -67,12 +67,36 @@ export class FitProfilesService {
     // No-op: nothing to update — return the existing profile unchanged.
     if (Object.keys(data).length === 0) return existing;
 
-    return this.prisma.fitProfile.update({ where: { id }, data });
+    try {
+      return await this.prisma.fitProfile.update({
+        where: { id, userId }, // ownership enforced atomically (WR-04)
+        data,
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2025'
+      ) {
+        throw new NotFoundException({ code: ErrorCodes.PROFILE_NOT_FOUND });
+      }
+      throw error;
+    }
   }
 
   async remove(id: string, userId: string) {
-    const profile = await this.getOwnedProfile(id, userId);
-    return this.prisma.fitProfile.delete({ where: { id: profile.id } });
+    try {
+      return await this.prisma.fitProfile.delete({
+        where: { id, userId }, // ownership enforced atomically (WR-04)
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2025'
+      ) {
+        throw new NotFoundException({ code: ErrorCodes.PROFILE_NOT_FOUND });
+      }
+      throw error;
+    }
   }
 
   /**
