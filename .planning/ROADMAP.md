@@ -98,7 +98,23 @@ Plans:
   3. User can create and edit fit profiles from the Next.js web app (account/profile/settings) and from the extension side panel, both against the same API.
   4. Anonymous evaluation works end-to-end from the extension without a saved profile (profile sent inline).
 
-**Plans**: TBD
+**Plans**: 4 plans
+Plans:
+**Wave 1**
+
+- [ ] 03-01-PLAN.md — Shared api-client package + API CORS update for web app origin
+
+**Wave 2** *(blocked on 03-01)*
+
+- [ ] 03-02-PLAN.md — Extension scaffold (WXT), fixture server, content script, floating button, side panel with evaluation card (tracer)
+
+**Wave 3** *(blocked on 03-02)*
+
+- [ ] 03-03-PLAN.md — Extension auth (chrome.storage.session JWT), profile CRUD form + selector in side panel
+
+**Wave 4** *(blocked on 03-01)*
+
+- [ ] 03-04-PLAN.md — Next.js web app scaffold (shadcn/ui), auth page, profile CRUD pages (list, create, edit)
 **UI hint**: yes
 
 ### Phase 4: Real Marketplace Adapter
@@ -168,7 +184,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 |-------|----------------|--------|-----------|
 | 1. Domain Foundation | 0/TBD | Not started | - |
 | 2. API | 4/4 | In Progress|  |
-| 3. Extension Fixture Demo | 0/TBD | Not started | - |
+| 3. Extension Fixture Demo | 0/4 | Not started | - |
 | 4. Real Marketplace Adapter | 0/TBD | Not started | - |
 | 5. AI Fallback | 0/TBD | Not started | - |
 | 6. Async Extraction | 0/TBD | Not started | - |
