@@ -3,7 +3,8 @@ import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '@fit/db';
 import { randomUUID } from 'node:crypto';
 import { ErrorCodes } from '../common/errors/error-codes';
-import { PASSWORD_HASHER, PasswordHasher } from './password-hasher';
+import { PASSWORD_HASHER } from './password-hasher';
+import type { PasswordHasher } from './password-hasher';
 
 // Identical payload for unknown-email vs wrong-password: no user enumeration (T-02-11).
 const INVALID_CREDENTIALS = {
@@ -59,7 +60,7 @@ export class AuthService {
     try {
       valid = await this.passwordHasher.verify(user.passwordHash, password);
     } catch {
-      valid = false; // malformed stored hash -> same 401, never a 500
+      // Malformed stored hash is treated as invalid credentials — never a 500.
     }
     if (!valid) throw new UnauthorizedException(INVALID_CREDENTIALS);
 
