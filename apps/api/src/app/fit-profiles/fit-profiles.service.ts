@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@fit/db';
 import { toCm } from '@fit/measurements';
-import type { FitProfile, MeasurementRequirement } from '@fit/types';
+import type { FitProfile, MeasurementRequirement, MeasurementType } from '@fit/types';
 import { ErrorCodes } from '../common/errors/error-codes';
 import { CreateProfileDto, MeasurementRequirementDto } from './dto/create-profile.dto';
 import { InlineProfileDto } from './dto/inline-profile.dto';
@@ -104,7 +104,13 @@ export class FitProfilesService {
     requirements: MeasurementRequirementDto[],
   ): MeasurementRequirement[] {
     return requirements.map((r) => {
-      const req: MeasurementRequirement = { type: r.type, weight: r.weight, required: r.required };
+      // r.type is validated against the 10-union by @IsIn at the DTO boundary;
+      // the cast narrows the DTO's string to the domain union for the engine.
+      const req: MeasurementRequirement = {
+        type: r.type as MeasurementType,
+        weight: r.weight,
+        required: r.required,
+      };
       if (r.min != null) req.min = unit === 'in' ? toCm(r.min) : r.min;
       if (r.max != null) req.max = unit === 'in' ? toCm(r.max) : r.max;
       if (r.target != null) req.target = unit === 'in' ? toCm(r.target) : r.target;
