@@ -48,6 +48,18 @@ describe('FitProfiles (e2e)', () => {
     { type: 'length', target: 63.5, tolerance: 3.81, weight: 0.2, required: false },
   ];
 
+  /** cm-unit profile for PATCH/DELETE/validation fixtures (no boundary conversion on write). */
+  const cmProfile = {
+    name: 'Regular Tee Preference',
+    garmentCategory: 'top',
+    preferredFit: 'regular',
+    unit: 'cm',
+    requirements: [
+      { type: 'chest', min: 100, max: 110, weight: 0.7, required: true },
+      { type: 'sleeve', target: 60, tolerance: 2, weight: 0.3, required: false },
+    ],
+  };
+
   let accessTokenA: string;
   let accessTokenB: string;
   let profileId: string;
@@ -161,6 +173,187 @@ describe('FitProfiles (e2e)', () => {
     it('GET /v1/fit-profiles and GET /:id without a token -> 401', async () => {
       await request(app.getHttpServer()).get('/v1/fit-profiles').expect(401);
       await request(app.getHttpServer()).get('/v1/fit-profiles/some-id').expect(401);
+    });
+  });
+
+  describe('PATCH partial update (Task 2 Behavior 1)', () => {
+    it('PATCH /:id with only name changes only the name', async () => {
+      const created = await createProfile(accessTokenA, cmProfile);
+
+      const patched = await request(app.getHttpServer())
+        .patch(`/v1/fit-profiles/${created.id}`)
+        .set('Authorization', `Bearer ${accessTokenA}`)
+        .send({ name: 'Renamed Profile' })
+        .expect(200);
+
+      expect(patched.body.id).toBe(created.id);
+      expect(patched.body.name).toBe('Renamed Profile');
+      expect(patched.body.garmentCategory).toBe(cmProfile.garmentCategory);
+      expect(patched.body.preferredFit).toBe(cmProfile.preferredFit);
+      expect(patched.body.unit).toBe(cmProfile.unit);
+      expect(patched.body.requirements).toEqual(cmProfile.requirements);
+    });
+
+    it('PATCH with one requirement field updates only that field (array replacement semantics)', async () => {
+      const created = await createProfile(accessTokenA, cmProfile);
+      const newRequirements = created.requirements.map((r: { type: string; max?: number }) =>
+        r.type === 'chest' ? { ...r, max: 120 } : r,
+      );
+
+      const patched = await request(app.getHttpServer())
+        .patch(`/v1/fit-profiles/${created.id}`)
+        .set('Authorization', `Bearer ${accessTokenA}`)
+        .send({ requirements: newRequirements })
+        .expect(200);
+
+      const chest = patched.body.requirements.find((r: { type: string }) => r.type === 'chest');
+      expect(chest.max).toBe(120);
+      const others = patched.body.requirements.filter((r: { type: string }) => r.type !== 'chest');
+      expect(others).toEqual(created.requirements.filter((r: { type: string }) => r.type !== 'chest'));
+    });
+
+    it("PATCH with 'in'-unit values converts to cm like create (D-09)", async () => {
+      const created = await createProfile(accessTokenA, cmProfile);
+
+      const patched = await request(app.getHttpServer())
+        .patch(`/v1/fit-profiles/${created.id}`)
+        .set('Authorization', `Bearer ${accessTokenA}`)
+        .send({
+          unit: 'in',
+          requirements: [{ type: 'shoulder', min: 30, weight: 0.5, required: true }],
+        })
+        .expect(200);
+
+      expect(patched.body.unit).toBe('in');
+      expect(patched.body.requirements).toEqual([
+        { type: 'shoulder', min: 76.2, weight: 0.5, required: true },
+      ]);
+    });
+  });
+
+  describe('DELETE (Task 2 Behavior 2)', () => {
+    it('DELETE /:id removes the profile; subsequent GET -> 404 PROFILE_NOT_FOUND', async () => {
+      const created = await createProfile(accessTokenA, cmProfile);
+
+      await request(app.getHttpServer())
+        .delete(`/v1/fit-profiles/${created.id}`)
+        .set('Authorization', `Bearer ${accessTokenA}`)
+        .expect(200);
+
+      const res = await request(app.getHttpServer())
+        .get(`/v1/fit-profiles/${created.id}`)
+        .set('Authorization', `Bearer ${accessTokenA}`)
+        .expect(404);
+      expect(res.body.error.code).toBe(ErrorCodes.PROFILE_NOT_FOUND);
+    });
+  });
+
+  describe('unknown id -> 404 on every verb (Task 2 Behavior 3)', () => {
+    it('GET/PATCH/DELETE an unknown id -> 404 PROFILE_NOT_FOUND', async () => {
+      const unknownId = '00000000-0000-4000-8000-000000000000';
+      for (const verb of ['get', 'patch', 'delete'] as const) {
+        const res = await request(app.getHttpServer())
+          [verb](`/v1/fit-profiles/${unknownId}`)
+          .set('Authorization', `Bearer ${accessTokenA}`)
+          .send(verb === 'patch' ? { name: 'x' } : undefined)
+          .expect(404);
+        expect(res.body.error.code).toBe(ErrorCodes.PROFILE_NOT_FOUND);
+      }
+    });
+  });
+
+  describe('DTO validation matrix (Task 2 Behavior 4 - R001)', () => {
+    it('unknown field -> 422 VALIDATION_FAILED (mass assignment blocked)', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/v1/fit-profiles')
+        .set('Authorization', `Bearer ${accessTokenA}`)
+        .send({ ...cmProfile, admin: true })
+        .expect(422);
+      expect(res.body.error.code).toBe(ErrorCodes.VALIDATION_FAILED);
+    });
+
+    it('bad measurement type union -> 422 VALIDATION_FAILED', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/v1/fit-profiles')
+        .set('Authorization', `Bearer ${accessTokenA}`)
+        .send({ ...cmProfile, requirements: [{ type: 'bust', weight: 0.5, required: true }] })
+        .expect(422);
+      expect(res.body.error.code).toBe(ErrorCodes.VALIDATION_FAILED);
+    });
+
+    it('min > max -> 422 VALIDATION_FAILED', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/v1/fit-profiles')
+        .set('Authorization', `Bearer ${accessTokenA}`)
+        .send({
+          ...cmProfile,
+          requirements: [{ type: 'chest', min: 50, max: 40, weight: 0.5, required: true }],
+        })
+        .expect(422);
+      expect(res.body.error.code).toBe(ErrorCodes.VALIDATION_FAILED);
+    });
+
+    it('negative weight -> 422 VALIDATION_FAILED', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/v1/fit-profiles')
+        .set('Authorization', `Bearer ${accessTokenA}`)
+        .send({ ...cmProfile, requirements: [{ type: 'chest', weight: -0.1, required: true }] })
+        .expect(422);
+      expect(res.body.error.code).toBe(ErrorCodes.VALIDATION_FAILED);
+    });
+
+    it('empty requirements -> 422 VALIDATION_FAILED (ArrayMinSize(1))', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/v1/fit-profiles')
+        .set('Authorization', `Bearer ${accessTokenA}`)
+        .send({ ...cmProfile, requirements: [] })
+        .expect(422);
+      expect(res.body.error.code).toBe(ErrorCodes.VALIDATION_FAILED);
+    });
+  });
+
+  describe('cross-user access blocked (Task 2 Behavior 5 - D-06 fail-closed)', () => {
+    it('PATCH another user profile -> 404 PROFILE_NOT_FOUND', async () => {
+      const created = await createProfile(accessTokenA, cmProfile);
+
+      const res = await request(app.getHttpServer())
+        .patch(`/v1/fit-profiles/${created.id}`)
+        .set('Authorization', `Bearer ${accessTokenB}`)
+        .send({ name: 'stolen' })
+        .expect(404);
+      expect(res.body.error.code).toBe(ErrorCodes.PROFILE_NOT_FOUND);
+    });
+
+    it('DELETE another user profile -> 404 PROFILE_NOT_FOUND', async () => {
+      const created = await createProfile(accessTokenA, cmProfile);
+
+      const res = await request(app.getHttpServer())
+        .delete(`/v1/fit-profiles/${created.id}`)
+        .set('Authorization', `Bearer ${accessTokenB}`)
+        .expect(404);
+      expect(res.body.error.code).toBe(ErrorCodes.PROFILE_NOT_FOUND);
+    });
+  });
+
+  describe('idempotent PATCH (R001 edge assumption)', () => {
+    it('PATCH the same payload twice converges to the same content', async () => {
+      const created = await createProfile(accessTokenA, cmProfile);
+      const payload = { preferredFit: 'relaxed' };
+
+      const first = await request(app.getHttpServer())
+        .patch(`/v1/fit-profiles/${created.id}`)
+        .set('Authorization', `Bearer ${accessTokenA}`)
+        .send(payload)
+        .expect(200);
+      const second = await request(app.getHttpServer())
+        .patch(`/v1/fit-profiles/${created.id}`)
+        .set('Authorization', `Bearer ${accessTokenA}`)
+        .send(payload)
+        .expect(200);
+
+      expect(second.body.preferredFit).toBe('relaxed');
+      expect(second.body.name).toBe(first.body.name);
+      expect(second.body.requirements).toEqual(first.body.requirements);
     });
   });
 });
