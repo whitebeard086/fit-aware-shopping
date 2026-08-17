@@ -115,7 +115,6 @@ Plans:
 **Wave 4** *(blocked on 03-01)*
 
 - [ ] 03-04-PLAN.md — Next.js web app scaffold (shadcn/ui + AuthGuard layout), auth page, profile CRUD pages (list, create, edit)
-**UI hint**: yes
 
 ### Phase 4: Real Marketplace Adapter
 
