@@ -1,4 +1,4 @@
-import { Controller, Get, INestApplication, ValidationPipe } from '@nestjs/common';
+import { Controller, Get, INestApplication } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from '../app.module';
 import { ErrorCodes } from '../common/errors/error-codes';
 import { AllExceptionsFilter } from '../common/filters/all-exceptions.filter';
+import { createValidationPipe } from '../common/validation-pipe';
 
 /**
  * Minimal guarded route declared inside the auth test module. Deliberately NOT
@@ -63,14 +64,7 @@ describe('Auth (e2e)', () => {
 
     app = moduleRef.createNestApplication();
     app.setGlobalPrefix('v1');
-    app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-        errorHttpStatusCode: 422,
-      }),
-    );
+    app.useGlobalPipes(createValidationPipe());
     const httpAdapterHost = app.get(HttpAdapterHost);
     app.useGlobalFilters(new AllExceptionsFilter(httpAdapterHost));
     await app.init();

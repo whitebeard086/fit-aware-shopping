@@ -1,4 +1,4 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import { ENGINE_VERSION } from '@fit/types';
@@ -6,6 +6,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from '../app.module';
 import { AllExceptionsFilter } from '../common/filters/all-exceptions.filter';
+import { createValidationPipe } from '../common/validation-pipe';
 
 describe('Health (e2e)', () => {
   let app: INestApplication;
@@ -17,14 +18,7 @@ describe('Health (e2e)', () => {
 
     app = moduleRef.createNestApplication();
     app.setGlobalPrefix('v1');
-    app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-        errorHttpStatusCode: 422,
-      }),
-    );
+    app.useGlobalPipes(createValidationPipe());
     const httpAdapterHost = app.get(HttpAdapterHost);
     app.useGlobalFilters(new AllExceptionsFilter(httpAdapterHost));
     await app.init();
