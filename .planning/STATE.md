@@ -2,18 +2,18 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: 1
-current_phase_name: Domain Foundation
+current_phase: 02
+current_phase_name: api
 status: executing
-stopped_at: Phase 2 plans created and verified
-last_updated: "2026-08-15T14:49:23.664Z"
-last_activity: 2026-08-15
-last_activity_desc: Phase 1 execution started
+stopped_at: Completed 02-04-PLAN.md (evaluate endpoint)
+last_updated: "2026-08-17T03:52:22.940Z"
+last_activity: 2026-08-17
+last_activity_desc: Plan 02-03 complete (fit-profile CRUD)
 progress:
   total_phases: 2
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 9
-  completed_plans: 5
+  completed_plans: 9
 ---
 
 # Project State
@@ -23,16 +23,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-14)
 
 **Core value:** The deterministic, explainable fit decision — "does this size fit my proportions?" with "insufficient data" instead of a confident wrong answer.
-**Current focus:** Phase 1 — Domain Foundation
+**Current focus:** Phase 02 — api
 
 ## Current Position
 
-Phase: 1 (Domain Foundation) — EXECUTING
-Plan: 1 of 5
-Status: Ready to execute
-Last activity: 2026-08-15 — Phase 1 execution started
+Phase: 02 (api) — EXECUTING
+Plan: 4 of 4
+Status: Executing Phase 02
+Last activity: 2026-08-17 — Plan 02-03 complete (fit-profile CRUD)
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [██████░░░░] 75%
 
 ## Performance Metrics
 
@@ -54,6 +54,11 @@ Progress: [░░░░░░░░░░] 0%
 - Trend: —
 
 *Updated after each plan completion*
+**Per-Plan Metrics:**
+
+| Plan | Duration | Tasks | Files |
+|------|----------|-------|-------|
+| Phase 02 P04 | 48min | 2 tasks | 18 files |
 
 ## Accumulated Context
 
@@ -66,6 +71,14 @@ Full log in PROJECT.md Key Decisions (ADR-001..010 + D007 locked). Recent decisi
 - ADR-006/D006: marketplace extraction behind `MarketplaceExtractor` interface; selectors never leak into normalization/engine.
 - D007: Nx 23.1.1 + pnpm 11.15.1 + TS6-API/TS7-binary alias + Vitest 4 + ESLint 10 flat config (pinned 2026-08); workspace scope `@fit/*`.
 - M001 constraint: no Redis, BullMQ, Playwright, LLM SDK, marketplace scraping, auth provider, or object storage in Milestone 1.
+- [Phase ?]: @Controller('fit') single-segment (established 02-02/02-03 convention - global prefix supplies v1)
+- [Phase ?]: @HttpCode(200) on evaluate - Nest POST default is 201 but evaluate is stateless read-only
+- [Phase ?]: @IsUrl({ require_tld: false }) for product.url - localhost-friendly protocol+host validation
+- [Phase ?]: title defaults to empty string when absent (DATA_MODEL Product.title required)
+- [Phase ?]: Derived product id for plan example temu:https://example.com/product/123 is 6c3ed57607d7 (not illustrative a1b2c3d4e5f6)
+- [Phase ?]: Custom IsXor constraint applied to product property (class-validator 0.15.1 @Validate is PropertyDecorator-only)
+- [Phase ?]: FitProfilesModule exports FitProfilesService for FitService DI
+- [Phase ?]: nx sync added packages/fit-engine project reference to apps/api/tsconfig.app.json
 
 ### Prior Work (do not replan)
 
@@ -95,6 +108,6 @@ Items acknowledged and carried forward:
 
 ## Session Continuity
 
-Last session: 2026-08-15T14:49:23.617Z
-Stopped at: Phase 2 plans created and verified
-Resume file: .planning/phases/02-api/02-01-PLAN.md
+Last session: 2026-08-17T03:51:03.392Z
+Stopped at: Completed 02-04-PLAN.md (evaluate endpoint)
+Resume file: None
