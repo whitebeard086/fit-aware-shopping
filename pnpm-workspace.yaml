@@ -3,6 +3,8 @@ packages:
   - "packages/*"
   - "packages"
 shamefullyHoist: true
+onlyBuiltDependencies:
+  - spawn-sync
 allowBuilds:
   '@parcel/watcher': true
   "@swc/core": true
@@ -13,5 +15,6 @@ allowBuilds:
   argon2: true
   "@prisma/client": true
   esbuild: true
-  '@prisma/engines': true
+  "@prisma/engines": true
   "@nestjs/core": false
+  spawn-sync: set this to true or false

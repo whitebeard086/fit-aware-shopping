@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+/* Shadow DOM font-size fix (per RESEARCH.md Pitfall 1) */
+/* rem units in shadow DOM resolve to the page's root font-size, */
+/* which may not be 16px. Set explicit base for consistent sizing. */
+:host {
+  font-size: 16px;
+}

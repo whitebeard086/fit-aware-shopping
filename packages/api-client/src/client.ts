@@ -59,7 +59,7 @@ function createRequest(config: ApiClientConfig): RequestFn {
       let code = 'UNKNOWN';
       let message = res.statusText;
       try {
-        const body = await res.json();
+        const body = (await res.json()) as Record<string, string | undefined>;
         code = body.code ?? code;
         message = body.message ?? message;
       } catch {

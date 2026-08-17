@@ -17,6 +17,12 @@
     },
     {
       "path": "./packages/db"
+    },
+    {
+      "path": "./packages/api-client"
+    },
+    {
+      "path": "./apps/extension"
     }
   ],
   "compilerOptions": {}
