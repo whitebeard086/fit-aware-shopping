@@ -1,6 +1,7 @@
-import { Body, Controller, Get, Param, Post, Req } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Req } from '@nestjs/common';
 import { Request } from 'express';
 import { CreateProfileDto } from './dto/create-profile.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 import { FitProfilesService } from './fit-profiles.service';
 
 interface AuthenticatedRequest extends Request {
@@ -30,5 +31,21 @@ export class FitProfilesController {
   @Get(':id')
   get(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
     return this.fitProfilesService.getOwnedProfile(id, req.user!.sub);
+  }
+
+  @Patch(':id')
+  update(
+    @Param('id') id: string,
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: UpdateProfileDto,
+  ) {
+    return this.fitProfilesService.update(id, req.user!.sub, dto);
+  }
+
+  @Delete(':id')
+  remove(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
+    // Returns 200 with the deleted row (chosen over 204 so the client sees what
+    // was removed; noted in the plan summary).
+    return this.fitProfilesService.remove(id, req.user!.sub);
   }
 }

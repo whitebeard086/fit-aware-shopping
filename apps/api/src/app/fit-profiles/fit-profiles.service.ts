@@ -5,6 +5,7 @@ import type { FitProfile, MeasurementRequirement } from '@fit/types';
 import { ErrorCodes } from '../common/errors/error-codes';
 import { CreateProfileDto, MeasurementRequirementDto } from './dto/create-profile.dto';
 import { InlineProfileDto } from './dto/inline-profile.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 
 /**
  * Fit-profile persistence with per-user ownership scoping (D-06, IDOR T-02-01).
@@ -42,6 +43,34 @@ export class FitProfilesService {
         requirements: this.canonicalizeForStorage(dto.unit, dto.requirements),
       },
     });
+  }
+
+  /**
+   * PATCH: ownership-gated, partial-only (PartialType). Only the provided
+   * fields are written. D-09: when requirements are patched, the effective
+   * display unit is the patch's unit (if given) else the stored unit - 'in'
+   * values convert to canonical cm before persist, exactly like create.
+   */
+  async update(id: string, userId: string, dto: UpdateProfileDto) {
+    const existing = await this.getOwnedProfile(id, userId);
+    const unit = (dto.unit ?? existing.unit) as 'cm' | 'in';
+
+    const data = {
+      ...(dto.name !== undefined && { name: dto.name }),
+      ...(dto.garmentCategory !== undefined && { garmentCategory: dto.garmentCategory }),
+      ...(dto.preferredFit !== undefined && { preferredFit: dto.preferredFit }),
+      ...(dto.unit !== undefined && { unit: dto.unit }),
+      ...(dto.requirements !== undefined && {
+        requirements: this.canonicalizeForStorage(unit, dto.requirements),
+      }),
+    };
+
+    return this.prisma.fitProfile.update({ where: { id }, data });
+  }
+
+  async remove(id: string, userId: string) {
+    const profile = await this.getOwnedProfile(id, userId);
+    return this.prisma.fitProfile.delete({ where: { id: profile.id } });
   }
 
   /**

@@ -11,7 +11,11 @@ import {
   Max,
   MaxLength,
   Min,
+  Validate,
   ValidateNested,
+  ValidationArguments,
+  ValidatorConstraint,
+  ValidatorConstraintInterface,
 } from 'class-validator';
 
 /**
@@ -32,6 +36,24 @@ export const MEASUREMENT_TYPES = [
 ] as const;
 
 /**
+ * R001 boundary probe: min==max and min<max are valid (the engine treats
+ * min==max as a point range); min>max is rejected. Property-level validator on
+ * `max` so it runs inside the nested requirements[] validation too.
+ */
+@ValidatorConstraint({ name: 'minLessThanOrEqualMax', async: false })
+export class MinLessThanOrEqualMax implements ValidatorConstraintInterface {
+  validate(value: unknown, args: ValidationArguments): boolean {
+    const { min } = args.object as { min?: number };
+    if (typeof value !== 'number' || typeof min !== 'number') return true;
+    return min <= value;
+  }
+
+  defaultMessage(): string {
+    return 'min must be less than or equal to max';
+  }
+}
+
+/**
  * One per-measurement fit requirement. Mirrors @fit/types MeasurementRequirement
  * 1:1 so the wire shape is validated before it touches the JSON column (D-07).
  * Every level of the nested array needs @ValidateNested + @Type (research
@@ -49,6 +71,7 @@ export class MeasurementRequirementDto {
   @IsOptional()
   @IsNumber({ allowInfinity: false, allowNaN: false })
   @Min(0)
+  @Validate(MinLessThanOrEqualMax)
   max?: number;
 
   @IsOptional()
