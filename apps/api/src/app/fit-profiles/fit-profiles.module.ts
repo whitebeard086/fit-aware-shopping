@@ -7,5 +7,8 @@ import { FitProfilesService } from './fit-profiles.service';
   imports: [PrismaModule],
   controllers: [FitProfilesController],
   providers: [FitProfilesService],
+  // 02-04: FitService injects FitProfilesService for the evaluate endpoint's
+  // D-06 ownership split (getOwnedProfile / toDomainProfile).
+  exports: [FitProfilesService],
 })
 export class FitProfilesModule {}

@@ -15,6 +15,9 @@
   "exclude": [],
   "references": [
     {
+      "path": "../../packages/fit-engine/tsconfig.lib.json"
+    },
+    {
       "path": "../../packages/types/tsconfig.lib.json"
     },
     {
