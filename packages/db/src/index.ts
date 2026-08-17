@@ -10,4 +10,5 @@
 
 export { PrismaModule } from './lib/prisma.module.js';
 export { PrismaService } from './lib/prisma.service.js';
+export { Prisma } from './generated/prisma/client.js';
 export type { User, FitProfile } from './generated/prisma/client.ts';

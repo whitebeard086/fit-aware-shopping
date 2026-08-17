@@ -1,7 +1,7 @@
 import { ConflictException, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { PrismaService } from '@fit/db';
+import { Prisma, PrismaService } from '@fit/db';
 import { randomUUID } from 'node:crypto';
 import { ErrorCodes } from '../common/errors/error-codes';
 import { PASSWORD_HASHER } from './password-hasher';
@@ -34,21 +34,23 @@ export class AuthService {
 
   async register(email: string, password: string) {
     const normalizedEmail = email.trim().toLowerCase();
-    const existing = await this.prisma.user.findUnique({
-      where: { email: normalizedEmail },
-    });
-    if (existing) {
-      throw new ConflictException({
-        code: ErrorCodes.EMAIL_TAKEN,
-        message: 'Email already registered',
-      });
-    }
     const passwordHash = await this.passwordHasher.hash(password);
-    const user = await this.prisma.user.create({
-      data: { email: normalizedEmail, passwordHash },
-    });
-    // Only tokens ever leave this service — never the User row or the hash (T-02-03).
-    return this.signTokens(user.id);
+    // Rely on the DB unique constraint for email — atomic, no TOCTOU race (WR-02).
+    try {
+      const user = await this.prisma.user.create({
+        data: { email: normalizedEmail, passwordHash },
+      });
+      // Only tokens ever leave this service — never the User row or the hash (T-02-03).
+      return this.signTokens(user.id);
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new ConflictException({
+          code: ErrorCodes.EMAIL_TAKEN,
+          message: 'Email already registered',
+        });
+      }
+      throw error;
+    }
   }
 
   async login(email: string, password: string) {
