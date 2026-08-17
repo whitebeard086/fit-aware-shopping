@@ -293,6 +293,20 @@ describe('FitProfiles (e2e)', () => {
       expect(res.body.error.code).toBe(ErrorCodes.VALIDATION_FAILED);
     });
 
+    it('min == max accepted as a point range -> 201 (boundary probe)', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/v1/fit-profiles')
+        .set('Authorization', `Bearer ${accessTokenA}`)
+        .send({
+          ...cmProfile,
+          requirements: [{ type: 'chest', min: 100, max: 100, weight: 0.5, required: true }],
+        })
+        .expect(201);
+      expect(res.body.requirements).toEqual([
+        { type: 'chest', min: 100, max: 100, weight: 0.5, required: true },
+      ]);
+    });
+
     it('negative weight -> 422 VALIDATION_FAILED', async () => {
       const res = await request(app.getHttpServer())
         .post('/v1/fit-profiles')
