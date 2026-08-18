@@ -10,9 +10,16 @@ function corsOrigins() {
       ? ['http://localhost:3000', 'http://127.0.0.1:3000', 'http://localhost:4200']
       : (process.env.CORS_ALLOWED_ORIGINS ?? '').split(',').filter(Boolean),
   );
+  // Validate against known extension IDs to prevent any installed extension from accessing the API
+  const ALLOWED_EXTENSION_IDS = new Set(
+    (process.env.CORS_ALLOWED_EXTENSION_IDS ?? '').split(',').filter(Boolean),
+  );
   return (origin: string | undefined, cb: (err: Error | null, allow?: boolean) => void) => {
-    if (!origin || (isDev && origin.startsWith('chrome-extension://')) || allowed.has(origin)) {
+    if (!origin || allowed.has(origin)) {
       cb(null, true);
+    } else if (isDev && origin.startsWith('chrome-extension://')) {
+      const extId = origin.replace('chrome-extension://', '').replace(/\/$/, '');
+      cb(null, ALLOWED_EXTENSION_IDS.has(extId));
     } else {
       cb(null, false);
     }
