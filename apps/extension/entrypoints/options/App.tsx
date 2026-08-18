@@ -1,32 +1,27 @@
 /**
  * Options page for the Check My Fit extension.
  *
- * Allows configuring the API base URL via chrome.storage.local.
- * Default value: http://localhost:3000.
- *
- * Plan 03 will create a shared lib/storage.ts helper; for now
- * this page uses chrome.storage.local directly with key 'apiBaseUrl'.
+ * Allows configuring the API base URL via the shared storage helper
+ * (lib/storage.ts). Default value: http://localhost:3000.
  */
 import { useState, useEffect } from 'react';
+import { getApiBaseUrl, setApiBaseUrl } from '../../lib/storage';
 
 const DEFAULT_API_URL = 'http://localhost:3000';
-const STORAGE_KEY = 'apiBaseUrl';
 
 export default function App() {
-  const [apiBaseUrl, setApiBaseUrl] = useState(DEFAULT_API_URL);
+  const [apiBaseUrl, setApiBaseUrlState] = useState(DEFAULT_API_URL);
   const [saved, setSaved] = useState(false);
 
   // Load saved value on mount
   useEffect(() => {
-    chrome.storage.local.get(STORAGE_KEY, (result) => {
-      if (result[STORAGE_KEY]) {
-        setApiBaseUrl(result[STORAGE_KEY]);
-      }
+    getApiBaseUrl().then((url) => {
+      setApiBaseUrlState(url);
     });
   }, []);
 
   const handleSave = () => {
-    chrome.storage.local.set({ [STORAGE_KEY]: apiBaseUrl }, () => {
+    setApiBaseUrl(apiBaseUrl).then(() => {
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     });
@@ -49,7 +44,7 @@ export default function App() {
           id="apiBaseUrl"
           type="text"
           value={apiBaseUrl}
-          onChange={(e) => setApiBaseUrl(e.target.value)}
+          onChange={(e) => setApiBaseUrlState(e.target.value)}
           style={{
             width: '100%',
             padding: '8px 12px',
