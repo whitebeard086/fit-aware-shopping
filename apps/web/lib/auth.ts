@@ -35,7 +35,8 @@ export function isAuthenticated(): boolean {
   if (!token) return false;
   try {
     const payload = JSON.parse(atob(token.split('.')[1]));
-    return payload.exp * 1000 > Date.now();
+    const CLOCK_SKEW_SECONDS = 30;
+    return payload.exp * 1000 > Date.now() - CLOCK_SKEW_SECONDS * 1000;
   } catch {
     return false;
   }
