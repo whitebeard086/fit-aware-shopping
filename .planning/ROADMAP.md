@@ -98,23 +98,23 @@ Plans:
   3. User can create and edit fit profiles from the Next.js web app (account/profile/settings) and from the extension side panel, both against the same API.
   4. Anonymous evaluation works end-to-end from the extension without a saved profile (profile sent inline).
 
-**Plans**: 4 plans
+**Plans**: 4/4 plans executed
 Plans:
 **Wave 1**
 
-- [ ] 03-01-PLAN.md — Shared api-client package (typed HTTP client + rawToStructured conversion) + API CORS update for web app origin
+- [x] 03-01-PLAN.md — Shared api-client package (typed HTTP client + rawToStructured conversion) + API CORS update for web app origin
 
 **Wave 2** *(blocked on 03-01)*
 
-- [ ] 03-02-PLAN.md — Extension scaffold (WXT + project.json), fixture server, content script, floating button, side panel with evaluation card (tracer)
+- [x] 03-02-PLAN.md — Extension scaffold (WXT + project.json), fixture server, content script, floating button, side panel with evaluation card (tracer)
 
 **Wave 3** *(blocked on 03-02)*
 
-- [ ] 03-03-PLAN.md — Extension auth (chrome.storage.session JWT + transparent token refresh), profile CRUD form + selector in side panel
+- [x] 03-03-PLAN.md — Extension auth (chrome.storage.session JWT + transparent token refresh), profile CRUD form + selector in side panel
 
 **Wave 4** *(blocked on 03-01)*
 
-- [ ] 03-04-PLAN.md — Next.js web app scaffold (shadcn/ui + AuthGuard layout), auth page, profile CRUD pages (list, create, edit)
+- [x] 03-04-PLAN.md — Next.js web app scaffold (shadcn/ui + AuthGuard layout), auth page, profile CRUD pages (list, create, edit)
 
 ### Phase 4: Real Marketplace Adapter
 
@@ -128,7 +128,20 @@ Plans:
   3. Adapter output feeds the Phase 1 normalization and engine with zero marketplace selectors leaking into `packages/measurements` or `packages/fit-engine` (ADR-006).
   4. An evaluation driven by live-page extraction matches the evaluation driven by the equivalent fixture data (determinism across the adapter boundary).
 
-**Plans**: TBD
+**Plans**: 4 plans
+Plans:
+**Wave 1**
+
+- [ ] 04-01-PLAN.md — @fit/extraction package scaffold + AdapterRegistry + FixtureAdapter migration + scope:extraction gate + prune script (tracer)
+
+**Wave 2** *(blocked on 04-01)*
+
+- [ ] 04-02-PLAN.md — TemuAdapter (rawData-first ladder + strict matcher + image-only + determinism) + D-10 owner capture checkpoint + real-fixture regression
+- [ ] 04-03-PLAN.md — POST /v1/extraction/normalize endpoint + evaluate normalizedSizes variant + api-client normalize/evaluate (R008)
+
+**Wave 3** *(blocked on 04-02, 04-03)*
+
+- [ ] 04-04-PLAN.md — Extension dual-mode dispatch + RawProductData messaging + marketplace-agnostic side panel (auto-normalize, amber banner, gray insufficient-data card)
 **UI hint**: yes
 
 ### Phase 5: AI Fallback
@@ -183,7 +196,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 |-------|----------------|--------|-----------|
 | 1. Domain Foundation | 0/TBD | Not started | - |
 | 2. API | 4/4 | In Progress|  |
-| 3. Extension Fixture Demo | 0/4 | Not started | - |
+| 3. Extension Fixture Demo | 4/4 | In Progress|  |
 | 4. Real Marketplace Adapter | 0/TBD | Not started | - |
 | 5. AI Fallback | 0/TBD | Not started | - |
 | 6. Async Extraction | 0/TBD | Not started | - |
