@@ -171,6 +171,12 @@ export default function ProfileForm({ apiClient, initialData, onSuccess }: Profi
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    // Check for duplicate measurement types
+    const types = rows.map((r) => r.type);
+    if (new Set(types).size !== types.length) {
+      setError('Each measurement type can only be added once');
+      return;
+    }
     if (isEdit) {
       updateMutation.mutate();
     } else {
