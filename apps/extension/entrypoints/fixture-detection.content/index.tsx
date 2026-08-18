@@ -33,8 +33,12 @@ export default defineContentScript({
         url: productData.url,
         sizes: productData.sizes,
       });
-    } catch {
-      // No size chart found — button will still render but side panel will show "no product"
+    } catch (err) {
+      if (err instanceof Error && err.message.includes('No size chart')) {
+        // Expected — no size chart on this page, button will still render
+      } else {
+        console.warn('[fit-extension] Extraction error:', err);
+      }
     }
 
     // Mount the floating button UI in shadow DOM
