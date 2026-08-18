@@ -39,20 +39,13 @@ interface ProductData {
 const queryClient = new QueryClient();
 
 /**
- * Module-level flag to prevent concurrent token refresh attempts.
- * When multiple API calls fail with 401 simultaneously, only one refresh
- * should be in-flight at a time.
- */
-let isRefreshing = false;
-
-/**
  * Attempts to refresh the token via the background service worker.
  * Returns true if refresh succeeded, false otherwise.
- * Uses the isRefreshing flag to prevent concurrent refresh attempts.
+ * Uses the refreshingRef to prevent concurrent refresh attempts.
  */
-async function tryRefreshTokens(): Promise<boolean> {
-  if (isRefreshing) return false;
-  isRefreshing = true;
+async function tryRefreshTokens(refreshingRef: { current: boolean }): Promise<boolean> {
+  if (refreshingRef.current) return false;
+  refreshingRef.current = true;
 
   try {
     const refreshToken = await getRefreshToken();
@@ -68,7 +61,7 @@ async function tryRefreshTokens(): Promise<boolean> {
     await clearTokens();
     return false;
   } finally {
-    isRefreshing = false;
+    refreshingRef.current = false;
   }
 }
 
@@ -90,16 +83,17 @@ async function createRefreshingApiClient() {
 /**
  * Wraps an API call with transparent token refresh on 401.
  * If the call fails with UNAUTHORIZED, attempts refresh and retries once.
- * The isRefreshing flag prevents concurrent refresh attempts.
+ * The refreshingRef prevents concurrent refresh attempts.
  */
 async function withRefresh<T>(
   call: () => Promise<T>,
+  refreshingRef: { current: boolean },
 ): Promise<T> {
   try {
     return await call();
   } catch (err) {
     if (err instanceof ApiError && err.code === 'UNAUTHORIZED') {
-      const refreshed = await tryRefreshTokens();
+      const refreshed = await tryRefreshTokens(refreshingRef);
       if (refreshed) {
         // Retry the original call once with new tokens
         return call();
@@ -118,6 +112,7 @@ function AppContent() {
   const [showProfileForm, setShowProfileForm] = useState(false);
   const [editingProfile, setEditingProfile] = useState<import('@fit/types').FitProfile | undefined>(undefined);
   const apiClientRef = useRef<ReturnType<typeof createApiClient> | null>(null);
+  const refreshingRef = useRef(false);
   const [fallbackBaseUrl, setFallbackBaseUrl] = useState('http://localhost:3000');
 
   // Initialize API client and check auth state on mount
@@ -197,6 +192,7 @@ function AppContent() {
             // Send fitProfileId when a saved profile is selected (signed-in users)
             ...(selectedFitProfileId ? { fitProfileId: selectedFitProfileId } : {}),
           }),
+        refreshingRef,
       );
     },
   });
