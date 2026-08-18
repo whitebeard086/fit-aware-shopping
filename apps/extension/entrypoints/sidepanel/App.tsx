@@ -6,14 +6,27 @@
  *
  * On "Check My Fit" click, calls createApiClient().evaluate() with the product data.
  * The api-client converts RawSizeRow[] to StructuredSizeRow[] internally.
+ *
+ * Auth: On mount, checks for existing tokens in chrome.storage.session.
+ * If signed in, the api-client sends Bearer tokens. On 401, transparently
+ * refreshes via background service worker and retries the original request.
+ * Anonymous evaluation (no token) continues to work unchanged.
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { QueryClient, QueryClientProvider, useMutation } from '@tanstack/react-query';
-import { createApiClient } from '@fit/api-client';
+import { createApiClient, ApiError } from '@fit/api-client';
 import type { FitEvaluation } from '@fit/types';
 import type { RawSizeRow } from '@fit/measurements';
 import { sendMessage } from '../../lib/messaging';
+import {
+  getAccessToken,
+  getRefreshToken,
+  setTokens,
+  clearTokens,
+  getApiBaseUrl,
+} from '../../lib/storage';
 import EvaluationCard from './components/EvaluationCard';
+import AuthToggle from './components/AuthToggle';
 
 interface ProductData {
   title: string;
@@ -23,37 +36,157 @@ interface ProductData {
 
 const queryClient = new QueryClient();
 
+/**
+ * Module-level flag to prevent concurrent token refresh attempts.
+ * When multiple API calls fail with 401 simultaneously, only one refresh
+ * should be in-flight at a time.
+ */
+let isRefreshing = false;
+
+/**
+ * Attempts to refresh the token via the background service worker.
+ * Returns true if refresh succeeded, false otherwise.
+ * Uses the isRefreshing flag to prevent concurrent refresh attempts.
+ */
+async function tryRefreshTokens(): Promise<boolean> {
+  if (isRefreshing) return false;
+  isRefreshing = true;
+
+  try {
+    const refreshToken = await getRefreshToken();
+    if (!refreshToken) {
+      return false;
+    }
+
+    const result = await sendMessage('refreshToken', { refreshToken });
+    await setTokens(result.accessToken, result.refreshToken);
+    return true;
+  } catch {
+    // Refresh failed — clear tokens
+    await clearTokens();
+    return false;
+  } finally {
+    isRefreshing = false;
+  }
+}
+
+/**
+ * Creates an API client configured with the current base URL and access token.
+ */
+async function createRefreshingApiClient() {
+  const baseUrl = await getApiBaseUrl();
+
+  return createApiClient({
+    baseUrl,
+    getAccessToken,
+    onUnauthorized: () => {
+      // The actual retry logic is handled in withRefresh below.
+    },
+  });
+}
+
+/**
+ * Wraps an API call with transparent token refresh on 401.
+ * If the call fails with UNAUTHORIZED, attempts refresh and retries once.
+ * The isRefreshing flag prevents concurrent refresh attempts.
+ */
+async function withRefresh<T>(
+  call: () => Promise<T>,
+): Promise<T> {
+  try {
+    return await call();
+  } catch (err) {
+    if (err instanceof ApiError && err.code === 'UNAUTHORIZED') {
+      const refreshed = await tryRefreshTokens();
+      if (refreshed) {
+        // Retry the original call once with new tokens
+        return call();
+      }
+    }
+    throw err;
+  }
+}
+
 function AppContent() {
   const [productData, setProductData] = useState<ProductData | null>(null);
   const [loadingProduct, setLoadingProduct] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const apiClientRef = useRef<ReturnType<typeof createApiClient> | null>(null);
 
-  // Fetch product data from background on mount
+  // Initialize API client and check auth state on mount
   useEffect(() => {
+    createRefreshingApiClient().then((client) => {
+      apiClientRef.current = client;
+    });
+
+    // Check if user is already signed in
+    getAccessToken().then((token) => {
+      if (token) {
+        setIsAuthenticated(true);
+        // Try to extract email from JWT payload
+        try {
+          const payload = JSON.parse(atob(token.split('.')[1]));
+          setUserEmail(payload.email ?? payload.sub ?? null);
+        } catch {
+          setUserEmail(null);
+        }
+      }
+    });
+
+    // Fetch product data from background
     sendMessage('getProductData', undefined).then((data) => {
       setProductData(data);
       setLoadingProduct(false);
     });
   }, []);
 
+  /**
+   * Re-checks auth state after login/register/sign-out.
+   * Recreates the API client with fresh tokens.
+   */
+  const refreshAuthState = useCallback(async () => {
+    const token = await getAccessToken();
+    setIsAuthenticated(!!token);
+    if (token) {
+      try {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        setUserEmail(payload.email ?? payload.sub ?? null);
+      } catch {
+        setUserEmail(null);
+      }
+    } else {
+      setUserEmail(null);
+    }
+    // Recreate API client with fresh state
+    apiClientRef.current = await createRefreshingApiClient();
+  }, []);
+
+  const handleSignOut = useCallback(async () => {
+    await sendMessage('logout', undefined);
+    await clearTokens();
+    await refreshAuthState();
+  }, [refreshAuthState]);
+
   const evaluateMutation = useMutation({
     mutationFn: async (product: ProductData): Promise<FitEvaluation> => {
-      // Get API base URL from chrome.storage.local
-      const result = await chrome.storage.local.get('apiBaseUrl');
-      const baseUrl = (result.apiBaseUrl as string) || 'http://localhost:3000';
+      // Ensure we have a client
+      if (!apiClientRef.current) {
+        apiClientRef.current = await createRefreshingApiClient();
+      }
+      const client = apiClientRef.current;
 
-      const client = createApiClient({
-        baseUrl,
-        getAccessToken: async () => null, // Anonymous for now (Plan 03 adds auth)
-      });
-
-      return client.evaluate({
-        product: {
-          marketplace: 'fixture',
-          url: product.url,
-          title: product.title,
-        },
-        sizes: product.sizes,
-      });
+      return withRefresh(
+        () =>
+          client.evaluate({
+            product: {
+              marketplace: 'fixture',
+              url: product.url,
+              title: product.title,
+            },
+            sizes: product.sizes,
+          }),
+      );
     },
   });
 
@@ -84,8 +217,16 @@ function AppContent() {
         <h1 style={{ fontSize: '20px', fontWeight: 600, margin: 0, color: '#111827' }}>
           Check My Fit
         </h1>
-        <span style={{ fontSize: '12px', color: '#9ca3af' }}>Anonymous</span>
+        <AuthToggle
+          apiClient={apiClientRef.current ?? createApiClient({ baseUrl: 'http://localhost:3000', getAccessToken: async () => null })}
+          onAuthChange={refreshAuthState}
+          onSignOut={handleSignOut}
+          isAuthenticated={isAuthenticated}
+          email={userEmail}
+        />
       </div>
+
+      {/* Auth form area (shown when user clicks Sign In) */}
 
       {/* Product context */}
       {productData && (

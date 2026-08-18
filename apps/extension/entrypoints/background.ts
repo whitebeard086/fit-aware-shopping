@@ -5,8 +5,12 @@
  * - openSidePanel: opens the Chrome side panel for the active tab
  * - setProductData: stores product data extracted by the content script
  * - getProductData: returns stored product data to the side panel
+ * - refreshToken: refreshes JWT tokens via the API and stores new tokens
+ * - logout: clears JWT tokens from session storage
  */
-import { onMessage, type ExtractedProductData } from '../lib/messaging';
+import { onMessage, sendMessage, type ExtractedProductData } from '../lib/messaging';
+import { setTokens, clearTokens, getApiBaseUrl } from '../lib/storage';
+import { createApiClient } from '@fit/api-client';
 
 let storedProductData: ExtractedProductData | null = null;
 
@@ -27,6 +31,35 @@ export default defineBackground(() => {
   // Listen for getProductData messages from side panel
   onMessage('getProductData', () => {
     return storedProductData;
+  });
+
+  // Listen for refreshToken messages from side panel.
+  // Creates a temporary api-client to call the refresh endpoint,
+  // stores new tokens in chrome.storage.session, and returns them.
+  onMessage('refreshToken', async ({ data }) => {
+    const baseUrl = await getApiBaseUrl();
+
+    const client = createApiClient({
+      baseUrl,
+      // No-op getAccessToken — refresh endpoint is @Public()
+      getAccessToken: async () => null,
+    });
+
+    try {
+      const tokens = await client.refresh(data.refreshToken);
+      await setTokens(tokens.accessToken, tokens.refreshToken);
+      return { accessToken: tokens.accessToken, refreshToken: tokens.refreshToken };
+    } catch {
+      // Refresh failed — clear tokens so the side panel logs the user out
+      await clearTokens();
+      throw new Error('Token refresh failed');
+    }
+  });
+
+  // Listen for logout messages from side panel.
+  // Clears tokens from chrome.storage.session.
+  onMessage('logout', async () => {
+    await clearTokens();
   });
 
   // Allow opening side panel from toolbar icon click
