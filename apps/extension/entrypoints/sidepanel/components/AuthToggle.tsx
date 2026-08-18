@@ -11,6 +11,7 @@
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import type { ApiError as ApiErrorType } from '@fit/api-client';
+import { setTokens } from '../../../lib/storage';
 
 interface AuthToggleProps {
   /** The API client with transparent refresh. */
@@ -44,7 +45,9 @@ export default function AuthToggle({
     mutationFn: async ({ email, password }: { email: string; password: string }) => {
       return apiClient.login(email, password);
     },
-    onSuccess: () => {
+    onSuccess: async (data) => {
+      // Store tokens in chrome.storage.session so auth state persists
+      await setTokens(data.accessToken, data.refreshToken);
       setError(null);
       setShowForm(false);
       setEmailInput('');
@@ -64,7 +67,9 @@ export default function AuthToggle({
     mutationFn: async ({ email, password }: { email: string; password: string }) => {
       return apiClient.register(email, password);
     },
-    onSuccess: () => {
+    onSuccess: async (data) => {
+      // Store tokens in chrome.storage.session so auth state persists
+      await setTokens(data.accessToken, data.refreshToken);
       setError(null);
       setShowForm(false);
       setEmailInput('');
