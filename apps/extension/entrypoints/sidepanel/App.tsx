@@ -27,6 +27,8 @@ import {
 } from '../../lib/storage';
 import EvaluationCard from './components/EvaluationCard';
 import AuthToggle from './components/AuthToggle';
+import ProfileForm from './components/ProfileForm';
+import ProfileSelector from './components/ProfileSelector';
 
 interface ProductData {
   title: string;
@@ -112,6 +114,9 @@ function AppContent() {
   const [loadingProduct, setLoadingProduct] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [selectedFitProfileId, setSelectedFitProfileId] = useState<string | null>(null);
+  const [showProfileForm, setShowProfileForm] = useState(false);
+  const [editingProfile, setEditingProfile] = useState<import('@fit/types').FitProfile | undefined>(undefined);
   const apiClientRef = useRef<ReturnType<typeof createApiClient> | null>(null);
 
   // Initialize API client and check auth state on mount
@@ -185,6 +190,8 @@ function AppContent() {
               title: product.title,
             },
             sizes: product.sizes,
+            // Send fitProfileId when a saved profile is selected (signed-in users)
+            ...(selectedFitProfileId ? { fitProfileId: selectedFitProfileId } : {}),
           }),
       );
     },
@@ -282,6 +289,89 @@ function AppContent() {
           {evaluateMutation.isPending ? 'Checking fit\u2026' : 'Check My Fit'}
         </button>
       </div>
+
+      {/* Profile section — signed in: profile selector + form */}
+      {isAuthenticated && apiClientRef.current && (
+        <div style={{ marginBottom: '16px' }}>
+          <ProfileSelector
+            apiClient={apiClientRef.current}
+            onSelect={setSelectedFitProfileId}
+            onEditProfiles={() => {
+              setEditingProfile(undefined);
+              setShowProfileForm(true);
+            }}
+            selectedId={selectedFitProfileId}
+          />
+
+          {showProfileForm && (
+            <div
+              style={{
+                marginTop: '12px',
+                padding: '12px',
+                backgroundColor: '#f9fafb',
+                borderRadius: '8px',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: '8px',
+                }}
+              >
+                <span style={{ fontSize: '14px', fontWeight: 500, color: '#374151' }}>
+                  {editingProfile ? 'Edit Profile' : 'New Profile'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowProfileForm(false);
+                    setEditingProfile(undefined);
+                  }}
+                  style={{
+                    fontSize: '12px',
+                    color: '#6b7280',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    padding: 0,
+                  }}
+                >
+                  Close
+                </button>
+              </div>
+              <ProfileForm
+                apiClient={apiClientRef.current}
+                initialData={editingProfile}
+                onSuccess={() => {
+                  setShowProfileForm(false);
+                  setEditingProfile(undefined);
+                }}
+              />
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Profile section — anonymous: mini inline form */}
+      {!isAuthenticated && (
+        <div
+          style={{
+            marginBottom: '16px',
+            padding: '12px',
+            backgroundColor: '#f9fafb',
+            borderRadius: '8px',
+          }}
+        >
+          <span style={{ fontSize: '12px', fontWeight: 500, color: '#374151', display: 'block', marginBottom: '8px' }}>
+            Quick evaluation (anonymous)
+          </span>
+          <p style={{ fontSize: '12px', color: '#6b7280', margin: '0 0 8px 0' }}>
+            Sign in to save profiles and get more accurate results.
+          </p>
+        </div>
+      )}
 
       {/* Result area */}
       {evaluateMutation.isPending && (
