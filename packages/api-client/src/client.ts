@@ -68,6 +68,10 @@ function createRequest(config: ApiClientConfig): RequestFn {
       throw new ApiError(code, message);
     }
 
+    // Handle empty response bodies (e.g., 204 No Content)
+    if (res.status === 204 || res.headers.get('Content-Length') === '0') {
+      return undefined as T;
+    }
     return res.json() as Promise<T>;
   };
 }
