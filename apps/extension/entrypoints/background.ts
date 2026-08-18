@@ -11,8 +11,15 @@
 import { onMessage, sendMessage, type ExtractedProductData } from '../lib/messaging';
 import { setTokens, clearTokens, getApiBaseUrl } from '../lib/storage';
 import { createApiClient } from '@fit/api-client';
+import { storage } from 'wxt/utils/storage';
 
-let storedProductData: ExtractedProductData | null = null;
+/**
+ * Product data persisted to chrome.storage.session so it survives
+ * service worker restarts (Chrome kills inactive SWs after ~30s).
+ */
+const productDataItem = storage.defineItem<ExtractedProductData | null>('session:productData', {
+  fallback: null,
+});
 
 export default defineBackground(() => {
   // Listen for openSidePanel messages from content script
@@ -24,13 +31,13 @@ export default defineBackground(() => {
   });
 
   // Listen for setProductData messages from content script
-  onMessage('setProductData', ({ data }) => {
-    storedProductData = data;
+  onMessage('setProductData', async ({ data }) => {
+    await productDataItem.setValue(data);
   });
 
   // Listen for getProductData messages from side panel
-  onMessage('getProductData', () => {
-    return storedProductData;
+  onMessage('getProductData', async () => {
+    return await productDataItem.getValue();
   });
 
   // Listen for refreshToken messages from side panel.
