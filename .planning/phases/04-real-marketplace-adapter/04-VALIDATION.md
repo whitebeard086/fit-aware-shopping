@@ -40,13 +40,13 @@ created: 2026-08-18
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 04-01-01 | 01 | 1 | R008 | — | RawProductData extraction from pruned fixture (rawData path) | unit (jsdom) | `nx test extraction` → `temu.adapter.test.ts` | ❌ W0 | ⬜ pending |
-| 04-01-02 | 01 | 1 | R008 | — | `parseChartText` + `normalizeChart` chain over composed sizeDesc lines | unit | `nx test extraction` → `raw-data.test.ts` | ❌ W0 | ⬜ pending |
-| 04-01-03 | 01 | 1 | R008 | — | `canHandle` strict matcher + goods_id → externalId | unit | `nx test extraction` → `temu.adapter.test.ts` | ❌ W0 | ⬜ pending |
-| 04-01-04 | 01 | 1 | R008 | — | Fixture adapter regression (7 existing tests migrate) | unit | `nx test extraction` → `fixture.adapter.test.ts` | ❌ W0 | ⬜ pending |
-| 04-02-01 | 02 | 2 | R008 | T-04-01 | DOM fallback + size-guide click ladder + image-only detection | unit (synthetic) | `nx test extraction` → `temu.adapter.test.ts` | ❌ W0 | ⬜ pending |
-| 04-02-02 | 02 | 2 | R008 | — | Determinism: same fixture → deep-equal output | unit | `nx test extraction` (determinism spec) | ❌ W0 | ⬜ pending |
-| 04-02-03 | 02 | 2 | R008 | — | Zero selector leakage (module-boundary gate) | lint gate | `nx lint extraction` | ❌ W0 | ⬜ pending |
+| 04-01-01 | 01 | 1 | R008 | — | Fixture adapter regression (7 existing tests migrate) | unit | `nx test extraction` → `fixture.adapter.test.ts` | ❌ W0 | ⬜ pending |
+| 04-02-01 | 02 | 2 | R008 | T-04-02 | RawProductData extraction from pruned fixture (rawData path) — `temu.adapter.test.ts` | unit (jsdom) | `nx test extraction` → `temu.adapter.test.ts` | ❌ W0 | ⬜ pending |
+| 04-02-02 | 02 | 2 | R008 | — | `parseChartText` + `normalizeChart` chain over composed sizeDesc lines — `raw-data.test.ts` | unit | `nx test extraction` → `raw-data.test.ts` | ❌ W0 | ⬜ pending |
+| 04-02-03 | 02 | 2 | R008 | — | `canHandle` strict matcher + goods_id → externalId — `temu.adapter.test.ts` | unit | `nx test extraction` → `temu.adapter.test.ts` | ❌ W0 | ⬜ pending |
+| 04-02-04 | 02 | 2 | R008 | T-04-02 | DOM fallback + size-guide click ladder + image-only detection + rawAttributes population — `temu.adapter.test.ts` | unit (synthetic) | `nx test extraction` → `temu.adapter.test.ts` | ❌ W0 | ⬜ pending |
+| 04-02-05 | 02 | 2 | R008 | — | Determinism: same fixture → deep-equal output | unit | `nx test extraction` (determinism spec) | ❌ W0 | ⬜ pending |
+| 04-02-06 | 02 | 2 | R008 | — | Zero selector leakage (module-boundary gate) | lint gate | `nx lint extraction` | ❌ W0 | ⬜ pending |
 | 04-03-01 | 03 | 3 | R008 | T-04-02 | `POST /v1/extraction/normalize` accepts RawProductData, returns sizes + diagnostics + metadata; 200 `fail:true` chart-hard; 422 malformed | e2e | `nx test api` → `extraction.e2e-spec.ts` | ❌ W0 | ⬜ pending |
 | 04-03-02 | 03 | 3 | R008 | — | Evaluate `normalizedSizes` variant ≡ inline-normalized FitEvaluation | e2e | `nx test api` → extend `fit.e2e-spec.ts` | ❌ W0 | ⬜ pending |
 | 04-04-01 | 04 | 4 | R008 | — | Extension dual-mode dispatch + side panel marketplace-agnostic | unit/e2e | `nx test extension` | ❌ W0 | ⬜ pending |

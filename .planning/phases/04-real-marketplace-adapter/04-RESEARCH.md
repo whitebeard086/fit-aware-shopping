@@ -502,24 +502,28 @@ const pruned = raw
 | A5 | `wxt:locationchange` + `MatchPattern` behavior in installed wxt 0.20.27 matches the 0.21.x docs (both APIs verified present in dist; exact event semantics assumed) | Architecture Patterns | If the event fires differently in 0.20.x, the content script may double-extract or miss navigations — mitigated by the registry's idempotent `canHandle` and re-extract-on-demand at Check My Fit |
 | A6 | The evaluate `normalizedSizes` variant is additive and the `IsXor` constraint extension is mechanical (evaluate.dto.ts already ships `IsXor`) | Code Examples | If class-validator 0.15.1 rejects an added third key in the XOR, fall back to converting normalized output back to `StructuredSizeRow[]` (documented fallback) |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Fixture capture specifics (D-10)**
    - What we know: Live fetches are anti-bot blocked; the owner must save real Temu clothing pages in a browser; archived snapshots prove the rawData structure but not today's exact page.
    - What's unclear: Which products to capture (recommend: 2–3 shirts/hoodies with size charts, ideally one with an image-only chart and one without any chart), and whether raw captures should be committed.
    - Recommendation: The planner adds a `checkpoint:human-verify` task "owner captures 3 Temu pages" before the fixture-dependent adapter work is accepted; commit pruned fixtures, gitignore raw originals.
+   - **RESOLVED (plan 04-02 Task 3):** a blocking `checkpoint:human-verify` gates owner capture of 2–3 real Temu pages into `raw-fixtures/`; pruned fixtures are committed under `__fixtures__/`, raw originals gitignored (D-09/D-10).
 2. **Size-guide popup interaction depth (D-02)**
    - What we know: `store.sizeGuide.show` + a `Size guide` trigger div exist; no `<table>` in SSR DOM.
    - What's unclear: Whether the revealed chart is a table, a div grid, or an image on today's pages, and whether it appears in the main document or a nested frame.
    - Recommendation: Build the ladder generically (any table-like/div-grid structure + image detection); the captured fixtures define the concrete structure; synthetic fixtures cover the variants.
+   - **RESOLVED (plan 04-02 Task 1):** the ladder is built generically over any table-like/div-grid structure plus image detection (D-04); synthetic fixtures encode the table/div/image variants (Task 2), and the owner's pruned captures (Task 3/4) pin the concrete today-structure.
 3. **Normalize endpoint status code for chart-hard failure (D-03)**
    - What we know: evaluate throws 422 `UNPARSEABLE_CHART` for zero usable sizes; the normalize endpoint's "insufficient data" is a legitimate extraction outcome, not a malformed request.
    - What's unclear: 200-with-`fail:true` vs 422.
    - Recommendation: 200 with `fail: true` + diagnostics (extension renders the insufficient-data card without error handling); 422 reserved for DTO validation failures. Planner confirms against API_CONTRACT principles.
+   - **RESOLVED (plan 04-03 Task 1):** normalize returns 200 with `fail: true` + diagnostics on chart-hard; 422 `VALIDATION_FAILED` is reserved for malformed/DTO-cap violations (pinned in extraction.e2e-spec.ts).
 4. **evaluate DTO variant: strictness of `normalizedSizes`**
    - What we know: Normalize response carries `NormalizedSize[]` with diagnostics; the extension forwards it.
    - What's unclear: Whether to reuse the normalize response verbatim (includes `sizeDiagnostics`) or a slimmed `NormalizedSizeDto`.
    - Recommendation: Slim the wire DTO to `{label, measurements[]}` for evaluate (diagnostics already surfaced by normalize, D-14); full shape retained in the normalize response for Phase 5/audit (D-13).
+   - **RESOLVED (plan 04-03 Task 2):** evaluate's `normalizedSizes` uses a slimmed `NormalizedSizeDto` `{label, measurements[]}` (XOR with `sizes`); the full shape stays in the normalize response for Phase 5/audit (D-13/D-14).
 
 ## Environment Availability
 
