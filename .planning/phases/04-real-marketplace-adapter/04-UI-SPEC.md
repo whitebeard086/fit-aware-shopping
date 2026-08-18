@@ -1,10 +1,11 @@
 ---
 phase: 4
 slug: real-marketplace-adapter
-status: draft
+status: approved
 shadcn_initialized: true
 preset: default
 created: 2026-08-18
+reviewed_at: 2026-08-18
 ---
 
 # Phase 4 — UI Design Contract
@@ -69,14 +70,14 @@ Exceptions: 44px minimum touch target for the floating button, "Check My Fit" bu
 
 Font family: `Inter, system-ui, -apple-system, sans-serif`
 
-**Small-label exception (carried from Phase 3 code):** badge/pill text and small labels (marketplace badge, confidence badge, measurement badges, banner summary) render at 12px with weight 500 — the two declared weights (400/600) are the canonical contract; 500 at 12px is an accepted legacy exception for label emphasis only. New components added this phase use 12px/500 for badge text and 14px/400 for diagnostics entries.
+**Badge/pill and label text:** badge/pill text (marketplace badge, confidence badge, measurement badges) and diagnostics entries render at Body small (14px/400) — no separate label size or intermediate weight. Banner summary text also renders at 14px but at weight 600 (semibold) for emphasis within the same size step. The declared sizes (14/16/20/28) and weights (400/600) are the complete typographic system; no other sizes or weights are used in this phase.
 
 ---
 
 ## Color
 
 | Role | Value | Usage |
-|------|-------|-------|
+|-------|-------|-------|
 | Dominant (60%) | `#ffffff` / `#f8f9fa` (light gray) | Page background, content surfaces |
 | Secondary (30%) | `#f1f3f5` (card gray) | Cards (evaluation card, insufficient-data card), panel sections |
 | Accent (10%) | `#2563eb` (blue, hsl(221, 83%, 53%)) | CTAs, active states, links, focus rings, selected items, fit score bar, recommended size value, floating button |
@@ -171,9 +172,9 @@ Applicable state considerations resolved: 12 covered, 1 backstop, 0 unresolved
 
 | Component | Implementation | Usage / Contract |
 |-----------|---------------|------------------|
-| Marketplace badge (CHANGED) | Custom span + inline styles | Neutral pill: `borderRadius: 9999px`, `padding: 2px 8px`, `fontSize: 12px`, `fontWeight: 500`, `color: #6b7280`, `backgroundColor: #f3f4f6`. Value from `data.marketplace` — "Temu" (live) or "Fixture" (localhost). Replaces the hardcoded `fixture` chip (4px radius) in `sidepanel/App.tsx` product context |
-| Early-diagnostics banner (NEW) | Custom div + inline styles | Amber: `backgroundColor: #fef3c7`, `color: #d97706`, `padding: 12px`, `borderRadius: 8px`, `marginBottom: 16px`. Summary line 14px/500 with warning glyph; expandable details list (14px/400, max-height 160px, `overflow-y: auto`). Positioned BETWEEN the Check My Fit button and the result area (Q5) |
-| Insufficient-data card (NEW) | Custom div + inline styles | Gray informational card: `backgroundColor: #f1f3f5`, `borderRadius: 12px`, `padding: 16px`. Heading "No size chart found" (16px/600, `#374151`); body 14px/400 `#6b7280`; expandable diagnostics list (14px/400, max-height 160px scroll); "Re-check page" action button (white bg, 1px `#2563eb` border, `#2563eb` text, `borderRadius: 8px`, `padding: 8px 12px`, ≥44px touch target). NEVER red/amber/blue background (Q5) |
+| Marketplace badge (CHANGED) | Custom span + inline styles | Neutral pill: `borderRadius: 9999px`, `padding: 4px 8px`, `fontSize: 14px`, `fontWeight: 400`, `color: #6b7280`, `backgroundColor: #f3f4f6`. Value from `data.marketplace` — "Temu" (live) or "Fixture" (localhost). Replaces the hardcoded `fixture` chip (4px radius) in `sidepanel/App.tsx` product context |
+| Early-diagnostics banner (NEW) | Custom div + inline styles | Amber: `backgroundColor: #fef3c7`, `color: #d97706`, `padding: 16px`, `borderRadius: 8px`, `marginBottom: 16px`. Summary line 14px/600 with warning glyph; expandable details list (14px/400, max-height 160px, `overflow-y: auto`). Positioned BETWEEN the Check My Fit button and the result area (Q5) |
+| Insufficient-data card (NEW) | Custom div + inline styles | Gray informational card: `backgroundColor: #f1f3f5`, `borderRadius: 12px`, `padding: 16px`. Heading "No size chart found" (16px/600, `#374151`); body 14px/400 `#6b7280`; expandable diagnostics list (14px/400, max-height 160px scroll); "Re-check page" action button (white bg, 1px `#2563eb` border, `#2563eb` text, `borderRadius: 8px`, `padding: 8px 16px`, ≥44px touch target). NEVER red/amber/blue background (Q5) |
 | Floating button (UNCHANGED) | Custom button + inline styles | `position: fixed; bottom: 16px; right: 16px`, 48×48 circular, `backgroundColor: #2563eb`, white 20px check icon, `zIndex: 9999`, shadow-lg, hover scale 1.05 + `#1d4ed8`, `aria-label="Check My Fit"`. **Always blue on any supported page (fixture OR Temu)** — chart/extraction status never affects button color (Q2). Presence gated only by `registry.canHandle(url)` (D-05/D-06) |
 | Evaluation card (UNCHANGED) | Custom div + inline styles | Phase 3 contract unchanged; consumed post-evaluate as today |
 
@@ -190,8 +191,8 @@ All Phase 3 shadcn components (button, card, input, label, select, badge, dialog
 | Section | Layout |
 |---------|--------|
 | Header | Extension name "Check My Fit" (20px/600) + AuthToggle (unchanged) |
-| Product context | Title (14px/400, `#374151`, 3-line clamp + ellipsis) + marketplace pill (12px, neutral gray, 9999px radius) — value derived from extracted `marketplace` (Q4) |
-| Action area | "Check My Fit" button — full-width, `#2563eb`, white text, 12px padding, radius 8px. Disabled (gray `#93c5fd`) when: no product data, normalize in-flight, chart-hard failure, or evaluate in-flight |
+| Product context | Title (14px/400, `#374151`, 3-line clamp + ellipsis) + marketplace pill (14px/400, neutral gray, 9999px radius) — value derived from extracted `marketplace` (Q4) |
+| Action area | "Check My Fit" button — full-width, `#2563eb`, white text, 16px padding, radius 8px. Disabled (gray `#93c5fd`) when: no product data, normalize in-flight, chart-hard failure, or evaluate in-flight |
 | Early-diagnostics banner | Only when dropped-row diagnostics exist (D-14). Amber (`#fef3c7` bg / `#d97706` text), margin-bottom 16px, between CTA and result area (Q5) |
 | Result area | One of: "Preparing size chart…" spinner → "Checking fit…" spinner → gray insufficient-data card → evaluation card → red API-error block (genuine failures only) |
 | Profile section | Unchanged (Phase 3: selector + inline form when signed in; anonymous note otherwise) |
