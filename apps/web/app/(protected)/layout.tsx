@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { redirect } from 'next/navigation';
 import { isAuthenticated } from '@/lib/auth';
 
@@ -8,19 +8,23 @@ import { isAuthenticated } from '@/lib/auth';
  * Shared AuthGuard layout for all protected pages.
  *
  * Checks authentication state on mount. If the user is not authenticated,
- * redirects to /auth. All pages under app/(protected)/ inherit this guard
- * automatically — no per-page auth checks needed.
+ * redirects to /auth. Renders nothing until the auth check completes to
+ * prevent a flash of protected content.
  */
 export default function ProtectedLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const [checked, setChecked] = useState(false);
+
   useEffect(() => {
     if (!isAuthenticated()) {
       redirect('/auth');
     }
+    setChecked(true);
   }, []);
 
+  if (!checked) return null;
   return <>{children}</>;
 }
