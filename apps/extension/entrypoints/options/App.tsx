@@ -12,6 +12,7 @@ const DEFAULT_API_URL = 'http://localhost:3000';
 export default function App() {
   const [apiBaseUrl, setApiBaseUrlState] = useState(DEFAULT_API_URL);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // Load saved value on mount
   useEffect(() => {
@@ -21,6 +22,13 @@ export default function App() {
   }, []);
 
   const handleSave = () => {
+    setError(null);
+    try {
+      new URL(apiBaseUrl);
+    } catch {
+      setError('Please enter a valid URL');
+      return;
+    }
     setApiBaseUrl(apiBaseUrl).then(() => {
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
@@ -78,6 +86,12 @@ export default function App() {
       {saved && (
         <p style={{ fontSize: '14px', color: '#16a34a', marginTop: '8px' }}>
           Saved successfully!
+        </p>
+      )}
+
+      {error && (
+        <p style={{ fontSize: '14px', color: '#dc2626', marginTop: '8px' }}>
+          {error}
         </p>
       )}
     </div>
