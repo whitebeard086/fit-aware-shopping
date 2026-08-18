@@ -118,12 +118,16 @@ function AppContent() {
   const [showProfileForm, setShowProfileForm] = useState(false);
   const [editingProfile, setEditingProfile] = useState<import('@fit/types').FitProfile | undefined>(undefined);
   const apiClientRef = useRef<ReturnType<typeof createApiClient> | null>(null);
+  const [fallbackBaseUrl, setFallbackBaseUrl] = useState('http://localhost:3000');
 
   // Initialize API client and check auth state on mount
   useEffect(() => {
     createRefreshingApiClient().then((client) => {
       apiClientRef.current = client;
     });
+
+    // Load configured API base URL for the fallback client
+    getApiBaseUrl().then(setFallbackBaseUrl);
 
     // Check if user is already signed in
     getAccessToken().then((token) => {
@@ -225,7 +229,7 @@ function AppContent() {
           Check My Fit
         </h1>
         <AuthToggle
-          apiClient={apiClientRef.current ?? createApiClient({ baseUrl: 'http://localhost:3000', getAccessToken: async () => null })}
+          apiClient={apiClientRef.current ?? createApiClient({ baseUrl: fallbackBaseUrl, getAccessToken: async () => null })}
           onAuthChange={refreshAuthState}
           onSignOut={handleSignOut}
           isAuthenticated={isAuthenticated}
