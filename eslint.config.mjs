@@ -33,6 +33,7 @@ export default [
                 '@google/genai', '@google/generative-ai',
               ],
             },
+            { sourceTag: 'scope:extraction', onlyDependOnLibsWithTags: ['scope:pure'] },
             { sourceTag: 'scope:infra', onlyDependOnLibsWithTags: ['scope:pure', 'scope:infra'] },
             { sourceTag: 'scope:app', onlyDependOnLibsWithTags: ['scope:pure', 'scope:app', 'scope:infra'] },
             { sourceTag: '*', onlyDependOnLibsWithTags: ['*'] },
