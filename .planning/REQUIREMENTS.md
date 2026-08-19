@@ -26,7 +26,7 @@ Requirements for initial release. Each maps to exactly one roadmap phase (owner 
 
 ### Marketplace Extraction (owner M004 → Phase 4)
 
-- [ ] **R008**: Marketplace-specific extraction (Temu first) lives behind an adapter interface: deterministic extraction of product title/URL/price and size chart, tested against saved page fixtures; marketplace selectors never leak into the normalization or fit engine.
+- [x] **R008**: Marketplace-specific extraction (Temu first) lives behind an adapter interface: deterministic extraction of product title/URL/price and size chart, tested against saved page fixtures; marketplace selectors never leak into the normalization or fit engine.
 
 ### AI Extraction Fallback (owner M005 → Phase 5)
 
@@ -72,7 +72,7 @@ Explicitly excluded. Documented to prevent scope creep.
 | R005 | Phase 3 | Pending |
 | R006 | Phase 2 | Complete |
 | R007 | Phase 3 | Pending |
-| R008 | Phase 4 | Pending |
+| R008 | Phase 4 | Complete |
 | R009 | Phase 5 | Pending |
 | R010 | Phase 5 | Pending |
 | R011 | Phase 6 | Pending |

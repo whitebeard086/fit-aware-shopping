@@ -128,11 +128,11 @@ Plans:
   3. Adapter output feeds the Phase 1 normalization and engine with zero marketplace selectors leaking into `packages/measurements` or `packages/fit-engine` (ADR-006).
   4. An evaluation driven by live-page extraction matches the evaluation driven by the equivalent fixture data (determinism across the adapter boundary).
 
-**Plans**: 4 plans
+**Plans**: 1/4 plans executed
 Plans:
 **Wave 1**
 
-- [ ] 04-01-PLAN.md — @fit/extraction package scaffold + AdapterRegistry + FixtureAdapter migration + scope:extraction gate + prune script (tracer)
+- [x] 04-01-PLAN.md — @fit/extraction package scaffold + AdapterRegistry + FixtureAdapter migration + scope:extraction gate + prune script (tracer)
 
 **Wave 2** *(blocked on 04-01)*
 
@@ -142,6 +142,7 @@ Plans:
 **Wave 3** *(blocked on 04-02, 04-03)*
 
 - [ ] 04-04-PLAN.md — Extension dual-mode dispatch + RawProductData messaging + marketplace-agnostic side panel (auto-normalize, amber banner, gray insufficient-data card)
+
 **UI hint**: yes
 
 ### Phase 5: AI Fallback
@@ -197,7 +198,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | 1. Domain Foundation | 0/TBD | Not started | - |
 | 2. API | 4/4 | In Progress|  |
 | 3. Extension Fixture Demo | 4/4 | In Progress|  |
-| 4. Real Marketplace Adapter | 0/TBD | Not started | - |
+| 4. Real Marketplace Adapter | 1/4 | In Progress|  |
 | 5. AI Fallback | 0/TBD | Not started | - |
 | 6. Async Extraction | 0/TBD | Not started | - |
 | 7. Hardening | 0/TBD | Not started | - |
