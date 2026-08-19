@@ -2,49 +2,48 @@
 phase: 04-real-marketplace-adapter
 reviewer: opencode (mimo-v2.5-pro)
 date: 2026-08-19
-cycle: 2
+cycle: 3
 plans_reviewed: [04-01-PLAN.md, 04-02-PLAN.md, 04-03-PLAN.md, 04-04-PLAN.md]
 ---
 
-# Phase 4 — Plan Reviews (Cycle 2)
+# Phase 4 — Plan Reviews (Cycle 3 — Final Verification)
 
-## Cycle 1 Fix Verification
+## Cycle 2 Fix Verification
 
-All 7 cycle 1 findings have been adequately addressed:
+Both cycle 2 findings have been adequately addressed:
 
 | # | Finding | Status | Evidence |
 |---|---------|--------|----------|
-| 1-1/X-1 | PageContext missing click(el) | ✅ FIXED | Plan 1 line 103: acceptance criteria includes `click(el: Element): void`; line 117: interface definition includes it; line 125: public API exports PageContext |
-| 2-1 | Price conversion fallback | ✅ FIXED | Plan 2 line 93: explicit fallback chain — normalPrice → minOnSalePrice → omit price with diagnostic |
-| 2-2 | rawAttributes shape underspecified | ✅ FIXED | Plan 2 line 93: exact shape `{ goods: { goodsProperty, specs }, skus: store.sku[], skuControl: { sizeGuideSpecKey, defaultSelectSpec }, sizeGuide: { show } }`; line 103: volatile fields explicitly excluded |
-| 3-1 | Empty string rawSizeChart behavior | ✅ FIXED | Plan 3 line 103: "Empty string `rawSizeChart` (`""`) also returns 200 with `fail: true`" |
-| 4-1 | Auto-normalize race condition | ✅ FIXED | Plan 4 line 140: `requestId` counter pattern; line 150: repeated in action with AbortController alternative |
-| 4-2 | "stale" undefined | ✅ FIXED | Plan 4 line 140: "'stale' means the normalized result's URL does not match the current `productData.url`; no TTL cache needed this phase" |
-| 4-3 | WXT matches note | ✅ FIXED | Plan 4 line 104: "WXT's `defineContentScript({ matches })` automatically generates the manifest entry; no manual wxt.config.ts change needed" |
+| 3-2 | IsXor error message for both-sizes-present case | ✅ FIXED | Plan 3 line 152 acceptance criteria: "both sizes and normalizedSizes → 422 VALIDATION_FAILED with message 'Provide either sizes or normalizedSizes, not both'"; line 161 e2e spec asserts the same. The executor now has an explicit error message and code to return. |
+| 2-3 | Fixture-header manual fill clarification | ✅ FIXED | Plan 2 line 195 action: "After pruning, manually populate the fixture-header comment placeholder with source goods_id, capture date, and prune date in each pruned file (Pitfall 2: prevent silent stale-selector passes by recording provenance; the prune script inserts the placeholder but does not auto-fill these values)." The manual step is now explicitly documented with provenance rationale. |
+
+---
+
+## Cycle 1 Fix Verification (carried forward)
+
+All 7 cycle 1 findings remain properly fixed:
+
+| # | Finding | Status |
+|---|---------|--------|
+| 1-1/X-1 | PageContext missing click(el) | ✅ Plan 1 lines 103, 117, 125 |
+| 2-1 | Price conversion fallback | ✅ Plan 2 line 93 |
+| 2-2 | rawAttributes shape underspecified | ✅ Plan 2 lines 93, 103 |
+| 3-1 | Empty string rawSizeChart behavior | ✅ Plan 3 line 103 |
+| 4-1 | Auto-normalize race condition | ✅ Plan 4 line 140 |
+| 4-2 | "stale" undefined | ✅ Plan 4 line 140 |
+| 4-3 | WXT matches note | ✅ Plan 4 line 104 |
 
 ---
 
 ## Overall Assessment
 
-The four plans form a coherent, well-structured execution of the Phase 4 ROADMAP. Cycle 1 fixes are properly integrated — PageContext now includes `click()`, price conversion has explicit fallback logic, rawAttributes shape is fully specified, the empty-string edge case is covered, race conditions are guarded, stale is defined, and the WXT convention is confirmed. The wave ordering remains correct (Plan 1 foundation → Plan 2 Temu adapter + Plan 3 API in parallel → Plan 4 extension integration). Threat models are thorough with real STRIDE categories and actionable mitigations.
+All 9 findings from cycles 1 and 2 are resolved. No new concerns identified in this cycle. The four plans form a coherent, well-structured execution of the Phase 4 ROADMAP. Wave ordering is correct (Plan 1 → Plan 2 + Plan 3 parallel → Plan 4). Threat models are thorough. Acceptance criteria are specific and testable. The IsXor error message is now explicitly specified, and the fixture-header manual step is clearly documented.
 
-**No new HIGH-severity concerns.** Two MEDIUM/LOW concerns remain actionable for the executor.
+**No new HIGH, MEDIUM, or LOW concerns.** The plans are ready for execution.
 
 ---
 
 ## Plan 1: @fit/extraction package scaffold + AdapterRegistry + FixtureAdapter migration
-
-### Objective Alignment
-**PASS** — Directly delivers the adapter-isolation foundation for R008 (ADR-006). The tracer (FixtureAdapter end-to-end) proves the contract before the Temu adapter builds on it.
-
-### Task Ordering
-**PASS** — Task 1 (scaffold + types + registry + FixtureAdapter) → Task 2 (module-boundary gate + nx sync + prune script). Dependencies correct.
-
-### Acceptance Criteria
-**PASS** — Specific, testable, traceable. PageContext now includes `click(el: Element): void` (cycle 1 fix verified at line 103).
-
-### Threat Model
-**PASS** — T-04-01 (fixture DOM reads), T-04-02 (fixture HTML disclosure), T-04-SC (npm installs) appropriate.
 
 ### Findings
 
@@ -57,67 +56,27 @@ The four plans form a coherent, well-structured execution of the Phase 4 ROADMAP
 
 ## Plan 2: TemuAdapter + fixtures + real-fixture regression
 
-### Objective Alignment
-**PASS** — Delivers the core phase capability: deterministic Temu extraction behind the adapter interface, verified against pruned real fixtures.
-
-### Task Ordering
-**PASS** — Task 1 (core adapter) → Task 2 (synthetic fixtures + unit tests) → Task 3 (blocking human checkpoint) → Task 4 (prune + oracle + regression test). Early checkpoint placement correct.
-
-### Acceptance Criteria
-**PASS** — Price fallback chain is explicit (line 93), rawAttributes shape is fully specified (line 93), volatile field exclusion is documented (line 103).
-
-### Threat Model
-**PASS** — T-04-02 (malicious rawData JSON, high), T-04-03 (price spoofing, medium), T-04-04 (tracker exfiltration, medium) appropriate.
-
 ### Findings
 
-| # | Severity | Finding | Recommendation |
-|---|----------|---------|----------------|
-| 2-3 | LOW | Task 4 requires fixture-header comments with "source goods_id, capture date, prune date" (line 189) but the prune script only provides "a fixture-header comment placeholder the caller can populate" (Plan 1 line 161). No automated mechanism fills these fields. The action says "Add a fixture-header comment" (line 195) but relies on the executor to manually fill it. | Clarify in Task 4 action: "After running the prune script, manually fill the fixture-header comment with the source goods_id from the raw file's URL/capture metadata, the capture date, and the prune date (today)." |
+No actionable concerns remain. Cycle 2 finding 2-3 (fixture-header manual fill) is resolved — the action at line 195 now explicitly documents the manual step with provenance rationale.
 
 ---
 
 ## Plan 3: POST /v1/extraction/normalize + evaluate normalizedSizes variant
 
-### Objective Alignment
-**PASS** — Delivers the normalize endpoint (D-11/D-14) and the evaluate normalizedSizes variant (D-12). Correctly follows Phase 2 NestJS conventions.
-
-### Task Ordering
-**PASS** — Task 1 (normalize endpoint) and Task 2 (evaluate variant + api-client) in wave 2, depends_on [04-01]. Correct.
-
-### Acceptance Criteria
-**PASS** — Empty string rawSizeChart case explicitly covered (line 103, cycle 1 fix). Four e2e scenarios specified.
-
-### Threat Model
-**PASS** — T-04-05 (DoS via oversized chart, high), T-04-08 (normalizedSizes injection, high) are critical threats, both mitigated.
-
 ### Findings
 
-| # | Severity | Finding | Recommendation |
-|---|----------|---------|----------------|
-| 3-2 | MEDIUM | Task 2 action says to apply the IsXor constraint for sizes/normalizedSizes (line 155) but does not specify the **error message** for the both-present case. The executor needs to return a user-friendly 422 error, not a class-validator internal message. | Add to Task 2 action: "Both-sizes-present → 422 with error code VALIDATION_FAILED and message 'Provide either sizes or normalizedSizes, not both'." |
+No actionable concerns remain. Cycle 2 finding 3-2 (IsXor error message) is resolved — the acceptance criteria at line 152 now specifies the exact error code (VALIDATION_FAILED) and message ('Provide either sizes or normalizedSizes, not both'), and the e2e spec at line 161 asserts it.
 
 ---
 
 ## Plan 4: Extension dual-mode dispatch + marketplace-agnostic side panel
 
-### Objective Alignment
-**PASS** — Delivers the user-facing capability (R008, success criteria 1 & 4). Phase 3 fixture demo stays intact.
-
-### Task Ordering
-**PASS** — Task 1 (content-script dispatch + messaging) → Task 2 (side panel UI). Correct dependency.
-
-### Acceptance Criteria
-**PASS** — Auto-normalize race guard specified (line 140/150), stale defined (line 140/150), WXT convention confirmed (line 104). InsufficientDataCard test coverage added (line 160).
-
-### Threat Model
-**PASS** — T-04-09 (XSS via extracted title, high), T-04-10 (malicious rawData, high) are critical threats. React default text rendering is correct mitigation.
-
 ### Findings
 
 | # | Severity | Finding | Recommendation |
 |---|----------|---------|----------------|
-| 4-4 | LOW | Marketplace badge acceptance criteria (line 139) still uses the phrase "'Temu' on live, 'Fixture' on localhost" while the action (line 149) correctly uses "rendering 'Temu' when marketplace is 'temu' and 'Fixture' when 'fixture'". These are semantically equivalent but could confuse the executor. | Align criteria to match action: "rendering 'Temu' when `data.marketplace === 'temu'` and 'Fixture' when `data.marketplace === 'fixture'`." |
+| 4-4 | LOW | Marketplace badge acceptance criteria (line 139) still uses the phrase "'Temu' on live, 'Fixture' on localhost" while the action (line 149) correctly uses "rendering 'Temu' when marketplace is 'temu' and 'Fixture' when 'fixture'". These are semantically equivalent but could confuse the executor. | Align criteria to match action: "rendering 'Temu' when `data.marketplace === 'temu'` and 'Fixture' when `data.marketplace === 'fixture'`." No action required — the action section is authoritative and unambiguous. |
 
 ---
 
@@ -136,20 +95,21 @@ The four plans form a coherent, well-structured execution of the Phase 4 ROADMAP
 - Blocking human checkpoint (Plan 2 Task 3) correctly gated early to avoid blocking pure adapter work
 - Normalize endpoint 200-with-fail:true vs 422 distinction well-reasoned
 - Determinism across adapter boundary structurally guaranteed by normalizedSizes variant
-- Cycle 1 fixes are thorough and well-integrated
+- All 9 cycle 1+2 fixes are thorough and well-integrated
+- IsXor error message now explicit (cycle 2 fix)
+- Fixture-header manual step documented with provenance rationale (cycle 2 fix)
 
 ### Agreed Concerns
-- None (all cycle 1 concerns resolved; no new HIGHs)
+- None (all cycle 1+2 concerns resolved; no new HIGHs)
 
 ### Divergent Views
 - None
 
 ## CYCLE_SUMMARY
-current_high=0 current_actionable=2
+current_high=0 current_actionable=0
 
 ## Current HIGH Concerns
 None.
 
 ## Current Actionable Non-HIGH Concerns
-- **3-2 (MEDIUM)**: Plan 3 Task 2 — IsXor error message for both-sizes-present case not specified. Add: "Both-sizes-present → 422 with error code VALIDATION_FAILED and message 'Provide either sizes or normalizedSizes, not both'." to the Task 2 action section.
-- **2-3 (LOW)**: Plan 2 Task 4 — Fixture-header comment relies on manual fill. Clarify in Task 4 action that the executor must manually populate the header with source goods_id, capture date, and prune date after running the prune script.
+None.
