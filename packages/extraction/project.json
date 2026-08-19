@@ -1,0 +1,9 @@
+{
+  "name": "@fit/extraction",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/extraction/src",
+  "projectType": "library",
+  "tags": ["scope:extraction"],
+  "// targets": "to see all targets run: nx show project extraction --web",
+  "targets": {}
+}
