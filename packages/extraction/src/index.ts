@@ -15,6 +15,19 @@ export { AdapterRegistry, createRegistry } from './registry.js';
 
 // Adapters
 export { FixtureAdapter, FIXTURE_MARKETPLACE, EXTRACTION_METHOD_DOM, NO_SIZE_CHART } from './fixture/fixture.adapter.js';
+export {
+  TemuAdapter,
+  isTemuGoodsUrl,
+  TEMU_MARKETPLACE,
+  EXTRACTION_METHOD_SSR_STATE,
+  EXTRACTION_METHOD_DOM_REVEAL,
+  EXTRACTION_METHOD_IMAGE_CHART,
+  PRICE_MISSING,
+  SIZE_CHART_MISSING,
+} from './temu/temu.adapter.js';
+
+// Temu embedded-state parser + store-owned types
+export { parseRawDataScript, type TemuRawData, type TemuSku, type TemuGoods } from './temu/raw-data.js';
 
 // Types
 export {

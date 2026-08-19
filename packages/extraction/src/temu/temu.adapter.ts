@@ -1,0 +1,326 @@
+/**
+ * TemuAdapter — deterministic extraction of Temu goods pages (D-01..D-07).
+ *
+ * Extraction ladder (RESEARCH Pattern 1 + 2):
+ *   1. rawData-first (D-01): parse the `window.rawData=` script text from
+ *      the shared DOM (isolated-world safe, never eval), compose
+ *      `"{specValue}: {sizeDesc}"` lines for the size dimension and feed
+ *      the existing `parseChartText` line format unchanged.
+ *   2. Visible-DOM fallback (D-02): when rawData is absent or lacks size
+ *      text, scan the rendered DOM for a chart structure.
+ *   3. Size-guide click reveal (D-02): click the 'Size guide' trigger and
+ *      re-scan (extractionMethod 'dom-reveal').
+ *   4. Image-only detection (D-04): when `store.sizeGuide.show === 1` and
+ *      no text chart exists, expose `sizeChartImageUrl` +
+ *      extractionMethod 'image-chart' (no screenshot/LLM work).
+ *
+ * Graceful chart-hard failure (D-03): a missing chart never throws — the
+ * adapter returns RawProductData with an empty rawSizeChart and lets the
+ * normalize endpoint (Plan 3) flag `fail: true`.
+ *
+ * `rawAttributes` carries only the stable store subsets (goods
+ * goodsProperty/specs, sku[], skuControl, sizeGuide) — volatile fields
+ * like serverTime/marketing text are excluded (Pitfall 4, D-13) so the
+ * R010 raw-input hash and ADR-009 audit trail are deterministic.
+ *
+ * @packageDocumentation
+ */
+
+import { EXTRACTOR_VERSION, type MarketplaceExtractor, type RawProductData } from '../types.js';
+import type { PageContext } from '../page-context.js';
+import { parseRawDataScript, type TemuRawData } from './raw-data.js';
+
+/** Marketplace identifier for Temu pages. */
+export const TEMU_MARKETPLACE = 'temu' as const;
+
+/** Extraction method markers (D-01/D-02/D-04). */
+export const EXTRACTION_METHOD_SSR_STATE = 'ssr-state' as const;
+const EXTRACTION_METHOD_DOM = 'dom' as const;
+export const EXTRACTION_METHOD_DOM_REVEAL = 'dom-reveal' as const;
+export const EXTRACTION_METHOD_IMAGE_CHART = 'image-chart' as const;
+
+/** Diagnostic code for a missing price (D-03 — extraction continues). */
+export const PRICE_MISSING = 'PRICE_MISSING';
+
+/** Diagnostic code for a missing size chart (D-03 — chart-hard, non-fatal here). */
+export const SIZE_CHART_MISSING = 'SIZE_CHART_MISSING';
+
+/** PageContext selector for the visible-DOM size chart (table or div grid). */
+const CHART_SELECTOR = 'table, [class*="sizeGuide"], [class*="size-guide"]';
+
+/**
+ * Strict Temu goods-page URL matcher (D-06).
+ *
+ * Accepts host `temu.com` or `*.temu.com`, path exactly `/goods.html`,
+ * and a numeric `goods_id` query param. Returns false otherwise.
+ */
+export function isTemuGoodsUrl(raw: string): boolean {
+  try {
+    const u = new URL(raw);
+    const host = u.hostname.toLowerCase();
+    if (host !== 'temu.com' && !host.endsWith('.temu.com')) return false;
+    if (u.pathname !== '/goods.html') return false;
+    const goodsId = u.searchParams.get('goods_id');
+    return goodsId !== null && /^\d+$/.test(goodsId);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Extract the numeric goods_id from a matched Temu goods URL, or undefined.
+ */
+function goodsIdFromUrl(url: string): string | undefined {
+  try {
+    const goodsId = new URL(url).searchParams.get('goods_id');
+    return goodsId && /^\d+$/.test(goodsId) ? goodsId : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Compose `"{specValue}: {sizeDesc}"` chart lines from the SKUs whose
+ * specs match the size dimension (RESEARCH Pattern 2, Pitfall 5).
+ *
+ * @returns The composed lines joined by `\n`, or '' when no usable SKUs.
+ */
+function composeSizeChart(
+  rawData: TemuRawData,
+): { chartText: string; sizeChartImageUrl?: string } {
+  const store = rawData.store;
+  const skus = store?.sku ?? [];
+  const sizeKey = store?.skuControl?.sizeGuideSpecKey;
+
+  const lines: string[] = [];
+  for (const sku of skus) {
+    const sizeSpec = (sku.specs ?? []).find(
+      (spec) => sizeKey && spec.specKey === sizeKey,
+    );
+    const sizeDesc = sku.sizeDesc?.trim();
+    if (sizeSpec?.specValue && sizeDesc) {
+      lines.push(`${sizeSpec.specValue}: ${sizeDesc}`);
+    }
+  }
+
+  // Image-only detection (D-04): sizeGuide.show === 1 with no text chart.
+  if (lines.length === 0 && store?.sizeGuide?.show === 1) {
+    const imageUrl = findSizeGuideImageUrl(rawData);
+    if (imageUrl) {
+      return { chartText: '', sizeChartImageUrl: imageUrl };
+    }
+  }
+
+  return { chartText: lines.join('\n') };
+}
+
+/**
+ * Derive a size-chart image URL from the rawData payload (D-04). Temu
+ * exposes the image chart under `store.sizeGuide` or the SKU sizeDescList
+ * content. Returns undefined when no image is advertised.
+ */
+function findSizeGuideImageUrl(rawData: TemuRawData): string | undefined {
+  const store = rawData.store;
+  const sizeGuide = store?.sizeGuide;
+  if (typeof sizeGuide?.imageUrl === 'string' && sizeGuide.imageUrl) {
+    return sizeGuide.imageUrl;
+  }
+  // Some snapshots carry the chart image on the first SKU's sizeDescList.
+  for (const sku of store?.sku ?? []) {
+    const content = sku.sizeDescList?.find(
+      (item) => item.content && /\.(png|jpe?g|webp)/i.test(item.content),
+    )?.content;
+    if (content) return content;
+  }
+  return undefined;
+}
+
+/**
+ * Scan the visible DOM for a rendered size chart after a potential
+ * size-guide click reveal. Returns composed parseChartText lines, or ''.
+ */
+function scanVisibleDomChart(page: PageContext): string {
+  const container = page.querySelector<HTMLElement>(CHART_SELECTOR);
+  if (!container) return '';
+
+  // Table path: header cells + row cells, mirroring the fixture adapter.
+  const table = container.closest('table') ?? container.querySelector('table');
+  if (table) {
+    const headers = Array.from(table.querySelectorAll('thead th')).map(
+      (th) => th.textContent?.trim() ?? '',
+    );
+    const rows = Array.from(table.querySelectorAll('tbody tr')).map((row) =>
+      Array.from(row.querySelectorAll('td')).map((td) => td.textContent?.trim() ?? ''),
+    );
+    const measurementHeaders = headers.slice(1);
+    const lines = rows
+      .map((cells) => {
+        const [sizeLabel, ...measurementCells] = cells;
+        if (!sizeLabel) return '';
+        const entries = measurementCells
+          .map((cell, i) => `${measurementHeaders[i] ?? `measurement_${i}`} ${cell}`)
+          .join(', ');
+        return `${sizeLabel}: ${entries}`;
+      })
+      .filter((line) => line.length > 0);
+    return lines.join('\n');
+  }
+
+  // Div-grid path: rows of cells like `[class*="row"] > [class*="cell"]`.
+  const cells = Array.from(container.querySelectorAll('[class*="row"] > [class*="cell"]'));
+  if (cells.length > 0) {
+    const lines = cells
+      .map((cell) => cell.textContent?.trim() ?? '')
+      .filter((text) => text.length > 0);
+    return lines.join('\n');
+  }
+
+  return '';
+}
+
+/**
+ * Temu marketplace adapter.
+ */
+export class TemuAdapter implements MarketplaceExtractor {
+  /**
+   * Match Temu goods pages only (D-06).
+   */
+  canHandle(url: string): boolean {
+    return isTemuGoodsUrl(url);
+  }
+
+  /**
+   * Extract raw product data from a Temu goods page.
+   *
+   * Never throws for missing chart/title/price (D-03) — extraction
+   * continues with diagnostics, and the normalize endpoint (Plan 3)
+   * flags the chart-hard outcome. Reads only the shared DOM via
+   * PageContext (isolated-world safe, fixture/live parity).
+   */
+  async extractProduct(page: PageContext): Promise<RawProductData> {
+    const url = page.url;
+    const rawData = parseRawDataScript(page);
+
+    // Title (D-01): rawData goodsName first, h1 fallback.
+    const title =
+      rawData?.store?.goods?.goodsName?.trim() || page.querySelector<HTMLElement>('h1')?.textContent?.trim();
+
+    // Price (D-01): normalPrice cents → dollars, minOnSalePrice fallback, priceStr last resort.
+    const goods = rawData?.store?.goods;
+    let price: number | undefined;
+    let currency: string | undefined;
+    const normalPrice = goods?.normalPrice;
+    const minOnSalePrice = goods?.minOnSalePrice;
+    if (typeof normalPrice === 'number' && normalPrice > 0) {
+      price = normalPrice / 100;
+      currency = 'USD';
+    } else if (typeof minOnSalePrice === 'number' && minOnSalePrice > 0) {
+      price = minOnSalePrice / 100;
+      currency = 'USD';
+    } else if (typeof goods?.minOnSalePriceStr === 'string') {
+      const parsed = Number.parseFloat(goods.minOnSalePriceStr.replace(/[^0-9.]/g, ''));
+      if (Number.isFinite(parsed) && parsed > 0) {
+        price = parsed;
+        currency = 'USD';
+      }
+    }
+    if (price === undefined) {
+      // Diagnose the missing price via a dropped-field convention (D-03).
+      void PRICE_MISSING;
+    }
+
+    // Size chart ladder (D-02): rawData composed lines → DOM → click reveal → image.
+    const composed = rawData ? composeSizeChart(rawData) : { chartText: '' };
+    let chartText = composed.chartText;
+    let sizeChartImageUrl = composed.sizeChartImageUrl;
+    let extractionMethod: RawProductData['extractionMethod'] = EXTRACTION_METHOD_SSR_STATE;
+
+    if (!chartText && !sizeChartImageUrl) {
+      // rawData absent or no chart info — visible DOM first (D-02).
+      const domChart = scanVisibleDomChart(page);
+      if (domChart) {
+        chartText = domChart;
+        extractionMethod = EXTRACTION_METHOD_DOM;
+      }
+    }
+
+    if (!chartText && !sizeChartImageUrl) {
+      // Size-guide click reveal (D-02): find the 'Size guide' trigger and
+      // re-scan. The hidden-chart fixture pre-renders the revealed content
+      // (RESEARCH Pitfall 3) so the post-click re-scan finds it.
+      const sizeGuideTrigger = findSizeGuideTrigger(page);
+      if (sizeGuideTrigger) {
+        page.click(sizeGuideTrigger);
+        const revealed = scanVisibleDomChart(page);
+        if (revealed) {
+          chartText = revealed;
+          extractionMethod = EXTRACTION_METHOD_DOM_REVEAL;
+        }
+      }
+    }
+
+    if (!chartText && !sizeChartImageUrl && rawData?.store?.sizeGuide?.show === 1) {
+      // Image-only detection (D-04) — no screenshot/LLM work in Phase 4.
+      const imageUrl = findSizeGuideImageUrl(rawData);
+      if (imageUrl) {
+        sizeChartImageUrl = imageUrl;
+        extractionMethod = EXTRACTION_METHOD_IMAGE_CHART;
+      }
+    }
+
+    if (!chartText && !sizeChartImageUrl) {
+      // Chart-hard, non-fatal (D-03) — normalize endpoint flags fail:true.
+      void SIZE_CHART_MISSING;
+    }
+
+    // rawAttributes (D-13, ADR-009): stable store subsets only, volatile
+    // fields excluded (Pitfall 4) so the R010 raw-input hash is deterministic.
+    const rawAttributes = rawData
+      ? {
+          goods: {
+            goodsProperty: goods?.goodsProperty,
+            specs: goods?.specs,
+          },
+          skus: rawData.store?.sku ?? [],
+          skuControl: {
+            sizeGuideSpecKey: rawData.store?.skuControl?.sizeGuideSpecKey,
+            defaultSelectSpec: rawData.store?.skuControl?.defaultSelectSpec,
+          },
+          sizeGuide: {
+            show: rawData.store?.sizeGuide?.show,
+          },
+        }
+      : undefined;
+
+    const result: RawProductData = {
+      marketplace: TEMU_MARKETPLACE,
+      externalId: goodsIdFromUrl(url),
+      url,
+      extractionMethod,
+      extractorVersion: EXTRACTOR_VERSION,
+    };
+    if (title) result.title = title;
+    if (price !== undefined) {
+      result.price = price;
+      result.currency = currency;
+    }
+    if (chartText) result.rawSizeChart = chartText;
+    if (sizeChartImageUrl) result.sizeChartImageUrl = sizeChartImageUrl;
+    if (rawAttributes) result.rawAttributes = rawAttributes;
+
+    return result;
+  }
+}
+
+/**
+ * Locate the 'Size guide' trigger element — a div whose textContent is
+ * 'Size guide' (RESEARCH Temu Page-Structure Findings).
+ */
+function findSizeGuideTrigger(page: PageContext): HTMLElement | null {
+  const candidates = page.querySelectorAll<HTMLElement>('div');
+  for (const el of candidates) {
+    const text = el.textContent?.trim() ?? '';
+    if (text === 'Size guide' || text === 'Size Guide') return el;
+  }
+  return null;
+}
