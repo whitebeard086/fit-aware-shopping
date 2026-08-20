@@ -68,6 +68,31 @@ const FIXTURE_HEADER = `<!--
 const RAW_DATA_KEEP_KEYS = ['goods', 'sku', 'sizeGuide', 'skuControl'];
 
 /**
+ * Track brace depth from the first `{` at `start` to find the matching `}`,
+ * handling string escapes so embedded braces don't confuse the matcher.
+ * Returns the index of the matching `}` or -1 if unbalanced.
+ *
+ * @param {string} text
+ * @param {number} start
+ * @returns {number}
+ */
+function findJsonEnd(text, start) {
+  let depth = 0;
+  let inString = false;
+  let escape = false;
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (escape) { escape = false; continue; }
+    if (ch === '\\') { escape = true; continue; }
+    if (ch === '"') { inString = !inString; continue; }
+    if (inString) continue;
+    if (ch === '{') depth++;
+    if (ch === '}') { depth--; if (depth === 0) return i; }
+  }
+  return -1;
+}
+
+/**
  * Slim a `window.rawData=` script payload down to the adapter-read keys.
  * Falls back to the full script text (with a warning) when the payload is not
  * strict JSON — never destroys data it cannot parse.
@@ -80,7 +105,7 @@ function slimRawDataScript(scriptText) {
   if (!markerMatch) return { text: scriptText, slimmed: false };
 
   const payloadStart = markerMatch.index + markerMatch[0].length;
-  const payloadEnd = scriptText.lastIndexOf('}');
+  const payloadEnd = findJsonEnd(scriptText, payloadStart);
   if (payloadEnd < payloadStart) return { text: scriptText, slimmed: false };
 
   const payload = scriptText.slice(payloadStart, payloadEnd + 1);

@@ -109,7 +109,9 @@ export function parseRawDataScript(
     // `window.rawData = { ... }` both appear in real snapshots.
     const markerIdx = findRawDataMarker(text);
     if (markerIdx === -1) continue;
-    const json = text.slice(markerIdx, text.lastIndexOf('}') + 1);
+    const jsonEnd = findJsonEnd(text, markerIdx);
+    if (jsonEnd === -1) continue;
+    const json = text.slice(markerIdx, jsonEnd + 1);
     try {
       return JSON.parse(json) as TemuRawData;
     } catch {
@@ -127,4 +129,25 @@ function findRawDataMarker(text: string): number {
   const match = /window\.rawData\s*=\s*/.exec(text);
   if (!match || match.index === undefined) return -1;
   return match.index + match[0].length;
+}
+
+/**
+ * Track brace depth from the first `{` at `start` to find the matching `}`,
+ * handling string escapes so embedded braces don't confuse the matcher.
+ * Returns the index of the matching `}` or -1 if unbalanced.
+ */
+function findJsonEnd(text: string, start: number): number {
+  let depth = 0;
+  let inString = false;
+  let escape = false;
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (escape) { escape = false; continue; }
+    if (ch === '\\') { escape = true; continue; }
+    if (ch === '"') { inString = !inString; continue; }
+    if (inString) continue;
+    if (ch === '{') depth++;
+    if (ch === '}') { depth--; if (depth === 0) return i; }
+  }
+  return -1;
 }
