@@ -141,11 +141,11 @@ function findSizeGuideImageUrl(rawData: TemuRawData): string | undefined {
  */
 function scanVisibleDomChart(page: PageContext): string {
   const container = page.querySelector<HTMLElement>(CHART_SELECTOR);
-  if (!container) return '';
+  if (!container || !isVisible(container)) return '';
 
   // Table path: header cells + row cells, mirroring the fixture adapter.
   const table = container.closest('table') ?? container.querySelector('table');
-  if (table) {
+  if (table && isVisible(table)) {
     const headers = Array.from(table.querySelectorAll('thead th')).map(
       (th) => th.textContent?.trim() ?? '',
     );
@@ -176,6 +176,22 @@ function scanVisibleDomChart(page: PageContext): string {
   }
 
   return '';
+}
+
+/**
+ * Whether an element is rendered (not `hidden` and not `display: none`).
+ * Walks ancestors so a chart inside a hidden reveal panel counts as
+ * not-yet-visible — the initial DOM ladder pass stays honest (D-02).
+ */
+function isVisible(el: Element): boolean {
+  let current: Element | null = el;
+  while (current) {
+    if (current.hasAttribute('hidden')) return false;
+    const style = (current as HTMLElement).style;
+    if (style && style.display === 'none') return false;
+    current = current.parentElement;
+  }
+  return true;
 }
 
 /**
@@ -233,7 +249,11 @@ export class TemuAdapter implements MarketplaceExtractor {
     const composed = rawData ? composeSizeChart(rawData) : { chartText: '' };
     let chartText = composed.chartText;
     let sizeChartImageUrl = composed.sizeChartImageUrl;
-    let extractionMethod: RawProductData['extractionMethod'] = EXTRACTION_METHOD_SSR_STATE;
+    // D-04: image-only charts detected in the rawData pass keep the
+    // 'image-chart' marker (no screenshot/LLM work in Phase 4).
+    let extractionMethod: RawProductData['extractionMethod'] = sizeChartImageUrl
+      ? EXTRACTION_METHOD_IMAGE_CHART
+      : EXTRACTION_METHOD_SSR_STATE;
 
     if (!chartText && !sizeChartImageUrl) {
       // rawData absent or no chart info — visible DOM first (D-02).

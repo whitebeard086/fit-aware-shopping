@@ -81,9 +81,6 @@ export type TemuRawData = {
   };
 };
 
-/** Marker that precedes the rawData JSON in the script text. */
-const RAW_DATA_MARKER = 'window.rawData=';
-
 /**
  * Locate the `window.rawData=` script in the DOM and JSON.parse its
  * sliced payload. Never evals; never touches `window.rawData`.
@@ -98,9 +95,11 @@ export function parseRawDataScript(
   const scripts = doc.querySelectorAll<HTMLElement>('script');
   for (const script of scripts) {
     const text = script.textContent ?? '';
-    const idx = text.indexOf(RAW_DATA_MARKER);
-    if (idx === -1) continue;
-    const json = text.slice(idx + RAW_DATA_MARKER.length, text.lastIndexOf('}') + 1);
+    // Whitespace-tolerant marker match: `window.rawData={...}` or
+    // `window.rawData = { ... }` both appear in real snapshots.
+    const markerIdx = findRawDataMarker(text);
+    if (markerIdx === -1) continue;
+    const json = text.slice(markerIdx, text.lastIndexOf('}') + 1);
     try {
       return JSON.parse(json) as TemuRawData;
     } catch {
@@ -108,4 +107,14 @@ export function parseRawDataScript(
     }
   }
   return null;
+}
+
+/**
+ * Locate the start of the rawData JSON payload after the marker, tolerating
+ * optional whitespace around the `=`. Returns -1 when no marker exists.
+ */
+function findRawDataMarker(text: string): number {
+  const match = /window\.rawData\s*=\s*/.exec(text);
+  if (!match || match.index === undefined) return -1;
+  return match.index + match[0].length;
 }
