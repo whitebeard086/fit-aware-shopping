@@ -5,15 +5,15 @@ milestone_name: milestone
 current_phase: 04
 current_phase_name: real-marketplace-adapter
 status: executing
-stopped_at: Plan 04-02 complete (TemuAdapter + real-fixture regression)
-last_updated: "2026-08-20T03:20:00.000Z"
+stopped_at: Plan 04-03 complete (normalize endpoint + normalizedSizes variant)
+last_updated: "2026-08-20T04:30:00.000Z"
 last_activity: 2026-08-20
-last_activity_desc: Plan 04-02 complete (TemuAdapter + real captures)
+last_activity_desc: Plan 04-03 complete (normalize endpoint + evaluate normalizedSizes variant)
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 17
-  completed_plans: 15
+  completed_plans: 16
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-08-14)
 ## Current Position
 
 Phase: 04 (real-marketplace-adapter) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 Status: Ready to plan/execute
-Last activity: 2026-08-20 — Plan 04-02 complete (TemuAdapter + real-fixture regression)
+Last activity: 2026-08-20 — Plan 04-03 complete (normalize endpoint + normalizedSizes variant)
 
-Progress: [████████░░] 82%
+Progress: [██████████] 90%
 
 ## Performance Metrics
 
@@ -80,6 +80,7 @@ Full log in PROJECT.md Key Decisions (ADR-001..010 + D007 locked). Recent decisi
 - [Phase ?]: FitProfilesModule exports FitProfilesService for FitService DI
 - [Phase ?]: nx sync added packages/fit-engine project reference to apps/api/tsconfig.app.json
 - [04-02]: Real Temu SKUs carry measurements in sizeDescHoverLists[].sizeDescList[].content (0 of 48 hoodie SKUs had a flat sizeDesc); adapter reads both with sizeDesc/sizeDescList fallbacks and dedupes by size label.
+- [04-03]: Chart-hard normalize → 200 with fail:true (D-03); 422 reserved for DTO-cap/validation. NormalizedSizes XOR on evaluate via IsXor2 second instance on the always-present product property (class-validator 0.15.1 dedupes validators per property). Non-info sizeDiagnostics surfaced into warnings so normalizedSizes evaluate deep-equals the inline path (success criterion 4). api-client mockResponse lacked headers (pre-existing crash) — fixed.
 
 ### Prior Work (do not replan)
 
@@ -109,6 +110,6 @@ Items acknowledged and carried forward:
 
 ## Session Continuity
 
-Last session: 2026-08-20T03:20:00Z
-Stopped at: Plan 04-02 complete (TemuAdapter + 4 real-fixture oracles). Next: plan 04-03 (normalize endpoint) then 04-04 (extension rewiring).
-Resume file: .planning/phases/04-real-marketplace-adapter/04-02-SUMMARY.md
+Last session: 2026-08-20T04:30:00Z
+Stopped at: Plan 04-03 complete (normalize endpoint + normalizedSizes variant, 80 api/api-client tests green). Next: plan 04-04 (extension rewiring).
+Resume file: .planning/phases/04-real-marketplace-adapter/04-03-SUMMARY.md
