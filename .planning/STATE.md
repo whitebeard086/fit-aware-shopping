@@ -5,15 +5,15 @@ milestone_name: milestone
 current_phase: 04
 current_phase_name: real-marketplace-adapter
 status: executing
-stopped_at: Phase 4 plans converged (3 cycles, 0 actionable findings)
-last_updated: "2026-08-19T15:16:54.470Z"
-last_activity: 2026-08-19
-last_activity_desc: Phase 04 execution started
+stopped_at: Plan 04-02 complete (TemuAdapter + real-fixture regression)
+last_updated: "2026-08-20T03:20:00.000Z"
+last_activity: 2026-08-20
+last_activity_desc: Plan 04-02 complete (TemuAdapter + real captures)
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 17
-  completed_plans: 14
+  completed_plans: 15
 ---
 
 # Project State
@@ -28,9 +28,9 @@ See: .planning/PROJECT.md (updated 2026-08-14)
 ## Current Position
 
 Phase: 04 (real-marketplace-adapter) — EXECUTING
-Plan: 2 of 4
-Status: Ready to execute
-Last activity: 2026-08-19 — Phase 04 execution started
+Plan: 3 of 4
+Status: Ready to plan/execute
+Last activity: 2026-08-20 — Plan 04-02 complete (TemuAdapter + real-fixture regression)
 
 Progress: [████████░░] 82%
 
@@ -79,6 +79,7 @@ Full log in PROJECT.md Key Decisions (ADR-001..010 + D007 locked). Recent decisi
 - [Phase ?]: Custom IsXor constraint applied to product property (class-validator 0.15.1 @Validate is PropertyDecorator-only)
 - [Phase ?]: FitProfilesModule exports FitProfilesService for FitService DI
 - [Phase ?]: nx sync added packages/fit-engine project reference to apps/api/tsconfig.app.json
+- [04-02]: Real Temu SKUs carry measurements in sizeDescHoverLists[].sizeDescList[].content (0 of 48 hoodie SKUs had a flat sizeDesc); adapter reads both with sizeDesc/sizeDescList fallbacks and dedupes by size label.
 
 ### Prior Work (do not replan)
 
@@ -108,6 +109,6 @@ Items acknowledged and carried forward:
 
 ## Session Continuity
 
-Last session: 2026-08-18T22:13:19.644Z
-Stopped at: Phase 4 UI-SPEC approved
-Resume file: .planning/phases/04-real-marketplace-adapter/04-UI-SPEC.md
+Last session: 2026-08-20T03:20:00Z
+Stopped at: Plan 04-02 complete (TemuAdapter + 4 real-fixture oracles). Next: plan 04-03 (normalize endpoint) then 04-04 (extension rewiring).
+Resume file: .planning/phases/04-real-marketplace-adapter/04-02-SUMMARY.md
