@@ -28,6 +28,7 @@
 
 import { EXTRACTOR_VERSION, type MarketplaceExtractor, type RawProductData } from '../types.js';
 import type { PageContext } from '../page-context.js';
+import { EXTRACTION_METHOD_DOM } from '../fixture/fixture.adapter.js';
 import { parseRawDataScript, type TemuRawData, type TemuSku } from './raw-data.js';
 
 /** Marketplace identifier for Temu pages. */
@@ -35,7 +36,6 @@ export const TEMU_MARKETPLACE = 'temu' as const;
 
 /** Extraction method markers (D-01/D-02/D-04). */
 export const EXTRACTION_METHOD_SSR_STATE = 'ssr-state' as const;
-const EXTRACTION_METHOD_DOM = 'dom' as const;
 export const EXTRACTION_METHOD_DOM_REVEAL = 'dom-reveal' as const;
 export const EXTRACTION_METHOD_IMAGE_CHART = 'image-chart' as const;
 
