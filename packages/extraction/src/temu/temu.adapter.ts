@@ -80,8 +80,42 @@ function goodsIdFromUrl(url: string): string | undefined {
 }
 
 /**
+ * Resolve the free-text measurement string for a SKU.
+ *
+ * Real Temu SKUs (2026 captures) carry measurements in
+ * `sizeDescHoverLists[].sizeDescList[].content` rather than a flat
+ * `sizeDesc` — probe-verified: 0 of 48 SKUs had `sizeDesc`, all had
+ * `sizeDescHoverLists`. Fall back through the older `sizeDesc` /
+ * `sizeDescList[].content` shapes so synthetic and legacy fixtures keep
+ * working. Returns '' when the SKU has no measurement text.
+ */
+function skuMeasurementText(sku: TemuSku): string {
+  const direct = sku.sizeDesc?.trim();
+  if (direct) return direct;
+
+  for (const list of sku.sizeDescHoverLists ?? []) {
+    for (const item of list.sizeDescList ?? []) {
+      const content = item.content?.trim();
+      if (content) return content;
+    }
+  }
+
+  for (const item of sku.sizeDescList ?? []) {
+    const content = item.content?.trim();
+    if (content) return content;
+  }
+
+  return '';
+}
+
+/**
  * Compose `"{specValue}: {sizeDesc}"` chart lines from the SKUs whose
  * specs match the size dimension (RESEARCH Pattern 2, Pitfall 5).
+ *
+ * Dedupes by size label — a garment with N colors × M sizes produces M
+ * unique `{size}: {measurements}` lines, not N×M duplicates (the first
+ * color's measurement for a given size wins; identical sizes across
+ * colors carry the same measurements on Temu).
  *
  * @returns The composed lines joined by `\n`, or '' when no usable SKUs.
  */
@@ -92,16 +126,23 @@ function composeSizeChart(
   const skus = store?.sku ?? [];
   const sizeKey = store?.skuControl?.sizeGuideSpecKey;
 
-  const lines: string[] = [];
+  const bySize = new Map<string, string>();
   for (const sku of skus) {
     const sizeSpec = (sku.specs ?? []).find(
       (spec) => sizeKey && spec.specKey === sizeKey,
     );
-    const sizeDesc = sku.sizeDesc?.trim();
-    if (sizeSpec?.specValue && sizeDesc) {
-      lines.push(`${sizeSpec.specValue}: ${sizeDesc}`);
+    const sizeLabel = sizeSpec?.specValue?.trim();
+    if (!sizeLabel) continue;
+    const measurements = skuMeasurementText(sku);
+    if (!measurements) continue;
+    if (!bySize.has(sizeLabel)) {
+      bySize.set(sizeLabel, measurements);
     }
   }
+
+  const lines = [...bySize.entries()].map(
+    ([sizeLabel, measurements]) => `${sizeLabel}: ${measurements}`,
+  );
 
   // Image-only detection (D-04): sizeGuide.show === 1 with no text chart.
   if (lines.length === 0 && store?.sizeGuide?.show === 1) {

@@ -1,0 +1,5 @@
+# Raw marketplace page captures (D-09).
+# These originals may contain tracking tokens / PII — never commit them.
+# Pruned structural fixtures + expected-oracle JSON live under ../__fixtures__/ instead.
+*
+!.gitignore

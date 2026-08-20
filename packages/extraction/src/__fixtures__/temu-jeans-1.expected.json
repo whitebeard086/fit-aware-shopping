@@ -1,0 +1,963 @@
+{
+  "marketplace": "temu",
+  "externalId": "605556714661306",
+  "url": "https://www.temu.com/goods.html?goods_id=605556714661306",
+  "extractionMethod": "ssr-state",
+  "extractorVersion": "0.1.0",
+  "title": "2026 New Men's Business Straight-Leg Jeans, Classic Design Blue All-Season Jeans for Men",
+  "price": 25555,
+  "currency": "USD",
+  "rawSizeChart": "30: Waist: 78 cm, Hip: 97 cm, Inseam: 74 cm\n32: Waist: 83 cm, Hip: 102 cm, Inseam: 75 cm\n34: Waist: 88 cm, Hip: 107 cm, Inseam: 75 cm\n36: Waist: 93 cm, Hip: 112 cm, Inseam: 77 cm\n38: Waist: 98 cm, Hip: 117 cm, Inseam: 77 cm\n40: Waist: 103 cm, Hip: 122 cm, Inseam: 77.5 cm",
+  "rawAttributes": {
+    "goods": {
+      "goodsProperty": [
+        {
+          "key": "Material",
+          "values": [
+            "Denim"
+          ],
+          "refPid": 12,
+          "referenceId": 0
+        },
+        {
+          "key": "Composition",
+          "values": [
+            "50% Cotton",
+            "30.3% Polyester",
+            "18.5% Viscose",
+            "1.2% Elastane"
+          ],
+          "refPid": 15,
+          "referenceId": 0
+        },
+        {
+          "key": "Length",
+          "values": [
+            "Regular"
+          ],
+          "refPid": 28,
+          "referenceId": 0
+        },
+        {
+          "key": "Details",
+          "values": [
+            "Washed"
+          ],
+          "refPid": 83,
+          "referenceId": 0
+        },
+        {
+          "key": "Pattern",
+          "values": [
+            "Solid color"
+          ],
+          "refPid": 26,
+          "referenceId": 0
+        },
+        {
+          "key": "Applicable People",
+          "values": [
+            "Adult"
+          ],
+          "refPid": 115,
+          "referenceId": 0
+        },
+        {
+          "key": "Sheer",
+          "values": [
+            "No"
+          ],
+          "refPid": 24,
+          "referenceId": 0
+        },
+        {
+          "key": "Fabric",
+          "values": [
+            "Slight Stretch"
+          ],
+          "refPid": 22,
+          "referenceId": 0
+        },
+        {
+          "key": "Type",
+          "values": [
+            "Regular"
+          ],
+          "refPid": 84,
+          "referenceId": 0
+        },
+        {
+          "key": "Season",
+          "values": [
+            "All-season"
+          ],
+          "refPid": 76,
+          "referenceId": 0
+        },
+        {
+          "key": "Operation Instruction",
+          "values": [
+            "Machine wash, do not dry clean"
+          ],
+          "refPid": 20,
+          "referenceId": 0
+        },
+        {
+          "key": "Style",
+          "values": [
+            "Work"
+          ],
+          "refPid": 19,
+          "referenceId": 0
+        },
+        {
+          "key": "Fit Type",
+          "values": [
+            "Regular"
+          ],
+          "refPid": 114,
+          "referenceId": 0
+        },
+        {
+          "key": "Weaving Method",
+          "values": [
+            "Woven"
+          ],
+          "refPid": 1192,
+          "referenceId": 0
+        },
+        {
+          "key": "Style source",
+          "values": [
+            "Stock"
+          ],
+          "refPid": 2103,
+          "referenceId": 0
+        },
+        {
+          "key": "Item ID",
+          "values": [
+            "63MQ055KG7"
+          ],
+          "copyable": 1,
+          "customProperty": 2
+        },
+        {
+          "key": "Origin",
+          "values": [
+            "Guangdong, China"
+          ],
+          "customProperty": 3
+        }
+      ]
+    },
+    "skus": [
+      {
+        "normalPrice": 2555500,
+        "normalPriceStr": "₦25,555",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "25,555",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 2555500,
+        "skuId": 99694512443011,
+        "goodsId": 605556714661306,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/25df187024598e1c5a40dbc087068879_d1f1a2ff1a12.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Blue",
+            "specKeyId": 1001,
+            "specValueId": 16086
+          },
+          {
+            "specKey": "Size",
+            "specValue": "30",
+            "specKeyId": 3001,
+            "specValueId": 15131
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -1,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/25df187024598e1c5a40dbc087068879_d1f1a2ff1a12.jpg",
+        "urlId": "5004701684384841113",
+        "stockQuantity": 117,
+        "priority": 1,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Waist: 78 cm, Hip: 97 cm, Inseam: 74 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "2555500",
+          "skuModel": "CIOdgIC%2F1RYYnLZzMwiDnYCAv9UWEAAgnLZzNEjs%2FJsBkAEAmAEA",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "25,555",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "99694512443011",
+              "curr": "NGN",
+              "price_value": "2555500",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦25,555"
+        }
+      },
+      {
+        "normalPrice": 2555500,
+        "normalPriceStr": "₦25,555",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "25,555",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 2555500,
+        "skuId": 99694512475779,
+        "goodsId": 605556714661306,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/25df187024598e1c5a40dbc087068879_d1f1a2ff1a12.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Blue",
+            "specKeyId": 1001,
+            "specValueId": 16086
+          },
+          {
+            "specKey": "Size",
+            "specValue": "32",
+            "specKeyId": 3001,
+            "specValueId": 16134
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -1,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/25df187024598e1c5a40dbc087068879_d1f1a2ff1a12.jpg",
+        "urlId": "5004701684384841113",
+        "stockQuantity": 201,
+        "priority": 3,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Waist: 83 cm, Hip: 102 cm, Inseam: 75 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "2555500",
+          "skuModel": "CIOdgoC%2F1RYYnLZzMwiDnYKAv9UWEAAgnLZzNEjs%2FJsBkAEAmAEA",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "25,555",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "99694512475779",
+              "curr": "NGN",
+              "price_value": "2555500",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦25,555"
+        }
+      },
+      {
+        "normalPrice": 2555500,
+        "normalPriceStr": "₦25,555",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "25,555",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 2555500,
+        "skuId": 99694512459395,
+        "goodsId": 605556714661306,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/25df187024598e1c5a40dbc087068879_d1f1a2ff1a12.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Blue",
+            "specKeyId": 1001,
+            "specValueId": 16086
+          },
+          {
+            "specKey": "Size",
+            "specValue": "34",
+            "specKeyId": 3001,
+            "specValueId": 15136
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -1,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/25df187024598e1c5a40dbc087068879_d1f1a2ff1a12.jpg",
+        "urlId": "5004701684384841113",
+        "stockQuantity": 221,
+        "priority": 5,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Waist: 88 cm, Hip: 107 cm, Inseam: 75 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "2555500",
+          "skuModel": "CIOdgYC%2F1RYYnLZzMwiDnYGAv9UWEAAgnLZzNEjs%2FJsBkAEAmAEA",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "25,555",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "99694512459395",
+              "curr": "NGN",
+              "price_value": "2555500",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦25,555"
+        }
+      },
+      {
+        "normalPrice": 2555500,
+        "normalPriceStr": "₦25,555",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "25,555",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 2555500,
+        "skuId": 99694512492163,
+        "goodsId": 605556714661306,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/25df187024598e1c5a40dbc087068879_d1f1a2ff1a12.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Blue",
+            "specKeyId": 1001,
+            "specValueId": 16086
+          },
+          {
+            "specKey": "Size",
+            "specValue": "36",
+            "specKeyId": 3001,
+            "specValueId": 16128
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -1,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/25df187024598e1c5a40dbc087068879_d1f1a2ff1a12.jpg",
+        "urlId": "5004701684384841113",
+        "stockQuantity": 214,
+        "priority": 4,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Waist: 93 cm, Hip: 112 cm, Inseam: 77 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "2555500",
+          "skuModel": "CIOdg4C%2F1RYYnLZzMwiDnYOAv9UWEAAgnLZzNEjs%2FJsBkAEAmAEA",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "25,555",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "99694512492163",
+              "curr": "NGN",
+              "price_value": "2555500",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦25,555"
+        }
+      },
+      {
+        "normalPrice": 2555500,
+        "normalPriceStr": "₦25,555",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "25,555",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 2555500,
+        "skuId": 99694512451203,
+        "goodsId": 605556714661306,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/25df187024598e1c5a40dbc087068879_d1f1a2ff1a12.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Blue",
+            "specKeyId": 1001,
+            "specValueId": 16086
+          },
+          {
+            "specKey": "Size",
+            "specValue": "38",
+            "specKeyId": 3001,
+            "specValueId": 15133
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -1,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/25df187024598e1c5a40dbc087068879_d1f1a2ff1a12.jpg",
+        "urlId": "5004701684384841113",
+        "stockQuantity": 170,
+        "priority": 2,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Waist: 98 cm, Hip: 117 cm, Inseam: 77 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "2555500",
+          "skuModel": "CIPdgIC%2F1RYYnLZzMwiD3YCAv9UWEAAgnLZzNEjs%2FJsBkAEAmAEA",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "25,555",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "99694512451203",
+              "curr": "NGN",
+              "price_value": "2555500",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦25,555"
+        }
+      },
+      {
+        "normalPrice": 2555500,
+        "normalPriceStr": "₦25,555",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "25,555",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 2555500,
+        "skuId": 99694512483971,
+        "goodsId": 605556714661306,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/25df187024598e1c5a40dbc087068879_d1f1a2ff1a12.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Blue",
+            "specKeyId": 1001,
+            "specValueId": 16086
+          },
+          {
+            "specKey": "Size",
+            "specValue": "40",
+            "specKeyId": 3001,
+            "specValueId": 16131
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -1,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/25df187024598e1c5a40dbc087068879_d1f1a2ff1a12.jpg",
+        "urlId": "5004701684384841113",
+        "stockQuantity": 112,
+        "priority": 0,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Waist: 103 cm, Hip: 122 cm, Inseam: 77.5 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "2555500",
+          "skuModel": "CIPdgoC%2F1RYYnLZzMwiD3YKAv9UWEAAgnLZzNEjs%2FJsBkAEAmAEA",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "25,555",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "99694512483971",
+              "curr": "NGN",
+              "price_value": "2555500",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦25,555"
+        }
+      }
+    ],
+    "skuControl": {
+      "sizeGuideSpecKey": "Size",
+      "defaultSelectSpec": [
+        {
+          "specKey": "Color",
+          "specKeyId": 1001,
+          "specValue": "Blue",
+          "specValueId": 16086
+        }
+      ]
+    },
+    "sizeGuide": {
+      "show": 1
+    }
+  }
+}

@@ -1,0 +1,6522 @@
+{
+  "marketplace": "temu",
+  "externalId": "605728379136156",
+  "url": "https://www.temu.com/goods.html?goods_id=605728379136156",
+  "extractionMethod": "ssr-state",
+  "extractorVersion": "0.1.0",
+  "title": "Men's Summer Short-Sleeve Breathable Moisture-Wicking Lapel Casual Polo Shirt",
+  "price": 15421,
+  "currency": "USD",
+  "rawSizeChart": "XS: Chest: 100 cm, Length: 65 cm\nS: Chest: 104 cm, Length: 66.5 cm\nM: Chest: 108 cm, Length: 68 cm\nL: Chest: 112 cm, Length: 69.5 cm\nXL: Chest: 116 cm, Length: 71 cm\nXXL: Chest: 120 cm, Length: 73 cm",
+  "rawAttributes": {
+    "goods": {
+      "goodsProperty": [
+        {
+          "key": "Material",
+          "values": [
+            "Polyester"
+          ],
+          "refPid": 12,
+          "referenceId": 0
+        },
+        {
+          "key": "Belt",
+          "values": [
+            "No"
+          ],
+          "refPid": 74,
+          "referenceId": 0
+        },
+        {
+          "key": "Sleeve Length",
+          "values": [
+            "Short Sleeve"
+          ],
+          "refPid": 29,
+          "referenceId": 0
+        },
+        {
+          "key": "Details",
+          "values": [
+            "None"
+          ],
+          "refPid": 83,
+          "referenceId": 0
+        },
+        {
+          "key": "Pattern",
+          "values": [
+            "Solid color"
+          ],
+          "refPid": 26,
+          "referenceId": 0
+        },
+        {
+          "key": "Sheer",
+          "values": [
+            "No"
+          ],
+          "refPid": 24,
+          "referenceId": 0
+        },
+        {
+          "key": "Fabric",
+          "values": [
+            "Slight Stretch"
+          ],
+          "refPid": 22,
+          "referenceId": 0
+        },
+        {
+          "key": "Collar Style",
+          "values": [
+            "Lapel"
+          ],
+          "refPid": 21,
+          "referenceId": 0
+        },
+        {
+          "key": "Type",
+          "values": [
+            "Regular"
+          ],
+          "refPid": 84,
+          "referenceId": 0
+        },
+        {
+          "key": "Operation Instruction",
+          "values": [
+            "Machine wash or professional dry clean"
+          ],
+          "refPid": 20,
+          "referenceId": 0
+        },
+        {
+          "key": "Style",
+          "values": [
+            "Casual"
+          ],
+          "refPid": 19,
+          "referenceId": 0
+        },
+        {
+          "key": "Fit Type",
+          "values": [
+            "Regular"
+          ],
+          "refPid": 114,
+          "referenceId": 0
+        },
+        {
+          "key": "Composition",
+          "values": [
+            "97% Polyester",
+            "3% Elastane"
+          ],
+          "refPid": 15,
+          "referenceId": 0
+        },
+        {
+          "key": "Weaving Method",
+          "values": [
+            "Woven"
+          ],
+          "refPid": 1192,
+          "referenceId": 0
+        },
+        {
+          "key": "Printing Type",
+          "values": [
+            "No Printing"
+          ],
+          "refPid": 1919,
+          "referenceId": 0
+        },
+        {
+          "key": "Applicable People",
+          "values": [
+            "Men"
+          ],
+          "refPid": 115,
+          "referenceId": 0,
+          "important": 1
+        },
+        {
+          "key": "Style source",
+          "values": [
+            "Stock"
+          ],
+          "refPid": 2103,
+          "referenceId": 0
+        },
+        {
+          "key": "Item ID",
+          "values": [
+            "7KMGX53917"
+          ],
+          "copyable": 1,
+          "customProperty": 2
+        },
+        {
+          "key": "Origin",
+          "values": [
+            "Zhejiang, China"
+          ],
+          "customProperty": 3
+        }
+      ]
+    },
+    "skus": [
+      {
+        "normalPrice": 1547600,
+        "normalPriceStr": "₦15,476",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,476",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1547600,
+        "skuId": 89870445873131,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/56b3f9acbbe9c70e09b838d40951aa8c_e28b6234e7da.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Off White",
+            "specKeyId": 1001,
+            "specValueId": 23294
+          },
+          {
+            "specKey": "Size",
+            "specValue": "XS",
+            "specKeyId": 3001,
+            "specValueId": 12001
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -1,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/56b3f9acbbe9c70e09b838d40951aa8c_e28b6234e7da.jpg",
+        "urlId": "170475045016214559",
+        "stockQuantity": 485,
+        "priority": 17,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 100 cm, Length: 65 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1547600",
+          "skuModel": "COuPgsDJtxQY1PNFMwjrj4LAybcUEAAg1PNFNEjQul6QAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,476",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445873131",
+              "curr": "NGN",
+              "price_value": "1547600",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,476"
+        }
+      },
+      {
+        "normalPrice": 1560000,
+        "normalPriceStr": "₦15,600",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,600",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1560000,
+        "skuId": 89870445879275,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/29366e7fc112a47a8d32ec122d827673_9f9919527bf2.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Purple",
+            "specKeyId": 1001,
+            "specValueId": 16100
+          },
+          {
+            "specKey": "Size",
+            "specValue": "XS",
+            "specKeyId": 3001,
+            "specValueId": 12001
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -2,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/29366e7fc112a47a8d32ec122d827673_9f9919527bf2.jpg",
+        "urlId": "2526683164032109761",
+        "stockQuantity": 475,
+        "priority": 29,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 100 cm, Length: 65 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1560000",
+          "skuModel": "COu%2FgsDJtxQYxLtGMwjrv4LAybcUEAAgxLtGNEjAm1%2BQAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,600",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445879275",
+              "curr": "NGN",
+              "price_value": "1560000",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,600"
+        }
+      },
+      {
+        "normalPrice": 1544900,
+        "normalPriceStr": "₦15,449",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,449",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1544900,
+        "skuId": 89870445879323,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/f73b5d938b95531fba38efacd7207cb4_3dbd36eefaad.jpg",
+        "limitQuantity": 6,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Khaki 1",
+            "specKeyId": 1001,
+            "specValueId": 18076
+          },
+          {
+            "specKey": "Size",
+            "specValue": "XS",
+            "specKeyId": 3001,
+            "specValueId": 12001
+          }
+        ],
+        "skuLimitToast": "The quantity you selected exceeds the current stock of this item.",
+        "autoTuneNumberToast": "The quantity you selected exceeds the current stock of this item. We've updated it to the maximum available.",
+        "galleryId": -3,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/f73b5d938b95531fba38efacd7207cb4_3dbd36eefaad.jpg",
+        "urlId": "2711266633545966550",
+        "stockQuantity": 6,
+        "priority": 6,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 100 cm, Length: 65 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1544900",
+          "skuModel": "CJvAgsDJtxQYhORFMwibwILAybcUEAAghORFNEjEpV6QAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "6",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,449",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445879323",
+              "curr": "NGN",
+              "price_value": "1544900",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,449"
+        }
+      },
+      {
+        "normalPrice": 1542100,
+        "normalPriceStr": "₦15,421",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,421",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1542100,
+        "skuId": 89870445885419,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/2d374c6ab6322a5da1914c09b18abdc5_d6ad2a2ef2ac.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Light Green",
+            "specKeyId": 1001,
+            "specValueId": 24938
+          },
+          {
+            "specKey": "Size",
+            "specValue": "XS",
+            "specKeyId": 3001,
+            "specValueId": 12001
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -4,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/2d374c6ab6322a5da1914c09b18abdc5_d6ad2a2ef2ac.jpg",
+        "urlId": "1432548945856332953",
+        "stockQuantity": 483,
+        "priority": 5,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 100 cm, Length: 65 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1542100",
+          "skuModel": "COvvgsDJtxQY0NNFMwjr74LAybcUEAAg0NNFNEjUj16QAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,421",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445885419",
+              "curr": "NGN",
+              "price_value": "1542100",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,421"
+        }
+      },
+      {
+        "normalPrice": 1572300,
+        "normalPriceStr": "₦15,723",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,723",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1572300,
+        "skuId": 89870445891563,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/1d0a6cab1934753c59cfd7216a55b041_51523bc7097f.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Black",
+            "specKeyId": 1001,
+            "specValueId": 3002
+          },
+          {
+            "specKey": "Size",
+            "specValue": "XS",
+            "specKeyId": 3001,
+            "specValueId": 12001
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -5,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/1d0a6cab1934753c59cfd7216a55b041_51523bc7097f.jpg",
+        "urlId": "6172737374559860654",
+        "stockQuantity": 479,
+        "priority": 35,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 100 cm, Length: 65 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1572300",
+          "skuModel": "COufg8DJtxQY0IJHMwjrn4PAybcUEAAg0IJHNEjM%2B1%2BQAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,723",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445891563",
+              "curr": "NGN",
+              "price_value": "1572300",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,723"
+        }
+      },
+      {
+        "normalPrice": 1621800,
+        "normalPriceStr": "₦16,218",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "16,218",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1621800,
+        "skuId": 89870445894635,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/aa9e34e1c08d016a985764d7d6cd37d2_dd8650250b3b.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Blue",
+            "specKeyId": 1001,
+            "specValueId": 41579
+          },
+          {
+            "specKey": "Size",
+            "specValue": "XS",
+            "specKeyId": 3001,
+            "specValueId": 12001
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -6,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/aa9e34e1c08d016a985764d7d6cd37d2_dd8650250b3b.jpg",
+        "urlId": "4167883869744568017",
+        "stockQuantity": 492,
+        "priority": 41,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 100 cm, Length: 65 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1621800",
+          "skuModel": "COu3g8DJtxQYyKBJMwjrt4PAybcUEAAgyKBJNEio%2FmKQAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "16,218",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445894635",
+              "curr": "NGN",
+              "price_value": "1621800",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦16,218"
+        }
+      },
+      {
+        "normalPrice": 1549000,
+        "normalPriceStr": "₦15,490",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,490",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1549000,
+        "skuId": 89870445897707,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/609cb3d9b3aa783d380cc81db5a0849f_ff1943980546.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Gray Green",
+            "specKeyId": 1001,
+            "specValueId": 26291
+          },
+          {
+            "specKey": "Size",
+            "specValue": "XS",
+            "specKeyId": 3001,
+            "specValueId": 12001
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -7,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/609cb3d9b3aa783d380cc81db5a0849f_ff1943980546.jpg",
+        "urlId": "4838669441960528881",
+        "stockQuantity": 491,
+        "priority": 23,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 100 cm, Length: 65 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1549000",
+          "skuModel": "COvPg8DJtxQYvPtFMwjrz4PAybcUEAAgvPtFNEjIxV6QAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,490",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445897707",
+              "curr": "NGN",
+              "price_value": "1549000",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,490"
+        }
+      },
+      {
+        "normalPrice": 1654700,
+        "normalPriceStr": "₦16,547",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "16,547",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1654700,
+        "skuId": 89870445903851,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/4e5d822db479e9b4ad73893e3847b917_39ee482b02dd.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Navy",
+            "specKeyId": 1001,
+            "specValueId": 18083
+          },
+          {
+            "specKey": "Size",
+            "specValue": "XS",
+            "specKeyId": 3001,
+            "specValueId": 12001
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -8,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/4e5d822db479e9b4ad73893e3847b917_39ee482b02dd.jpg",
+        "urlId": "4071315095316069548",
+        "stockQuantity": 480,
+        "priority": 46,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 100 cm, Length: 65 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1654700",
+          "skuModel": "COv%2Fg8DJtxQYtN5KMwjr%2F4PAybcUEAAgtN5KNEis%2F2SQAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "16,547",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445903851",
+              "curr": "NGN",
+              "price_value": "1654700",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦16,547"
+        }
+      },
+      {
+        "normalPrice": 1654700,
+        "normalPriceStr": "₦16,547",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "16,547",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1654700,
+        "skuId": 89870445838363,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/4e5d822db479e9b4ad73893e3847b917_39ee482b02dd.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Navy",
+            "specKeyId": 1001,
+            "specValueId": 18083
+          },
+          {
+            "specKey": "Size",
+            "specValue": "S",
+            "specKeyId": 3001,
+            "specValueId": 10004
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -8,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/4e5d822db479e9b4ad73893e3847b917_39ee482b02dd.jpg",
+        "urlId": "4071315095316069548",
+        "stockQuantity": 484,
+        "priority": 47,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 104 cm, Length: 66.5 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1654700",
+          "skuModel": "CJuAgMDJtxQYtN5KMwibgIDAybcUEAAgtN5KNEis%2F2SQAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "16,547",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445838363",
+              "curr": "NGN",
+              "price_value": "1654700",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦16,547"
+        }
+      },
+      {
+        "normalPrice": 1549000,
+        "normalPriceStr": "₦15,490",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,490",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1549000,
+        "skuId": 89870445844459,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/609cb3d9b3aa783d380cc81db5a0849f_ff1943980546.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Gray Green",
+            "specKeyId": 1001,
+            "specValueId": 26291
+          },
+          {
+            "specKey": "Size",
+            "specValue": "S",
+            "specKeyId": 3001,
+            "specValueId": 10004
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -7,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/609cb3d9b3aa783d380cc81db5a0849f_ff1943980546.jpg",
+        "urlId": "4838669441960528881",
+        "stockQuantity": 477,
+        "priority": 22,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 104 cm, Length: 66.5 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1549000",
+          "skuModel": "COuvgMDJtxQYvPtFMwjrr4DAybcUEAAgvPtFNEjIxV6QAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,490",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445844459",
+              "curr": "NGN",
+              "price_value": "1549000",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,490"
+        }
+      },
+      {
+        "normalPrice": 1572300,
+        "normalPriceStr": "₦15,723",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,723",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1572300,
+        "skuId": 89870445850603,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/1d0a6cab1934753c59cfd7216a55b041_51523bc7097f.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Black",
+            "specKeyId": 1001,
+            "specValueId": 3002
+          },
+          {
+            "specKey": "Size",
+            "specValue": "S",
+            "specKeyId": 3001,
+            "specValueId": 10004
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -5,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/1d0a6cab1934753c59cfd7216a55b041_51523bc7097f.jpg",
+        "urlId": "6172737374559860654",
+        "stockQuantity": 478,
+        "priority": 34,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 104 cm, Length: 66.5 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1572300",
+          "skuModel": "COvfgMDJtxQY0IJHMwjr34DAybcUEAAg0IJHNEjM%2B1%2BQAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,723",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445850603",
+              "curr": "NGN",
+              "price_value": "1572300",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,723"
+        }
+      },
+      {
+        "normalPrice": 1621800,
+        "normalPriceStr": "₦16,218",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "16,218",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1621800,
+        "skuId": 89870445853675,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/aa9e34e1c08d016a985764d7d6cd37d2_dd8650250b3b.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Blue",
+            "specKeyId": 1001,
+            "specValueId": 41579
+          },
+          {
+            "specKey": "Size",
+            "specValue": "S",
+            "specKeyId": 3001,
+            "specValueId": 10004
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -6,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/aa9e34e1c08d016a985764d7d6cd37d2_dd8650250b3b.jpg",
+        "urlId": "4167883869744568017",
+        "stockQuantity": 476,
+        "priority": 40,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 104 cm, Length: 66.5 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1621800",
+          "skuModel": "COv3gMDJtxQYyKBJMwjr94DAybcUEAAgyKBJNEio%2FmKQAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "16,218",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445853675",
+              "curr": "NGN",
+              "price_value": "1621800",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦16,218"
+        }
+      },
+      {
+        "normalPrice": 1547600,
+        "normalPriceStr": "₦15,476",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,476",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1547600,
+        "skuId": 89870445856747,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/56b3f9acbbe9c70e09b838d40951aa8c_e28b6234e7da.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Off White",
+            "specKeyId": 1001,
+            "specValueId": 23294
+          },
+          {
+            "specKey": "Size",
+            "specValue": "S",
+            "specKeyId": 3001,
+            "specValueId": 10004
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -1,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/56b3f9acbbe9c70e09b838d40951aa8c_e28b6234e7da.jpg",
+        "urlId": "170475045016214559",
+        "stockQuantity": 476,
+        "priority": 16,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 104 cm, Length: 66.5 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1547600",
+          "skuModel": "COuPgcDJtxQY1PNFMwjrj4HAybcUEAAg1PNFNEjQul6QAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,476",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445856747",
+              "curr": "NGN",
+              "price_value": "1547600",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,476"
+        }
+      },
+      {
+        "normalPrice": 1560000,
+        "normalPriceStr": "₦15,600",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,600",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1560000,
+        "skuId": 89870445862891,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/29366e7fc112a47a8d32ec122d827673_9f9919527bf2.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Purple",
+            "specKeyId": 1001,
+            "specValueId": 16100
+          },
+          {
+            "specKey": "Size",
+            "specValue": "S",
+            "specKeyId": 3001,
+            "specValueId": 10004
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -2,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/29366e7fc112a47a8d32ec122d827673_9f9919527bf2.jpg",
+        "urlId": "2526683164032109761",
+        "stockQuantity": 475,
+        "priority": 28,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 104 cm, Length: 66.5 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1560000",
+          "skuModel": "COu%2FgcDJtxQYxLtGMwjrv4HAybcUEAAgxLtGNEjAm1%2BQAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,600",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445862891",
+              "curr": "NGN",
+              "price_value": "1560000",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,600"
+        }
+      },
+      {
+        "normalPrice": 1544900,
+        "normalPriceStr": "₦15,449",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,449",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1544900,
+        "skuId": 89870445862939,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/f73b5d938b95531fba38efacd7207cb4_3dbd36eefaad.jpg",
+        "limitQuantity": 10,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Khaki 1",
+            "specKeyId": 1001,
+            "specValueId": 18076
+          },
+          {
+            "specKey": "Size",
+            "specValue": "S",
+            "specKeyId": 3001,
+            "specValueId": 10004
+          }
+        ],
+        "skuLimitToast": "The quantity you selected exceeds the current stock of this item.",
+        "autoTuneNumberToast": "The quantity you selected exceeds the current stock of this item. We've updated it to the maximum available.",
+        "galleryId": -3,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/f73b5d938b95531fba38efacd7207cb4_3dbd36eefaad.jpg",
+        "urlId": "2711266633545966550",
+        "stockQuantity": 10,
+        "priority": 7,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 104 cm, Length: 66.5 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1544900",
+          "skuModel": "CJvAgcDJtxQYhORFMwibwIHAybcUEAAghORFNEjEpV6QAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "10",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,449",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445862939",
+              "curr": "NGN",
+              "price_value": "1544900",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,449"
+        }
+      },
+      {
+        "normalPrice": 1542100,
+        "normalPriceStr": "₦15,421",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,421",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1542100,
+        "skuId": 89870445869035,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/2d374c6ab6322a5da1914c09b18abdc5_d6ad2a2ef2ac.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Light Green",
+            "specKeyId": 1001,
+            "specValueId": 24938
+          },
+          {
+            "specKey": "Size",
+            "specValue": "S",
+            "specKeyId": 3001,
+            "specValueId": 10004
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -4,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/2d374c6ab6322a5da1914c09b18abdc5_d6ad2a2ef2ac.jpg",
+        "urlId": "1432548945856332953",
+        "stockQuantity": 476,
+        "priority": 4,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 104 cm, Length: 66.5 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1542100",
+          "skuModel": "COvvgcDJtxQY0NNFMwjr74HAybcUEAAg0NNFNEjUj16QAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,421",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445869035",
+              "curr": "NGN",
+              "price_value": "1542100",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,421"
+        }
+      },
+      {
+        "normalPrice": 1654700,
+        "normalPriceStr": "₦16,547",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "16,547",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1654700,
+        "skuId": 89870445871131,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/4e5d822db479e9b4ad73893e3847b917_39ee482b02dd.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Navy",
+            "specKeyId": 1001,
+            "specValueId": 18083
+          },
+          {
+            "specKey": "Size",
+            "specValue": "M",
+            "specKeyId": 3001,
+            "specValueId": 9005
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -8,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/4e5d822db479e9b4ad73893e3847b917_39ee482b02dd.jpg",
+        "urlId": "4071315095316069548",
+        "stockQuantity": 449,
+        "priority": 44,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 108 cm, Length: 68 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1654700",
+          "skuModel": "CJuAgsDJtxQYtN5KMwibgILAybcUEAAgtN5KNEis%2F2SQAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "16,547",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445871131",
+              "curr": "NGN",
+              "price_value": "1654700",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦16,547"
+        }
+      },
+      {
+        "normalPrice": 1549000,
+        "normalPriceStr": "₦15,490",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,490",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1549000,
+        "skuId": 89870445877227,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/609cb3d9b3aa783d380cc81db5a0849f_ff1943980546.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Gray Green",
+            "specKeyId": 1001,
+            "specValueId": 26291
+          },
+          {
+            "specKey": "Size",
+            "specValue": "M",
+            "specKeyId": 3001,
+            "specValueId": 9005
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -7,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/609cb3d9b3aa783d380cc81db5a0849f_ff1943980546.jpg",
+        "urlId": "4838669441960528881",
+        "stockQuantity": 457,
+        "priority": 21,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 108 cm, Length: 68 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1549000",
+          "skuModel": "COuvgsDJtxQYvPtFMwjrr4LAybcUEAAgvPtFNEjIxV6QAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,490",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445877227",
+              "curr": "NGN",
+              "price_value": "1549000",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,490"
+        }
+      },
+      {
+        "normalPrice": 1572300,
+        "normalPriceStr": "₦15,723",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,723",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1572300,
+        "skuId": 89870445883371,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/1d0a6cab1934753c59cfd7216a55b041_51523bc7097f.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Black",
+            "specKeyId": 1001,
+            "specValueId": 3002
+          },
+          {
+            "specKey": "Size",
+            "specValue": "M",
+            "specKeyId": 3001,
+            "specValueId": 9005
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -5,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/1d0a6cab1934753c59cfd7216a55b041_51523bc7097f.jpg",
+        "urlId": "6172737374559860654",
+        "stockQuantity": 426,
+        "priority": 30,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 108 cm, Length: 68 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1572300",
+          "skuModel": "COvfgsDJtxQY0IJHMwjr34LAybcUEAAg0IJHNEjM%2B1%2BQAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,723",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445883371",
+              "curr": "NGN",
+              "price_value": "1572300",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,723"
+        }
+      },
+      {
+        "normalPrice": 1621800,
+        "normalPriceStr": "₦16,218",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "16,218",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1621800,
+        "skuId": 89870445886443,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/aa9e34e1c08d016a985764d7d6cd37d2_dd8650250b3b.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Blue",
+            "specKeyId": 1001,
+            "specValueId": 41579
+          },
+          {
+            "specKey": "Size",
+            "specValue": "M",
+            "specKeyId": 3001,
+            "specValueId": 9005
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -6,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/aa9e34e1c08d016a985764d7d6cd37d2_dd8650250b3b.jpg",
+        "urlId": "4167883869744568017",
+        "stockQuantity": 455,
+        "priority": 39,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 108 cm, Length: 68 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1621800",
+          "skuModel": "COv3gsDJtxQYyKBJMwjr94LAybcUEAAgyKBJNEio%2FmKQAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "16,218",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445886443",
+              "curr": "NGN",
+              "price_value": "1621800",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦16,218"
+        }
+      },
+      {
+        "normalPrice": 1547600,
+        "normalPriceStr": "₦15,476",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,476",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1547600,
+        "skuId": 89870445889515,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/56b3f9acbbe9c70e09b838d40951aa8c_e28b6234e7da.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Off White",
+            "specKeyId": 1001,
+            "specValueId": 23294
+          },
+          {
+            "specKey": "Size",
+            "specValue": "M",
+            "specKeyId": 3001,
+            "specValueId": 9005
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -1,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/56b3f9acbbe9c70e09b838d40951aa8c_e28b6234e7da.jpg",
+        "urlId": "170475045016214559",
+        "stockQuantity": 460,
+        "priority": 14,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 108 cm, Length: 68 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1547600",
+          "skuModel": "COuPg8DJtxQY1PNFMwjrj4PAybcUEAAg1PNFNEjQul6QAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,476",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445889515",
+              "curr": "NGN",
+              "price_value": "1547600",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,476"
+        }
+      },
+      {
+        "normalPrice": 1560000,
+        "normalPriceStr": "₦15,600",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,600",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1560000,
+        "skuId": 89870445895659,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/29366e7fc112a47a8d32ec122d827673_9f9919527bf2.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Purple",
+            "specKeyId": 1001,
+            "specValueId": 16100
+          },
+          {
+            "specKey": "Size",
+            "specValue": "M",
+            "specKeyId": 3001,
+            "specValueId": 9005
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -2,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/29366e7fc112a47a8d32ec122d827673_9f9919527bf2.jpg",
+        "urlId": "2526683164032109761",
+        "stockQuantity": 407,
+        "priority": 27,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 108 cm, Length: 68 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1560000",
+          "skuModel": "COu%2Fg8DJtxQYxLtGMwjrv4PAybcUEAAgxLtGNEjAm1%2BQAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,600",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445895659",
+              "curr": "NGN",
+              "price_value": "1560000",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,600"
+        }
+      },
+      {
+        "normalPrice": 1544900,
+        "normalPriceStr": "₦15,449",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,449",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1544900,
+        "skuId": 89870445895707,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/f73b5d938b95531fba38efacd7207cb4_3dbd36eefaad.jpg",
+        "limitQuantity": 16,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Khaki 1",
+            "specKeyId": 1001,
+            "specValueId": 18076
+          },
+          {
+            "specKey": "Size",
+            "specValue": "M",
+            "specKeyId": 3001,
+            "specValueId": 9005
+          }
+        ],
+        "skuLimitToast": "The quantity you selected exceeds the current stock of this item.",
+        "autoTuneNumberToast": "The quantity you selected exceeds the current stock of this item. We've updated it to the maximum available.",
+        "galleryId": -3,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/f73b5d938b95531fba38efacd7207cb4_3dbd36eefaad.jpg",
+        "urlId": "2711266633545966550",
+        "stockQuantity": 16,
+        "priority": 8,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 108 cm, Length: 68 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1544900",
+          "skuModel": "CJvAg8DJtxQYhORFMwibwIPAybcUEAAghORFNEjEpV6QAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "16",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,449",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445895707",
+              "curr": "NGN",
+              "price_value": "1544900",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,449"
+        }
+      },
+      {
+        "normalPrice": 1542100,
+        "normalPriceStr": "₦15,421",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,421",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1542100,
+        "skuId": 89870445901803,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/2d374c6ab6322a5da1914c09b18abdc5_d6ad2a2ef2ac.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Light Green",
+            "specKeyId": 1001,
+            "specValueId": 24938
+          },
+          {
+            "specKey": "Size",
+            "specValue": "M",
+            "specKeyId": 3001,
+            "specValueId": 9005
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -4,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/2d374c6ab6322a5da1914c09b18abdc5_d6ad2a2ef2ac.jpg",
+        "urlId": "1432548945856332953",
+        "stockQuantity": 446,
+        "priority": 2,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 108 cm, Length: 68 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1542100",
+          "skuModel": "COvvg8DJtxQY0NNFMwjr74PAybcUEAAg0NNFNEjUj16QAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,421",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445901803",
+              "curr": "NGN",
+              "price_value": "1542100",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,421"
+        }
+      },
+      {
+        "normalPrice": 1542100,
+        "normalPriceStr": "₦15,421",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,421",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1542100,
+        "skuId": 89870445842411,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/2d374c6ab6322a5da1914c09b18abdc5_d6ad2a2ef2ac.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Light Green",
+            "specKeyId": 1001,
+            "specValueId": 24938
+          },
+          {
+            "specKey": "Size",
+            "specValue": "L",
+            "specKeyId": 3001,
+            "specValueId": 11002
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -4,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/2d374c6ab6322a5da1914c09b18abdc5_d6ad2a2ef2ac.jpg",
+        "urlId": "1432548945856332953",
+        "stockQuantity": 427,
+        "priority": 0,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 112 cm, Length: 69.5 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1542100",
+          "skuModel": "COufgMDJtxQY0NNFMwjrn4DAybcUEAAg0NNFNEjUj16QAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,421",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445842411",
+              "curr": "NGN",
+              "price_value": "1542100",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,421"
+        }
+      },
+      {
+        "normalPrice": 1544900,
+        "normalPriceStr": "₦15,449",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,449",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1544900,
+        "skuId": 89870445842459,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/f73b5d938b95531fba38efacd7207cb4_3dbd36eefaad.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Khaki 1",
+            "specKeyId": 1001,
+            "specValueId": 18076
+          },
+          {
+            "specKey": "Size",
+            "specValue": "L",
+            "specKeyId": 3001,
+            "specValueId": 11002
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -3,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/f73b5d938b95531fba38efacd7207cb4_3dbd36eefaad.jpg",
+        "urlId": "2711266633545966550",
+        "stockQuantity": 439,
+        "priority": 11,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 112 cm, Length: 69.5 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1544900",
+          "skuModel": "CJuggMDJtxQYhORFMwiboIDAybcUEAAghORFNEjEpV6QAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,449",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445842459",
+              "curr": "NGN",
+              "price_value": "1544900",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,449"
+        }
+      },
+      {
+        "normalPrice": 1547600,
+        "normalPriceStr": "₦15,476",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,476",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1547600,
+        "skuId": 89870445848555,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/56b3f9acbbe9c70e09b838d40951aa8c_e28b6234e7da.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Off White",
+            "specKeyId": 1001,
+            "specValueId": 23294
+          },
+          {
+            "specKey": "Size",
+            "specValue": "L",
+            "specKeyId": 3001,
+            "specValueId": 11002
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -1,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/56b3f9acbbe9c70e09b838d40951aa8c_e28b6234e7da.jpg",
+        "urlId": "170475045016214559",
+        "stockQuantity": 445,
+        "priority": 12,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 112 cm, Length: 69.5 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1547600",
+          "skuModel": "COvPgMDJtxQY1PNFMwjrz4DAybcUEAAg1PNFNEjQul6QAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,476",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445848555",
+              "curr": "NGN",
+              "price_value": "1547600",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,476"
+        }
+      },
+      {
+        "normalPrice": 1560000,
+        "normalPriceStr": "₦15,600",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,600",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1560000,
+        "skuId": 89870445854699,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/29366e7fc112a47a8d32ec122d827673_9f9919527bf2.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Purple",
+            "specKeyId": 1001,
+            "specValueId": 16100
+          },
+          {
+            "specKey": "Size",
+            "specValue": "L",
+            "specKeyId": 3001,
+            "specValueId": 11002
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -2,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/29366e7fc112a47a8d32ec122d827673_9f9919527bf2.jpg",
+        "urlId": "2526683164032109761",
+        "stockQuantity": 384,
+        "priority": 24,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 112 cm, Length: 69.5 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1560000",
+          "skuModel": "COv%2FgMDJtxQYxLtGMwjr%2F4DAybcUEAAgxLtGNEjAm1%2BQAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,600",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445854699",
+              "curr": "NGN",
+              "price_value": "1560000",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,600"
+        }
+      },
+      {
+        "normalPrice": 1654700,
+        "normalPriceStr": "₦16,547",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "16,547",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1654700,
+        "skuId": 89870445854747,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/4e5d822db479e9b4ad73893e3847b917_39ee482b02dd.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Navy",
+            "specKeyId": 1001,
+            "specValueId": 18083
+          },
+          {
+            "specKey": "Size",
+            "specValue": "L",
+            "specKeyId": 3001,
+            "specValueId": 11002
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -8,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/4e5d822db479e9b4ad73893e3847b917_39ee482b02dd.jpg",
+        "urlId": "4071315095316069548",
+        "stockQuantity": 434,
+        "priority": 42,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 112 cm, Length: 69.5 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1654700",
+          "skuModel": "CJuAgcDJtxQYtN5KMwibgIHAybcUEAAgtN5KNEis%2F2SQAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "16,547",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445854747",
+              "curr": "NGN",
+              "price_value": "1654700",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦16,547"
+        }
+      },
+      {
+        "normalPrice": 1549000,
+        "normalPriceStr": "₦15,490",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,490",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1549000,
+        "skuId": 89870445860843,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/609cb3d9b3aa783d380cc81db5a0849f_ff1943980546.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Gray Green",
+            "specKeyId": 1001,
+            "specValueId": 26291
+          },
+          {
+            "specKey": "Size",
+            "specValue": "L",
+            "specKeyId": 3001,
+            "specValueId": 11002
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -7,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/609cb3d9b3aa783d380cc81db5a0849f_ff1943980546.jpg",
+        "urlId": "4838669441960528881",
+        "stockQuantity": 455,
+        "priority": 20,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 112 cm, Length: 69.5 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1549000",
+          "skuModel": "COuvgcDJtxQYvPtFMwjrr4HAybcUEAAgvPtFNEjIxV6QAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,490",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445860843",
+              "curr": "NGN",
+              "price_value": "1549000",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,490"
+        }
+      },
+      {
+        "normalPrice": 1572300,
+        "normalPriceStr": "₦15,723",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,723",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1572300,
+        "skuId": 89870445866987,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/1d0a6cab1934753c59cfd7216a55b041_51523bc7097f.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Black",
+            "specKeyId": 1001,
+            "specValueId": 3002
+          },
+          {
+            "specKey": "Size",
+            "specValue": "L",
+            "specKeyId": 3001,
+            "specValueId": 11002
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -5,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/1d0a6cab1934753c59cfd7216a55b041_51523bc7097f.jpg",
+        "urlId": "6172737374559860654",
+        "stockQuantity": 428,
+        "priority": 31,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 112 cm, Length: 69.5 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1572300",
+          "skuModel": "COvfgcDJtxQY0IJHMwjr34HAybcUEAAg0IJHNEjM%2B1%2BQAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,723",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445866987",
+              "curr": "NGN",
+              "price_value": "1572300",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,723"
+        }
+      },
+      {
+        "normalPrice": 1621800,
+        "normalPriceStr": "₦16,218",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "16,218",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1621800,
+        "skuId": 89870445870059,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/aa9e34e1c08d016a985764d7d6cd37d2_dd8650250b3b.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Blue",
+            "specKeyId": 1001,
+            "specValueId": 41579
+          },
+          {
+            "specKey": "Size",
+            "specValue": "L",
+            "specKeyId": 3001,
+            "specValueId": 11002
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -6,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/aa9e34e1c08d016a985764d7d6cd37d2_dd8650250b3b.jpg",
+        "urlId": "4167883869744568017",
+        "stockQuantity": 427,
+        "priority": 36,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 112 cm, Length: 69.5 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1621800",
+          "skuModel": "COv3gcDJtxQYyKBJMwjr94HAybcUEAAgyKBJNEio%2FmKQAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "16,218",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445870059",
+              "curr": "NGN",
+              "price_value": "1621800",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦16,218"
+        }
+      },
+      {
+        "normalPrice": 1542100,
+        "normalPriceStr": "₦15,421",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,421",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1542100,
+        "skuId": 89870445875179,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/2d374c6ab6322a5da1914c09b18abdc5_d6ad2a2ef2ac.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Light Green",
+            "specKeyId": 1001,
+            "specValueId": 24938
+          },
+          {
+            "specKey": "Size",
+            "specValue": "XL",
+            "specKeyId": 3001,
+            "specValueId": 12003
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -4,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/2d374c6ab6322a5da1914c09b18abdc5_d6ad2a2ef2ac.jpg",
+        "urlId": "1432548945856332953",
+        "stockQuantity": 437,
+        "priority": 1,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 116 cm, Length: 71 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1542100",
+          "skuModel": "COufgsDJtxQY0NNFMwjrn4LAybcUEAAg0NNFNEjUj16QAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,421",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445875179",
+              "curr": "NGN",
+              "price_value": "1542100",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,421"
+        }
+      },
+      {
+        "normalPrice": 1544900,
+        "normalPriceStr": "₦15,449",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,449",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1544900,
+        "skuId": 89870445875227,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/f73b5d938b95531fba38efacd7207cb4_3dbd36eefaad.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Khaki 1",
+            "specKeyId": 1001,
+            "specValueId": 18076
+          },
+          {
+            "specKey": "Size",
+            "specValue": "XL",
+            "specKeyId": 3001,
+            "specValueId": 12003
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -3,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/f73b5d938b95531fba38efacd7207cb4_3dbd36eefaad.jpg",
+        "urlId": "2711266633545966550",
+        "stockQuantity": 438,
+        "priority": 10,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 116 cm, Length: 71 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1544900",
+          "skuModel": "CJuggsDJtxQYhORFMwiboILAybcUEAAghORFNEjEpV6QAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,449",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445875227",
+              "curr": "NGN",
+              "price_value": "1544900",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,449"
+        }
+      },
+      {
+        "normalPrice": 1547600,
+        "normalPriceStr": "₦15,476",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,476",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1547600,
+        "skuId": 89870445881323,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/56b3f9acbbe9c70e09b838d40951aa8c_e28b6234e7da.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Off White",
+            "specKeyId": 1001,
+            "specValueId": 23294
+          },
+          {
+            "specKey": "Size",
+            "specValue": "XL",
+            "specKeyId": 3001,
+            "specValueId": 12003
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -1,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/56b3f9acbbe9c70e09b838d40951aa8c_e28b6234e7da.jpg",
+        "urlId": "170475045016214559",
+        "stockQuantity": 460,
+        "priority": 13,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 116 cm, Length: 71 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1547600",
+          "skuModel": "COvPgsDJtxQY1PNFMwjrz4LAybcUEAAg1PNFNEjQul6QAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,476",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445881323",
+              "curr": "NGN",
+              "price_value": "1547600",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,476"
+        }
+      },
+      {
+        "normalPrice": 1560000,
+        "normalPriceStr": "₦15,600",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,600",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1560000,
+        "skuId": 89870445887467,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/29366e7fc112a47a8d32ec122d827673_9f9919527bf2.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Purple",
+            "specKeyId": 1001,
+            "specValueId": 16100
+          },
+          {
+            "specKey": "Size",
+            "specValue": "XL",
+            "specKeyId": 3001,
+            "specValueId": 12003
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -2,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/29366e7fc112a47a8d32ec122d827673_9f9919527bf2.jpg",
+        "urlId": "2526683164032109761",
+        "stockQuantity": 394,
+        "priority": 25,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 116 cm, Length: 71 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1560000",
+          "skuModel": "COv%2FgsDJtxQYxLtGMwjr%2F4LAybcUEAAgxLtGNEjAm1%2BQAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,600",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445887467",
+              "curr": "NGN",
+              "price_value": "1560000",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,600"
+        }
+      },
+      {
+        "normalPrice": 1654700,
+        "normalPriceStr": "₦16,547",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "16,547",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1654700,
+        "skuId": 89870445887515,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/4e5d822db479e9b4ad73893e3847b917_39ee482b02dd.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Navy",
+            "specKeyId": 1001,
+            "specValueId": 18083
+          },
+          {
+            "specKey": "Size",
+            "specValue": "XL",
+            "specKeyId": 3001,
+            "specValueId": 12003
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -8,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/4e5d822db479e9b4ad73893e3847b917_39ee482b02dd.jpg",
+        "urlId": "4071315095316069548",
+        "stockQuantity": 444,
+        "priority": 43,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 116 cm, Length: 71 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1654700",
+          "skuModel": "CJuAg8DJtxQYtN5KMwibgIPAybcUEAAgtN5KNEis%2F2SQAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "16,547",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445887515",
+              "curr": "NGN",
+              "price_value": "1654700",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦16,547"
+        }
+      },
+      {
+        "normalPrice": 1549000,
+        "normalPriceStr": "₦15,490",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,490",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1549000,
+        "skuId": 89870445893611,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/609cb3d9b3aa783d380cc81db5a0849f_ff1943980546.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Gray Green",
+            "specKeyId": 1001,
+            "specValueId": 26291
+          },
+          {
+            "specKey": "Size",
+            "specValue": "XL",
+            "specKeyId": 3001,
+            "specValueId": 12003
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -7,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/609cb3d9b3aa783d380cc81db5a0849f_ff1943980546.jpg",
+        "urlId": "4838669441960528881",
+        "stockQuantity": 454,
+        "priority": 19,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 116 cm, Length: 71 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1549000",
+          "skuModel": "COuvg8DJtxQYvPtFMwjrr4PAybcUEAAgvPtFNEjIxV6QAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,490",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445893611",
+              "curr": "NGN",
+              "price_value": "1549000",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,490"
+        }
+      },
+      {
+        "normalPrice": 1572300,
+        "normalPriceStr": "₦15,723",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,723",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1572300,
+        "skuId": 89870445899755,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/1d0a6cab1934753c59cfd7216a55b041_51523bc7097f.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Black",
+            "specKeyId": 1001,
+            "specValueId": 3002
+          },
+          {
+            "specKey": "Size",
+            "specValue": "XL",
+            "specKeyId": 3001,
+            "specValueId": 12003
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -5,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/1d0a6cab1934753c59cfd7216a55b041_51523bc7097f.jpg",
+        "urlId": "6172737374559860654",
+        "stockQuantity": 428,
+        "priority": 32,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 116 cm, Length: 71 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1572300",
+          "skuModel": "COvfg8DJtxQY0IJHMwjr34PAybcUEAAg0IJHNEjM%2B1%2BQAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,723",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445899755",
+              "curr": "NGN",
+              "price_value": "1572300",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,723"
+        }
+      },
+      {
+        "normalPrice": 1621800,
+        "normalPriceStr": "₦16,218",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "16,218",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1621800,
+        "skuId": 89870445902827,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/aa9e34e1c08d016a985764d7d6cd37d2_dd8650250b3b.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Blue",
+            "specKeyId": 1001,
+            "specValueId": 41579
+          },
+          {
+            "specKey": "Size",
+            "specValue": "XL",
+            "specKeyId": 3001,
+            "specValueId": 12003
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -6,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/aa9e34e1c08d016a985764d7d6cd37d2_dd8650250b3b.jpg",
+        "urlId": "4167883869744568017",
+        "stockQuantity": 432,
+        "priority": 37,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 116 cm, Length: 71 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1621800",
+          "skuModel": "COv3g8DJtxQYyKBJMwjr94PAybcUEAAgyKBJNEio%2FmKQAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "16,218",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445902827",
+              "curr": "NGN",
+              "price_value": "1621800",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦16,218"
+        }
+      },
+      {
+        "normalPrice": 1621800,
+        "normalPriceStr": "₦16,218",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "16,218",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1621800,
+        "skuId": 89870445840363,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/aa9e34e1c08d016a985764d7d6cd37d2_dd8650250b3b.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Blue",
+            "specKeyId": 1001,
+            "specValueId": 41579
+          },
+          {
+            "specKey": "Size",
+            "specValue": "XXL",
+            "specKeyId": 3001,
+            "specValueId": 8002
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -6,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/aa9e34e1c08d016a985764d7d6cd37d2_dd8650250b3b.jpg",
+        "urlId": "4167883869744568017",
+        "stockQuantity": 453,
+        "priority": 38,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 120 cm, Length: 73 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1621800",
+          "skuModel": "COuPgMDJtxQYyKBJMwjrj4DAybcUEAAgyKBJNEio%2FmKQAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "16,218",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445840363",
+              "curr": "NGN",
+              "price_value": "1621800",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦16,218"
+        }
+      },
+      {
+        "normalPrice": 1572300,
+        "normalPriceStr": "₦15,723",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,723",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1572300,
+        "skuId": 89870445846507,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/1d0a6cab1934753c59cfd7216a55b041_51523bc7097f.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Black",
+            "specKeyId": 1001,
+            "specValueId": 3002
+          },
+          {
+            "specKey": "Size",
+            "specValue": "XXL",
+            "specKeyId": 3001,
+            "specValueId": 8002
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -5,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/1d0a6cab1934753c59cfd7216a55b041_51523bc7097f.jpg",
+        "urlId": "6172737374559860654",
+        "stockQuantity": 431,
+        "priority": 33,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 120 cm, Length: 73 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1572300",
+          "skuModel": "COu%2FgMDJtxQY0IJHMwjrv4DAybcUEAAg0IJHNEjM%2B1%2BQAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,723",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445846507",
+              "curr": "NGN",
+              "price_value": "1572300",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,723"
+        }
+      },
+      {
+        "normalPrice": 1654700,
+        "normalPriceStr": "₦16,547",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "16,547",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1654700,
+        "skuId": 89870445846555,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/4e5d822db479e9b4ad73893e3847b917_39ee482b02dd.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Navy",
+            "specKeyId": 1001,
+            "specValueId": 18083
+          },
+          {
+            "specKey": "Size",
+            "specValue": "XXL",
+            "specKeyId": 3001,
+            "specValueId": 8002
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -8,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/4e5d822db479e9b4ad73893e3847b917_39ee482b02dd.jpg",
+        "urlId": "4071315095316069548",
+        "stockQuantity": 454,
+        "priority": 45,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 120 cm, Length: 73 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1654700",
+          "skuModel": "CJvAgMDJtxQYtN5KMwibwIDAybcUEAAgtN5KNEis%2F2SQAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "16,547",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445846555",
+              "curr": "NGN",
+              "price_value": "1654700",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦16,547"
+        }
+      },
+      {
+        "normalPrice": 1549000,
+        "normalPriceStr": "₦15,490",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,490",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1549000,
+        "skuId": 89870445852651,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/609cb3d9b3aa783d380cc81db5a0849f_ff1943980546.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Gray Green",
+            "specKeyId": 1001,
+            "specValueId": 26291
+          },
+          {
+            "specKey": "Size",
+            "specValue": "XXL",
+            "specKeyId": 3001,
+            "specValueId": 8002
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -7,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/609cb3d9b3aa783d380cc81db5a0849f_ff1943980546.jpg",
+        "urlId": "4838669441960528881",
+        "stockQuantity": 442,
+        "priority": 18,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 120 cm, Length: 73 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1549000",
+          "skuModel": "COvvgMDJtxQYvPtFMwjr74DAybcUEAAgvPtFNEjIxV6QAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,490",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445852651",
+              "curr": "NGN",
+              "price_value": "1549000",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,490"
+        }
+      },
+      {
+        "normalPrice": 1542100,
+        "normalPriceStr": "₦15,421",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,421",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1542100,
+        "skuId": 89870445858795,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/2d374c6ab6322a5da1914c09b18abdc5_d6ad2a2ef2ac.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Light Green",
+            "specKeyId": 1001,
+            "specValueId": 24938
+          },
+          {
+            "specKey": "Size",
+            "specValue": "XXL",
+            "specKeyId": 3001,
+            "specValueId": 8002
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -4,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/2d374c6ab6322a5da1914c09b18abdc5_d6ad2a2ef2ac.jpg",
+        "urlId": "1432548945856332953",
+        "stockQuantity": 456,
+        "priority": 3,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 120 cm, Length: 73 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1542100",
+          "skuModel": "COufgcDJtxQY0NNFMwjrn4HAybcUEAAg0NNFNEjUj16QAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,421",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445858795",
+              "curr": "NGN",
+              "price_value": "1542100",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,421"
+        }
+      },
+      {
+        "normalPrice": 1544900,
+        "normalPriceStr": "₦15,449",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,449",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1544900,
+        "skuId": 89870445858843,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/f73b5d938b95531fba38efacd7207cb4_3dbd36eefaad.jpg",
+        "limitQuantity": 25,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Khaki 1",
+            "specKeyId": 1001,
+            "specValueId": 18076
+          },
+          {
+            "specKey": "Size",
+            "specValue": "XXL",
+            "specKeyId": 3001,
+            "specValueId": 8002
+          }
+        ],
+        "skuLimitToast": "The quantity you selected exceeds the current stock of this item.",
+        "autoTuneNumberToast": "The quantity you selected exceeds the current stock of this item. We've updated it to the maximum available.",
+        "galleryId": -3,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/f73b5d938b95531fba38efacd7207cb4_3dbd36eefaad.jpg",
+        "urlId": "2711266633545966550",
+        "stockQuantity": 25,
+        "priority": 9,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 120 cm, Length: 73 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1544900",
+          "skuModel": "CJuggcDJtxQYhORFMwiboIHAybcUEAAghORFNEjEpV6QAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "25",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,449",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445858843",
+              "curr": "NGN",
+              "price_value": "1544900",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,449"
+        }
+      },
+      {
+        "normalPrice": 1547600,
+        "normalPriceStr": "₦15,476",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,476",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1547600,
+        "skuId": 89870445864939,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/56b3f9acbbe9c70e09b838d40951aa8c_e28b6234e7da.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Off White",
+            "specKeyId": 1001,
+            "specValueId": 23294
+          },
+          {
+            "specKey": "Size",
+            "specValue": "XXL",
+            "specKeyId": 3001,
+            "specValueId": 8002
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -1,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/56b3f9acbbe9c70e09b838d40951aa8c_e28b6234e7da.jpg",
+        "urlId": "170475045016214559",
+        "stockQuantity": 466,
+        "priority": 15,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 120 cm, Length: 73 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1547600",
+          "skuModel": "COvPgcDJtxQY1PNFMwjrz4HAybcUEAAg1PNFNEjQul6QAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,476",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445864939",
+              "curr": "NGN",
+              "price_value": "1547600",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,476"
+        }
+      },
+      {
+        "normalPrice": 1560000,
+        "normalPriceStr": "₦15,600",
+        "salePriceRich": [
+          {
+            "text": "₦",
+            "type": "currency",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 18,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          },
+          {
+            "text": "15,600",
+            "type": "price",
+            "textFormat": {
+              "color": "#000000",
+              "fontSize": 20,
+              "bold": 1,
+              "fontWeight": 600
+            }
+          }
+        ],
+        "salePrice": 1560000,
+        "skuId": 89870445871083,
+        "goodsId": 605728379136156,
+        "thumbUrl": "https://img.kwcdn.com/thumbnail/s/29366e7fc112a47a8d32ec122d827673_9f9919527bf2.jpg",
+        "limitQuantity": 99,
+        "isOnsale": 1,
+        "canSubscribe": 0,
+        "subscribeStatus": 0,
+        "specs": [
+          {
+            "specKey": "Color",
+            "specValue": "Purple",
+            "specKeyId": 1001,
+            "specValueId": 16100
+          },
+          {
+            "specKey": "Size",
+            "specValue": "XXL",
+            "specKeyId": 3001,
+            "specValueId": 8002
+          }
+        ],
+        "skuLimitToast": "This item has a maximum purchase limit of 99.",
+        "autoTuneNumberToast": "This item has a maximum purchase limit of 99. We've updated it to the maximum available.",
+        "galleryId": -2,
+        "specShowImageUrl": "https://img.kwcdn.com/thumbnail/s/29366e7fc112a47a8d32ec122d827673_9f9919527bf2.jpg",
+        "urlId": "2526683164032109761",
+        "stockQuantity": 405,
+        "priority": 26,
+        "reduction": {
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#FB7701",
+          "reduction": 420,
+          "textRich": [
+            {
+              "text": "42% OFF",
+              "type": "price",
+              "textFormat": {
+                "color": "#FB7701",
+                "fontSize": 10,
+                "bold": 1,
+                "fontWeight": 600
+              }
+            }
+          ]
+        },
+        "sizeDescHoverLists": [
+          {
+            "title": "Product measurement",
+            "foldShow": false,
+            "sizeDescList": [
+              {
+                "name": "",
+                "content": "Chest: 120 cm, Length: 73 cm"
+              }
+            ]
+          }
+        ],
+        "control": {
+          "onlySuffixRich": 1
+        },
+        "skuExt": {
+          "salePrice": "1560000",
+          "skuModel": "COv%2FgcDJtxQYxLtGMwjr%2F4HAybcUEAAgxLtGNEjAm1%2BQAQCYAQA%3D",
+          "isOnsale": "1",
+          "reduction": "420",
+          "business_reduction": "420",
+          "limitQuantity": "99",
+          "unitMainPrice": "0"
+        },
+        "salePriceTextRich": {
+          "textRich": [
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "₦",
+              "fontSize": 20,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 100
+            },
+            {
+              "type": 0,
+              "verAlign": 3,
+              "value": "15,600",
+              "fontSize": 28,
+              "fontColor": "#000000",
+              "fontWeight": 500,
+              "id": 700
+            }
+          ],
+          "maxLine": 2,
+          "track": {
+            "impr": {
+              "activity_type": "null",
+              "price_type": "1",
+              "sku_id": "89870445871083",
+              "curr": "NGN",
+              "price_value": "1560000",
+              "page_el_sn": "247756"
+            }
+          },
+          "type": 0,
+          "supportPromotion": false,
+          "ariaLabel": "₦15,600"
+        }
+      }
+    ],
+    "skuControl": {
+      "sizeGuideSpecKey": "Size",
+      "defaultSelectSpec": [
+        {
+          "specKey": "Color",
+          "specKeyId": 1001,
+          "specValue": "Khaki 1",
+          "specValueId": 18076
+        }
+      ]
+    },
+    "sizeGuide": {
+      "show": 1
+    }
+  }
+}

@@ -36,6 +36,16 @@ export type TemuSku = {
   /** Free-text garment measurements, e.g. "Bust: 41.4 inch, Length: 28.4 inch". */
   sizeDesc?: string;
   sizeDescList?: Array<{ name?: string; content?: string }>;
+  /**
+   * Real Temu SKUs carry measurements here rather than a flat `sizeDesc`
+   * (observed in 2026 captures): `sizeDescHoverLists[].sizeDescList[].content`
+   * e.g. "Chest: 100 cm, Length: 65 cm". Kept raw for ADR-009 fidelity.
+   */
+  sizeDescHoverLists?: Array<{
+    title?: string;
+    foldShow?: boolean;
+    sizeDescList?: Array<{ name?: string; content?: string }>;
+  }>;
 };
 
 /** `store.goods` — the product-level record. */

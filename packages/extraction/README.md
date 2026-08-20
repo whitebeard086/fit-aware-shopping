@@ -55,3 +55,28 @@ The prune script strips scripts/trackers/styles/images/links/comments
 while preserving the `window.rawData=` state carrier script. The Plan 2
 capture workflow (owner capture gate, fixture headers with goods_id +
 capture/prune dates) is documented there.
+
+### Completed real captures (Plan 2, D-10)
+
+Four owner-captured Temu clothing pages are pruned into structural
+fixtures under `src/__fixtures__/`, each with an `*.expected.json`
+regression oracle:
+
+| Fixture | Source goods_id | Sizes |
+|---------|-----------------|-------|
+| `temu-hoodie-shirt-1.html` | 605728379136156 | XS–XXL (6) |
+| `temu-polo-longsleeve-1.html` | 601104788143414 | S–XXL (5) |
+| `temu-jeans-1.html` | 605556714661306 | 30–40 (6) |
+| `temu-dress-pants-1.html` | 601099736170778 | 29–40 (10) |
+
+Raw originals stay in `raw-fixtures/` (gitignored, D-09 — they may carry
+tracking tokens). The regression tests in `src/temu/temu.adapter.test.ts`
+assert the adapter reproduces each oracle without touching a live page.
+
+**Real-data note (verified 2026-08-20):** real Temu SKUs carry their
+measurement text under `sku.sizeDescHoverLists[].sizeDescList[].content`
+(e.g. `"Chest: 100 cm, Length: 65 cm"`), not a flat `sku.sizeDesc`. The
+adapter reads that structure (with `sizeDesc` / `sizeDescList` fallbacks
+for synthetic/legacy fixtures) and dedupes the size chart by size label —
+a garment with N colors × M sizes yields M unique `{size}: {measurements}`
+lines.

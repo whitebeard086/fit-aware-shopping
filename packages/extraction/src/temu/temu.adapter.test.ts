@@ -256,3 +256,83 @@ describe('parseRawDataScript integration', () => {
     expect(parsed?.store?.sku).toHaveLength(4);
   });
 });
+
+describe('TemuAdapter real-fixture regression (D-08/D-09/D-10)', () => {
+  /** Read a committed oracle JSON and its source HTML fixture. */
+  function loadRealFixture(name: string): { html: string; oracle: Record<string, unknown> } {
+    const here = fileURLToPath(import.meta.url);
+    const fixturesDir = here.replace(/[\\/]temu[\\/]temu\.adapter\.test\.ts$/, '');
+    const html = readFileSync(`${fixturesDir}/__fixtures__/${name}.html`, 'utf8');
+    const oracle = JSON.parse(
+      readFileSync(`${fixturesDir}/__fixtures__/${name}.expected.json`, 'utf8'),
+    ) as Record<string, unknown>;
+    return { html, oracle };
+  }
+
+  const realFixtures: Array<[string, string]> = [
+    ['temu-hoodie-shirt-1', 'https://www.temu.com/goods.html?goods_id=605728379136156'],
+    ['temu-polo-longsleeve-1', 'https://www.temu.com/goods.html?goods_id=601104788143414'],
+    ['temu-jeans-1', 'https://www.temu.com/goods.html?goods_id=605556714661306'],
+    ['temu-dress-pants-1', 'https://www.temu.com/goods.html?goods_id=601099736170778'],
+  ];
+
+  it.each(realFixtures)(
+    'extracts RawProductData matching the %s oracle without touching a live Temu page (success criterion 2)',
+    async (name, url) => {
+      const { html, oracle } = loadRealFixture(name);
+      const { page } = makePage(html, url);
+      const result = await new TemuAdapter().extractProduct(page);
+      expect(JSON.parse(JSON.stringify(result))).toEqual(oracle);
+    },
+  );
+
+  it.each(realFixtures)(
+    '%s: composed rawSizeChart normalizes to non-empty sizes (Pattern 2, Pitfall 5)',
+    async (name, url) => {
+      const { html, oracle } = loadRealFixture(name);
+      const { page } = makePage(html, url);
+      const result = await new TemuAdapter().extractProduct(page);
+      const oracleChart = oracle.rawSizeChart as string | undefined;
+      expect(result.rawSizeChart).toBe(oracleChart);
+      if (result.rawSizeChart) {
+        const rows = parseChartText(result.rawSizeChart);
+        expect(rows.length).toBeGreaterThan(0);
+        const normalized = normalizeChart(rows);
+        expect(normalized.fail).toBe(false);
+        expect(normalized.sizes.length).toBeGreaterThan(0);
+      }
+    },
+  );
+
+  it.each(realFixtures)(
+    '%s: rawAttributes carry non-empty stable store subsets with no volatile fields (D-13, Pitfall 4)',
+    async (name, url) => {
+      const { html } = loadRealFixture(name);
+      const { page } = makePage(html, url);
+      const result = await new TemuAdapter().extractProduct(page);
+      expect(result.rawAttributes).toBeDefined();
+      const attrs = result.rawAttributes as {
+        skus?: unknown[];
+        skuControl?: { sizeGuideSpecKey?: string };
+        sizeGuide?: { show?: number };
+      };
+      expect(attrs.skus?.length).toBeGreaterThan(0);
+      expect(attrs.skuControl?.sizeGuideSpecKey).toBe('Size');
+      expect(JSON.stringify(attrs)).not.toContain('serverTime');
+      expect(JSON.stringify(attrs)).not.toMatch(/countdown/i);
+    },
+  );
+
+  it.each(realFixtures)(
+    '%s: extraction is deterministic across two runs (success criterion 4)',
+    async (name, url) => {
+      const { html } = loadRealFixture(name);
+      const { page: p1 } = makePage(html, url);
+      const { page: p2 } = makePage(html, url);
+      const adapter = new TemuAdapter();
+      const r1 = await adapter.extractProduct(p1);
+      const r2 = await adapter.extractProduct(p2);
+      expect(r1).toEqual(r2);
+    },
+  );
+});
