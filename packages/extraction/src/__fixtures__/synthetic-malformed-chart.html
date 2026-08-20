@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Malformed RawData Product</title>
+  </head>
+  <body>
+    <h1>Malformed RawData Shirt</h1>
+    <div>
+      <span>Color: Light Grey / Size: M(8)</span>
+    </div>
+    <div>Size guide</div>
+    <script>
+      // Deliberately malformed JSON — the parser must skip this script and
+      // fall through to the DOM ladder (T-04-02: JSON.parse in try/catch,
+      // never eval).
+      window.rawData = { store: { goods: { goodsName: "Broken
+    </script>
+    <table id="size-chart">
+      <thead><tr><th>Size</th><th>Chest</th></tr></thead>
+      <tbody>
+        <tr><td>M</td><td>40"</td></tr>
+        <tr><td>L</td><td>42"</td></tr>
+      </tbody>
+    </table>
+  </body>
+</html>
