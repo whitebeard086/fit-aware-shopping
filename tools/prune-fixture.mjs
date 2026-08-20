@@ -101,7 +101,7 @@ function findJsonEnd(text, start) {
  * @returns {{ text: string, slimmed: boolean }}
  */
 function slimRawDataScript(scriptText) {
-  const markerMatch = scriptText.match(/window\.rawData\s*=/i);
+  const markerMatch = scriptText.match(/window\.rawData\s*=/);
   if (!markerMatch) return { text: scriptText, slimmed: false };
 
   const payloadStart = markerMatch.index + markerMatch[0].length;
@@ -172,7 +172,7 @@ const inputBytes = Buffer.byteLength(raw, 'utf8');
 // Pass 1: collect rawData carrier scripts (keep-list)
 const rawDataScripts = [];
 raw.replace(/<script[\s\S]*?<\/script>/gi, (match) => {
-  if (/window\.rawData\s*=/i.test(match)) rawDataScripts.push(match);
+  if (/window\.rawData\s*=/.test(match)) rawDataScripts.push(match);
   return '';
 });
 
