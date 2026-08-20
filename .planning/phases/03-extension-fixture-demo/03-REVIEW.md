@@ -2,7 +2,7 @@
 phase: 03-extension-fixture-demo
 reviewed: 2026-08-18T12:00:00Z
 depth: standard
-files_reviewed: 75
+files_reviewed: 68
 files_reviewed_list:
   - apps/api/src/main.ts
   - apps/extension/entrypoints/background.ts
@@ -83,10 +83,10 @@ files_reviewed_list:
   - packages/measurements/package.json
   - packages/types/package.json
 findings:
-  critical: 1
+  critical: 0
   warning: 5
-  info: 2
-  total: 8
+  info: 4
+  total: 9
 status: issues_found
 ---
 
@@ -94,146 +94,182 @@ status: issues_found
 
 **Reviewed:** 2026-08-18T12:00:00Z
 **Depth:** standard
-**Files Reviewed:** 75
+**Files Reviewed:** 68
 **Status:** issues_found
 
 ## Summary
 
-Reviewed the full Phase 3 implementation spanning the browser extension (content script, background worker, side panel, options page), the Next.js web app (auth, profile CRUD, UI components), the shared `@fit/api-client` package, Docker fixture infrastructure, and test suites.
+Reviewed the full Phase 3 implementation spanning the Chrome extension (content script, background worker, side panel, options page), the web app (auth, profiles CRUD, UI components), the shared `@fit/api-client` package, Docker fixture infrastructure, and the API entry point.
 
-The codebase is well-structured with clean separation of concerns, typed messaging protocols, and consistent patterns across the extension and web app. The `@fit/api-client` package correctly bridges raw DOM extraction to structured API input. The UI components follow shadcn/ui conventions.
+The implementation is well-structured with clear separation of concerns, typed messaging protocols, and consistent use of the shared api-client package. The shadow DOM isolation for the content script, session-only token storage, and transparent token refresh flow are all correctly implemented.
 
-However, one **critical bug** was found: the extension's login/register flow never persists the returned JWT tokens to storage, making authentication non-functional. Five warnings were identified around service worker data persistence, inconsistent storage access, overly broad error suppression, and client-side auth guards without token expiry checks.
-
-## Critical Issues
-
-### CR-01: Extension login/register never stores returned JWT tokens
-
-**File:** `apps/extension/entrypoints/sidepanel/components/AuthToggle.tsx:47-53`
-**Issue:** The `loginMutation` and `registerMutation` `onSuccess` handlers call `onAuthChange()` but never call `setTokens()` to persist the returned `AuthTokens` to `chrome.storage.session`. The `apiClient.login()` / `apiClient.register()` methods return `{ accessToken, refreshToken }` but the component discards them. After a successful login, `refreshAuthState()` in the parent reads `getAccessToken()` from session storage — which is still `null` — so `isAuthenticated` remains `false` and the user sees no change.
-
-Compare with the web app's equivalent (`apps/web/app/auth/page.tsx:26-28`) which correctly calls `setTokens(data.accessToken, data.refreshToken)` before navigating.
-
-**Impact:** Authentication in the extension is completely non-functional. Users can submit the login/register form, the API returns tokens, but the tokens are immediately discarded. The user remains anonymous.
-
-**Fix:**
-```tsx
-// AuthToggle.tsx — loginMutation
-const loginMutation = useMutation({
-  mutationFn: async ({ email, password }: { email: string; password: string }) => {
-    return apiClient.login(email, password);
-  },
-  onSuccess: async (data) => {
-    // Store tokens in chrome.storage.session
-    const { setTokens } = await import('../../../lib/storage');
-    await setTokens(data.accessToken, data.refreshToken);
-    setError(null);
-    setShowForm(false);
-    setEmailInput('');
-    setPasswordInput('');
-    onAuthChange();
-  },
-  // ...
-});
-
-// Apply the same fix to registerMutation
-```
-
-Alternatively, import `setTokens` at the top of the file and call it directly in `onSuccess`.
+However, several logic bugs were found in numeric input handling (falsy zero, NaN propagation), a fragile runtime type guard in the api-client, an unreliable auth redirect pattern in the protected layout, and dead state in the profile selector. No security vulnerabilities were identified — the threat model is appropriate for v1 localhost-only scope.
 
 ## Warnings
 
-### WR-01: Product data lost when Chrome kills the background service worker
+### WR-01: `parseFloat(...) || 1` silently converts weight=0 to weight=1
 
-**File:** `apps/extension/entrypoints/background.ts:15`
-**Issue:** `storedProductData` is a module-level `let` variable in the background service worker. Chrome can terminate service workers at any time (typically after 30 seconds of inactivity). When the service worker restarts, `storedProductData` resets to `null`. If the user extracts product data, then waits before opening the side panel, the data may be gone.
+**File:** `apps/web/components/profile-form.tsx:149` and `apps/extension/entrypoints/sidepanel/components/ProfileForm.tsx:87`
+**Issue:** Both ProfileForm components use `parseFloat(row.weight) || 1` to default the weight. Since `0` is falsy in JavaScript, a user-entered weight of `0` is silently overridden to `1`. Weight=0 is a valid value (meaning "de-prioritize this measurement") and should not be coerced.
+**Fix:**
+```typescript
+// apps/web/components/profile-form.tsx:149
+const parsedWeight = parseFloat(row.weight);
+weight: Number.isFinite(parsedWeight) ? parsedWeight : 1,
 
-**Fix:** Persist product data to `chrome.storage.session` (or `chrome.storage.local`) instead of an in-memory variable. The `lib/storage.ts` module already demonstrates the pattern with `storage.defineItem`. Example:
-```ts
-const productDataItem = storage.defineItem<ExtractedProductData | null>('session:productData', {
-  fallback: null,
-});
+// apps/extension/entrypoints/sidepanel/components/ProfileForm.tsx:87
+const parsedWeight = parseFloat(r.weight);
+weight: Number.isFinite(parsedWeight) ? parsedWeight : 1,
 ```
 
-### WR-02: Options page bypasses shared storage helper
+### WR-02: Whitespace-only numeric input produces NaN sent to API
 
-**File:** `apps/extension/entrypoints/options/App.tsx:21-25`
-**Issue:** The options page reads/writes `apiBaseUrl` directly via `chrome.storage.local.get/set`, while `lib/storage.ts` uses `wxt/storage`'s `storage.defineItem('local:apiBaseUrl')`. Both access the same underlying `chrome.storage.local` key, but this duplication means a future change to the storage key in `lib/storage.ts` would silently break the options page.
+**File:** `apps/web/components/profile-form.tsx:145-148` and `apps/extension/entrypoints/sidepanel/components/ProfileForm.tsx:83-86`
+**Issue:** The guard `row.min ? parseFloat(row.min) : undefined` passes for whitespace-only strings like `'  '` (truthy), but `parseFloat('  ')` returns `NaN`. `JSON.stringify(NaN)` produces `null`, so `{min: NaN}` becomes `{"min":null}` on the wire. The API may reject this or silently accept null where a number was expected.
+**Fix:**
+```typescript
+function parseOptionalNumber(s: string): number | undefined {
+  const trimmed = s.trim();
+  if (trimmed === '') return undefined;
+  const n = parseFloat(trimmed);
+  return Number.isFinite(n) ? n : undefined;
+}
 
-**Fix:** Import and use `getApiBaseUrl()` / `setApiBaseUrl()` from `../../lib/storage` instead of direct `chrome.storage.local` calls.
+// Then use:
+min: parseOptionalNumber(row.min),
+max: parseOptionalNumber(row.max),
+target: parseOptionalNumber(row.target),
+tolerance: parseOptionalNumber(row.tolerance),
+```
 
-### WR-03: Hardcoded fallback API URL in side panel
+### WR-03: `redirect()` called inside `useEffect` is an unreliable navigation pattern
 
-**File:** `apps/extension/entrypoints/sidepanel/App.tsx:228`
-**Issue:** When `apiClientRef.current` is null (before the async initialization completes), the `AuthToggle` component receives a fallback client hardcoded to `http://localhost:3000`. If the user has configured a different API base URL via the options page, this fallback ignores it.
-
-**Fix:** Use `getApiBaseUrl()` to construct the fallback:
+**File:** `apps/web/app/(protected)/layout.tsx:22-26`
+**Issue:** `redirect('/auth')` from `next/navigation` works by throwing a `NEXT_REDIRECT` error that the framework catches during rendering or in Server Actions. When called inside a `useEffect` callback, the throw occurs in an async microtask where Next.js's error-catching mechanism may not intercept it, potentially resulting in an unhandled promise rejection rather than a navigation. The protected content could flash or the redirect could silently fail.
+**Fix:**
 ```tsx
-const [fallbackBaseUrl, setFallbackBaseUrl] = useState('http://localhost:3000');
-useEffect(() => { getApiBaseUrl().then(setFallbackBaseUrl); }, []);
-// Then use fallbackBaseUrl in the AuthToggle props
-```
+'use client';
 
-### WR-04: Overly broad error suppression in content script
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { isAuthenticated } from '@/lib/auth';
 
-**File:** `apps/extension/entrypoints/fixture-detection.content/index.tsx:36-38`
-**Issue:** The empty `catch` block swallows all errors from `extractProductFromFixture()`, not just the expected "No size chart found" error. If the DOM is not ready, or if a different unexpected error occurs, it is silently discarded with no diagnostic information.
+export default function ProtectedLayout({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const [checked, setChecked] = useState(false);
 
-**Fix:** Either catch only the specific error or log unexpected errors:
-```ts
-} catch (err) {
-  if (err instanceof Error && err.message.includes('No size chart')) {
-    // Expected — no size chart on this page
-  } else {
-    console.warn('[fit-extension] Extraction error:', err);
-  }
+  useEffect(() => {
+    if (!isAuthenticated()) {
+      router.replace('/auth');
+    } else {
+      setChecked(true);
+    }
+  }, [router]);
+
+  if (!checked) return null;
+  return <>{children}</>;
 }
 ```
 
-### WR-05: Client-side auth guard does not check token expiry
+### WR-04: `isRawSizeRow` type guard uses `in` operator which is fragile for manually constructed objects
 
-**File:** `apps/web/app/(protected)/layout.tsx:20`
-**Issue:** `isAuthenticated()` in `apps/web/lib/auth.ts:33-34` only checks whether an access token exists in localStorage — it does not decode or validate the JWT's `exp` claim. A user with an expired token will see the protected page render briefly before the API returns 401 and `onUnauthorized` redirects to `/auth`. This causes a flash of protected content and a confusing UX.
-
-**Fix:** Decode the JWT and check `exp` before rendering:
-```ts
-export function isAuthenticated(): boolean {
-  const token = getAccessToken();
-  if (!token) return false;
-  try {
-    const payload = JSON.parse(atob(token.split('.')[1]));
-    return payload.exp * 1000 > Date.now();
-  } catch {
-    return false;
-  }
+**File:** `packages/api-client/src/fit.ts:23-31`
+**Issue:** The `isRawSizeRow` function distinguishes Raw from Structured size rows by checking `!('minUnit' in firstMeasurement)`. The `in` operator checks for property existence, not value. If a consumer passes a manually constructed `StructuredSizeRow` that omits `minUnit`/`maxUnit` keys (e.g., `{label: 'Chest', min: 80, max: 85, unit: 'cm'}` without `minUnit`/`maxUnit`), the guard incorrectly classifies it as `RawSizeRow` and runs it through `rawToStructured` again. While the double-conversion is mostly a no-op for the data values, it adds unnecessary processing and indicates a type-safety gap.
+**Fix:** Use a more robust discriminator, such as checking for a known RawSizeRow-only field combination, or require consumers to always tag their input:
+```typescript
+function isRawSizeRow(
+  sizes: EvaluateInput['sizes'],
+): sizes is import('@fit/measurements').RawSizeRow[] {
+  if (sizes.length === 0) return false;
+  const firstRow = sizes[0];
+  if (!firstRow.rows || firstRow.rows.length === 0) return false;
+  const firstMeasurement = firstRow.rows[0] as Record<string, unknown>;
+  // Structured rows always have 'unit' AND either 'minUnit'/'maxUnit' keys
+  // OR were produced by rawToStructured which always sets those keys.
+  // Fall back to checking if 'value' XOR 'min'/'max' pattern matches Raw shape.
+  const hasValueKey = 'value' in firstMeasurement;
+  const hasMinMaxKeys = 'min' in firstMeasurement || 'max' in firstMeasurement;
+  const hasUnitKeys = 'minUnit' in firstMeasurement || 'maxUnit' in firstMeasurement;
+  // Raw rows have value/min/max + unit but NOT minUnit/maxUnit
+  return (hasValueKey || hasMinMaxKeys) && !hasUnitKeys;
 }
+```
+
+### WR-05: Empty table cells produce measurement rows with no numeric values
+
+**File:** `apps/extension/entrypoints/fixture-detection.content/extract.ts:44-61`
+**Issue:** When a table cell is empty (e.g., `<td></td>`), `raw` is `''`. Neither `rangeMatch` nor `valueMatch` succeeds, so the spread produces `{}` — the resulting `RawMeasurementRow` has `label`, `rawLabel`, `rawValue: ''`, and `unit: 'cm'` but no `value`, `min`, or `max`. This valueless row is sent to the background and eventually to the API, which may reject it or produce incorrect evaluations.
+**Fix:** Filter out measurements with no parseable numeric value:
+```typescript
+const rows: RawMeasurementRow[] = cells.slice(1).map((cell, i) => {
+  const raw = cell.textContent?.trim() ?? '';
+  const rangeMatch = raw.match(/^([\d.]+)-([\d.]+)/);
+  const valueMatch = raw.match(/^([\d.]+)/);
+  const hasInches = raw.includes('"') || raw.includes('\u2033');
+
+  // Skip cells with no parseable numeric content
+  if (!rangeMatch && !valueMatch) return null;
+
+  return {
+    label: headers[i] ?? `measurement_${i}`,
+    rawLabel: headers[i],
+    rawValue: raw,
+    ...(rangeMatch
+      ? { min: parseFloat(rangeMatch[1]), max: parseFloat(rangeMatch[2]) }
+      : { value: parseFloat(valueMatch[1]) }),
+    unit: hasInches ? 'in' : 'cm',
+  };
+}).filter((r): r is RawMeasurementRow => r !== null);
 ```
 
 ## Info
 
-### IN-01: Unused state variable in ProfileSelector
+### IN-01: Unused `showNewProfile` state in ProfileSelector
 
 **File:** `apps/extension/entrypoints/sidepanel/components/ProfileSelector.tsx:31`
-**Issue:** `showNewProfile` state is declared and set (line 45) but never read. It is dead code.
+**Issue:** `const [showNewProfile, setShowNewProfile] = useState(false)` — `showNewProfile` is set to `true` on line 45 but never read anywhere. This is dead state that adds unnecessary re-renders.
+**Fix:** Remove the unused state variable, or use it to conditionally render inline form UI if that was the original intent.
 
-**Fix:** Remove the `const [showNewProfile, setShowNewProfile] = useState(false)` declaration and the `setShowNewProfile(true)` call on line 45.
+### IN-02: Headers type assertion in api-client could fail with non-plain-object headers
 
-### IN-02: Edit page renders nothing when profile is not found
-
-**File:** `apps/web/app/(protected)/profiles/[id]/edit/page.tsx:58`
-**Issue:** `if (!profile) return null` renders a blank page when the profile fetch returns no data (e.g., profile deleted, invalid ID). A user-friendly message or redirect would be better.
-
-**Fix:** Show a message or redirect:
-```tsx
-if (!profile) {
-  return (
-    <div className="mx-auto max-w-2xl px-4 py-8">
-      <p>Profile not found.</p>
-      <Button onClick={() => router.push('/profiles')}>Back to profiles</Button>
-    </div>
-  );
+**File:** `packages/api-client/src/client.ts:42`
+**Issue:** `...(init?.headers as Record<string, string> | undefined)` casts `HeadersInit` (which can be a `Headers` instance, `[string, string][]`, or `Record<string, string>`) to `Record<string, string>`. Spreading a `Headers` instance or array of tuples into an object does not produce the expected key-value pairs. All current callers pass plain objects, so this is not a runtime bug today, but it's a type-safety gap.
+**Fix:** Normalize headers before spreading:
+```typescript
+function normalizeHeaders(headers: HeadersInit | undefined): Record<string, string> {
+  if (!headers) return {};
+  if (headers instanceof Headers) {
+    return Object.fromEntries(headers.entries());
+  }
+  if (Array.isArray(headers)) {
+    return Object.fromEntries(headers);
+  }
+  return headers as Record<string, string>;
 }
 ```
+
+### IN-03: Web auth page shows generic error for all login/register failures
+
+**File:** `apps/web/app/auth/page.tsx:30-31,42-43`
+**Issue:** Both `onError` handlers display the same generic message regardless of the API error code. The extension's `AuthToggle.tsx` correctly differentiates `INVALID_CREDENTIALS` and `EMAIL_TAKEN` with specific messages. The web app should do the same for consistent UX.
+**Fix:**
+```typescript
+onError: (err: ApiError) => {
+  if (err.code === 'INVALID_CREDENTIALS') {
+    setError('Invalid email or password. Please try again.');
+  } else if (err.code === 'EMAIL_TAKEN') {
+    setError('An account with this email already exists.');
+  } else {
+    setError('Something went wrong. Please check your connection and try again.');
+  }
+},
+```
+
+### IN-04: Race condition — `fallbackBaseUrl` used before async load completes
+
+**File:** `apps/extension/entrypoints/sidepanel/App.tsx:116,125,228`
+**Issue:** `fallbackBaseUrl` is initialized to `'http://localhost:3000'` and asynchronously updated from `getApiBaseUrl()` on line 125. On the first render, the `AuthToggle` receives a fallback apiClient using the default URL (line 228). If the user has configured a custom API URL, the initial `AuthToggle` client points to the wrong server. The issue self-corrects after the async load completes and triggers a re-render, but the first interaction attempt could hit the wrong endpoint.
+**Fix:** Defer rendering the `AuthToggle` until `fallbackBaseUrl` is loaded, or initialize `apiClientRef` synchronously with the default and update it when the real URL loads.
 
 ---
 
