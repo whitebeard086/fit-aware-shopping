@@ -5,15 +5,15 @@ milestone_name: milestone
 current_phase: 04
 current_phase_name: real-marketplace-adapter
 status: executing
-stopped_at: Plan 04-03 complete (normalize endpoint + normalizedSizes variant)
-last_updated: "2026-08-20T04:30:00.000Z"
+stopped_at: Phase 04 complete (all 4 plans; extension wired end-to-end)
+last_updated: "2026-08-20T05:30:00.000Z"
 last_activity: 2026-08-20
-last_activity_desc: Plan 04-03 complete (normalize endpoint + evaluate normalizedSizes variant)
+last_activity_desc: Phase 04 complete — marketplace-agnostic extension (dual-mode dispatch + auto-normalize side panel)
 progress:
   total_phases: 4
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 17
-  completed_plans: 16
+  completed_plans: 17
 ---
 
 # Project State
@@ -27,12 +27,12 @@ See: .planning/PROJECT.md (updated 2026-08-14)
 
 ## Current Position
 
-Phase: 04 (real-marketplace-adapter) — EXECUTING
+Phase: 04 (real-marketplace-adapter) — COMPLETE
 Plan: 4 of 4
-Status: Ready to plan/execute
-Last activity: 2026-08-20 — Plan 04-03 complete (normalize endpoint + normalizedSizes variant)
+Status: Phase 04 complete — ready for Phase 05 planning
+Last activity: 2026-08-20 — Phase 04 complete (extension wired end-to-end: registry dispatch → RawProductData → normalize → evaluate normalizedSizes)
 
-Progress: [██████████] 90%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -81,6 +81,7 @@ Full log in PROJECT.md Key Decisions (ADR-001..010 + D007 locked). Recent decisi
 - [Phase ?]: nx sync added packages/fit-engine project reference to apps/api/tsconfig.app.json
 - [04-02]: Real Temu SKUs carry measurements in sizeDescHoverLists[].sizeDescList[].content (0 of 48 hoodie SKUs had a flat sizeDesc); adapter reads both with sizeDesc/sizeDescList fallbacks and dedupes by size label.
 - [04-03]: Chart-hard normalize → 200 with fail:true (D-03); 422 reserved for DTO-cap/validation. NormalizedSizes XOR on evaluate via IsXor2 second instance on the always-present product property (class-validator 0.15.1 dedupes validators per property). Non-info sizeDiagnostics surfaced into warnings so normalizedSizes evaluate deep-equals the inline path (success criterion 4). api-client mockResponse lacked headers (pre-existing crash) — fixed.
+- [04-04]: Content script matches broaden to localhost:8080/product/* + *.temu.com/* and dispatch via registry.canHandle → FixtureAdapter/TemuAdapter → RawProductData (D-05/D-06). Messaging protocol carries RawProductData; background recheckPage → 'fit:reextract'. Side panel auto-normalizes on open (Preparing size chart… + disabled CTA), derives the marketplace badge from data.marketplace (never hardcoded), renders amber EarlyDiagnosticsBanner (error-severity count, singular/plural) and gray InsufficientDataCard (Re-check page), and evaluates with normalizedSizes only (D-12). Pre-existing extension-lint failure root-caused: eslint linted generated .wxt/.output/.next/next-env.d.ts — fixed via ignores + gitignore; scope:app→scope:extraction boundary allow added. Remaining pnpm check failures are pre-existing/out-of-scope: @fit/web build (missing public dir), @fit/web test (no tests), and a parallel-DB count flake (api standalone 59/59 green).
 
 ### Prior Work (do not replan)
 
@@ -110,6 +111,6 @@ Items acknowledged and carried forward:
 
 ## Session Continuity
 
-Last session: 2026-08-20T04:30:00Z
-Stopped at: Plan 04-03 complete (normalize endpoint + normalizedSizes variant, 80 api/api-client tests green). Next: plan 04-04 (extension rewiring).
-Resume file: .planning/phases/04-real-marketplace-adapter/04-03-SUMMARY.md
+Last session: 2026-08-20T05:30:00Z
+Stopped at: Phase 04 complete (all 4 plans; extension wired end-to-end). Ready for Phase 05 (Gemini vision fallback + web app).
+Resume file: .planning/phases/04-real-marketplace-adapter/04-04-SUMMARY.md
