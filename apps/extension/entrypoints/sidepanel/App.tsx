@@ -18,7 +18,7 @@
  * refreshes via background service worker and retries the original request.
  * Anonymous evaluation (no token) continues to work unchanged.
  */
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { QueryClient, QueryClientProvider, useMutation } from '@tanstack/react-query';
 import { createApiClient, ApiError, type NormalizeResult } from '@fit/api-client';
 import type { FitEvaluation } from '@fit/types';
@@ -117,6 +117,12 @@ function AppContent() {
   const apiClientRef = useRef<ReturnType<typeof createApiClient> | null>(null);
   const refreshingRef = useRef(false);
   const [fallbackBaseUrl, setFallbackBaseUrl] = useState('http://localhost:3000');
+
+  // Memoize fallback API client to avoid recreating on every render (WR-04).
+  const fallbackClient = useMemo(
+    () => createApiClient({ baseUrl: fallbackBaseUrl, getAccessToken: async () => null }),
+    [fallbackBaseUrl],
+  );
 
   // Normalize-first loop (Q1): state + stale-response guard.
   const [normalizedResult, setNormalizedResult] = useState<NormalizeResult | null>(null);
@@ -289,7 +295,7 @@ function AppContent() {
           Check My Fit
         </h1>
         <AuthToggle
-          apiClient={apiClientRef.current ?? createApiClient({ baseUrl: fallbackBaseUrl, getAccessToken: async () => null })}
+          apiClient={apiClientRef.current ?? fallbackClient}
           onAuthChange={refreshAuthState}
           onSignOut={handleSignOut}
           isAuthenticated={isAuthenticated}
