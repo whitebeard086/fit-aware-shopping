@@ -223,13 +223,22 @@ function scanVisibleDomChart(page: PageContext): string {
  * Whether an element is rendered (not `hidden` and not `display: none`).
  * Walks ancestors so a chart inside a hidden reveal panel counts as
  * not-yet-visible — the initial DOM ladder pass stays honest (D-02).
+ *
+ * In live DOM (browser), uses `window.getComputedStyle` to detect CSS-class-based
+ * hiding (`display: none`, `visibility: hidden`). Falls back to inline style
+ * checks for jsdom/fixture environments.
  */
 function isVisible(el: Element): boolean {
   let current: Element | null = el;
   while (current) {
     if (current.hasAttribute('hidden')) return false;
-    const style = (current as HTMLElement).style;
-    if (style && style.display === 'none') return false;
+    const htmlEl = current as HTMLElement;
+    if (htmlEl.style?.display === 'none') return false;
+    // Live DOM: check computed style when available
+    if (typeof window !== 'undefined' && window.getComputedStyle) {
+      const computed = window.getComputedStyle(htmlEl);
+      if (computed.display === 'none' || computed.visibility === 'hidden') return false;
+    }
     current = current.parentElement;
   }
   return true;
