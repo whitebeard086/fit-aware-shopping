@@ -67,7 +67,14 @@ export class FitService {
         .filter((d) => d.severity !== 'info')
         .map((d) => `${d.code}: ${d.message}`);
     } else {
-      const result = normalizeChart(dto.sizes!);
+      const rawSizes = dto.sizes;
+      if (!rawSizes) {
+        throw new UnprocessableEntityException({
+          code: ErrorCodes.VALIDATION_FAILED,
+          message: 'sizes is required when normalizedSizes is not provided',
+        });
+      }
+      const result = normalizeChart(rawSizes);
       if (result.fail) {
         // D-03: zero usable sizes is a request failure, not an empty 200
         throw new UnprocessableEntityException({
