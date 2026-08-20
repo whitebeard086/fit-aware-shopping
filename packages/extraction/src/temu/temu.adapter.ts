@@ -28,7 +28,7 @@
 
 import { EXTRACTOR_VERSION, type MarketplaceExtractor, type RawProductData } from '../types.js';
 import type { PageContext } from '../page-context.js';
-import { parseRawDataScript, type TemuRawData } from './raw-data.js';
+import { parseRawDataScript, type TemuRawData, type TemuSku } from './raw-data.js';
 
 /** Marketplace identifier for Temu pages. */
 export const TEMU_MARKETPLACE = 'temu' as const;
