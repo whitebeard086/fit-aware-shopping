@@ -68,6 +68,10 @@ const FIXTURE_HEADER = `<!--
 const RAW_DATA_KEEP_KEYS = ['goods', 'sku', 'sizeGuide', 'skuControl'];
 
 /**
+ * Brace-depth parser — keep in sync with packages/extraction/src/temu/raw-data.ts:findJsonEnd.
+ * Canonical source: raw-data.ts (TypeScript). This is a plain-JS copy for the
+ * dependency-free prune tool.
+ *
  * Track brace depth from the first `{` at `start` to find the matching `}`,
  * handling string escapes so embedded braces don't confuse the matcher.
  * Returns the index of the matching `}` or -1 if unbalanced.
