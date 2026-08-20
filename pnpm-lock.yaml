@@ -205,6 +205,9 @@ importers:
       '@fit/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
+      '@fit/extraction':
+        specifier: workspace:*
+        version: link:../../packages/extraction
       '@fit/measurements':
         specifier: workspace:*
         version: link:../../packages/measurements
@@ -346,6 +349,15 @@ importers:
       prisma:
         specifier: ^7.9.1
         version: 7.9.1(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(magicast@0.5.4)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(typescript@7.0.2)
+
+  packages/extraction:
+    dependencies:
+      '@fit/measurements':
+        specifier: workspace:*
+        version: link:../measurements
+      '@fit/types':
+        specifier: workspace:*
+        version: link:../types
 
   packages/fit-engine: {}
 

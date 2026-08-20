@@ -8,6 +8,10 @@ export default [
       "ignores": [
         "**/dist",
         "**/out-tsc",
+        "**/.wxt",
+        "**/.output",
+        "**/.next",
+        "**/next-env.d.ts",
         "**/vitest.config.*.timestamp*"
       ]
   },
@@ -35,7 +39,7 @@ export default [
             },
             { sourceTag: 'scope:extraction', onlyDependOnLibsWithTags: ['scope:pure'] },
             { sourceTag: 'scope:infra', onlyDependOnLibsWithTags: ['scope:pure', 'scope:infra'] },
-            { sourceTag: 'scope:app', onlyDependOnLibsWithTags: ['scope:pure', 'scope:app', 'scope:infra'] },
+            { sourceTag: 'scope:app', onlyDependOnLibsWithTags: ['scope:pure', 'scope:app', 'scope:infra', 'scope:extraction'] },
             { sourceTag: '*', onlyDependOnLibsWithTags: ['*'] },
           ],
         },

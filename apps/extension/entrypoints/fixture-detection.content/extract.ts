@@ -1,68 +1,33 @@
 /**
- * DOM extraction for fixture product pages.
+ * DOM PageContext wrapper for the content script (ADR-006).
  *
- * Reads the #size-chart table from the page DOM and returns
- * structured product data (title, URL, size rows with measurements).
+ * The actual extraction logic lives in `packages/extraction` (the
+ * FixtureAdapter / TemuAdapter). This module only builds the `PageContext`
+ * abstraction over the live page's `document` so adapters run against the
+ * real DOM exactly as they run against jsdom-replayed fixtures.
  *
- * This runs in the content script context on matched fixture pages.
+ * Never reads page JS globals: the Temu adapter reads the `window.rawData=`
+ * script tag's `textContent` from the shared DOM (isolated-world safe) and
+ * never evals page scripts.
  */
-import type { RawSizeRow, RawMeasurementRow } from '@fit/measurements';
+import type { PageContext } from '@fit/extraction';
 
 /**
- * Extracts product data from a fixture product page.
- *
- * Reads the page title from h1, the URL from window.location,
- * and parses the #size-chart table into RawSizeRow[].
- *
- * @returns Product title, URL, and parsed size chart data.
- * @throws If no size chart table is found on the page.
+ * Build a PageContext backed by the live page's document.
  */
-export function extractProductFromFixture(): {
-  title: string;
-  url: string;
-  sizes: RawSizeRow[];
-} {
-  const title = document.querySelector('h1')?.textContent?.trim() ?? '';
-  const url = window.location.href;
-
-  const table = document.querySelector('table#size-chart');
-  if (!table) {
-    throw new Error('No size chart found on page');
-  }
-
-  // Parse headers from thead, skip first "Size" column
-  const headers = Array.from(table.querySelectorAll('thead th'))
-    .slice(1)
-    .map((th) => th.textContent?.trim() ?? '');
-
-  // Parse each tbody row into a RawSizeRow
-  const sizes: RawSizeRow[] = Array.from(table.querySelectorAll('tbody tr')).map(
-    (row) => {
-      const cells = Array.from(row.querySelectorAll('td'));
-      const sizeLabel = cells[0]?.textContent?.trim() ?? '';
-
-      const rows: RawMeasurementRow[] = cells.slice(1).map((cell, i) => {
-        const raw = cell.textContent?.trim() ?? '';
-        const rangeMatch = raw.match(/^([\d.]+)-([\d.]+)/);
-        const valueMatch = raw.match(/^([\d.]+)/);
-        const hasInches = raw.includes('"') || raw.includes('\u2033');
-
-        return {
-          label: headers[i] ?? `measurement_${i}`,
-          rawLabel: headers[i],
-          rawValue: raw,
-          ...(rangeMatch
-            ? { min: parseFloat(rangeMatch[1]), max: parseFloat(rangeMatch[2]) }
-            : valueMatch
-              ? { value: parseFloat(valueMatch[1]) }
-              : {}),
-          unit: hasInches ? 'in' : 'cm',
-        };
-      });
-
-      return { sizeLabel, rows };
+export function createPageContext(): PageContext {
+  return {
+    url: window.location.href,
+    querySelector: <T extends Element = Element>(selector: string): T | null =>
+      document.querySelector(selector) as T | null,
+    querySelectorAll: <T extends Element = Element>(selector: string): T[] =>
+      Array.from(document.querySelectorAll(selector)) as T[],
+    click: (el) => {
+      // Reveal the size-guide trigger before clicking (D-02): scroll into
+      // view then dispatch the click, mirroring a real user gesture.
+      // Optional call — jsdom test environments lack scrollIntoView.
+      el.scrollIntoView?.({ block: 'center' });
+      (el as HTMLElement).click();
     },
-  );
-
-  return { title, url, sizes };
+  };
 }

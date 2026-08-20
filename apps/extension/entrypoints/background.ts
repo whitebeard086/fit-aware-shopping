@@ -5,10 +5,12 @@
  * - openSidePanel: opens the Chrome side panel for the active tab
  * - setProductData: stores product data extracted by the content script
  * - getProductData: returns stored product data to the side panel
+ * - recheckPage: asks the active tab's content script to re-extract,
+ *   stores the fresh data, and returns it to the side panel
  * - refreshToken: refreshes JWT tokens via the API and stores new tokens
  * - logout: clears JWT tokens from session storage
  */
-import { onMessage, sendMessage, type ExtractedProductData } from '../lib/messaging';
+import { onMessage, type ExtractedProductData } from '../lib/messaging';
 import { setTokens, clearTokens, getApiBaseUrl } from '../lib/storage';
 import { createApiClient } from '@fit/api-client';
 import { storage } from 'wxt/utils/storage';
@@ -37,6 +39,25 @@ export default defineBackground(() => {
 
   // Listen for getProductData messages from side panel
   onMessage('getProductData', async () => {
+    return await productDataItem.getValue();
+  });
+
+  // Listen for recheckPage messages from side panel (Re-check page action).
+  // Forwards to the active tab's content script to force a fresh
+  // re-extraction, stores the fresh data, and returns it to the panel.
+  onMessage('recheckPage', async () => {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (tab?.id === undefined) return await productDataItem.getValue();
+
+    try {
+      const fresh = await chrome.tabs.sendMessage(tab.id, { type: 'fit:reextract' });
+      if (fresh && typeof fresh === 'object') {
+        await productDataItem.setValue(fresh as ExtractedProductData);
+        return fresh as ExtractedProductData;
+      }
+    } catch {
+      // Content script not ready/responded — fall back to stored data.
+    }
     return await productDataItem.getValue();
   });
 

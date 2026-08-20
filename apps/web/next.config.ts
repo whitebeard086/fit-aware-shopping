@@ -2,7 +2,6 @@ import type { NextConfig } from 'next';
 import path from 'node:path';
 
 const nextConfig: NextConfig = {
-  output: 'standalone',
   outputFileTracingRoot: path.resolve(__dirname, '../..'),
   eslint: {
     // ESLint runs as a separate Nx target (nx lint web), not during build.

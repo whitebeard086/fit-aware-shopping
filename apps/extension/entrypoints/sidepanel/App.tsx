@@ -1,11 +1,17 @@
 /**
  * Side panel React app for the Check My Fit extension.
  *
- * Data flow: side panel → background (GET_PRODUCT_DATA) → returns product data
- * extracted by the content script. The side panel NEVER accesses the page DOM directly.
+ * Data flow: side panel → background (getProductData) → returns the
+ * RawProductData extracted by the content script. The side panel NEVER
+ * accesses the page DOM directly.
  *
- * On "Check My Fit" click, calls createApiClient().evaluate() with the product data.
- * The api-client converts RawSizeRow[] to StructuredSizeRow[] internally.
+ * Normalize-first loop (D-12): on open (and when product data changes),
+ * the panel auto-runs POST /v1/extraction/normalize and renders
+ * "Preparing size chart…" with Check My Fit disabled until it resolves.
+ * On normalize fail:true the gray InsufficientDataCard renders; on
+ * dropped-row diagnostics the amber EarlyDiagnosticsBanner renders above
+ * the result area. Check My Fit calls evaluate with normalizedSizes only
+ * (never re-normalizing).
  *
  * Auth: On mount, checks for existing tokens in chrome.storage.session.
  * If signed in, the api-client sends Bearer tokens. On 401, transparently
@@ -14,9 +20,9 @@
  */
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { QueryClient, QueryClientProvider, useMutation } from '@tanstack/react-query';
-import { createApiClient, ApiError } from '@fit/api-client';
+import { createApiClient, ApiError, type NormalizeResult } from '@fit/api-client';
 import type { FitEvaluation } from '@fit/types';
-import type { RawSizeRow } from '@fit/measurements';
+import type { RawProductData } from '@fit/extraction';
 import { sendMessage } from '../../lib/messaging';
 import {
   getAccessToken,
@@ -29,12 +35,9 @@ import EvaluationCard from './components/EvaluationCard';
 import AuthToggle from './components/AuthToggle';
 import ProfileForm from './components/ProfileForm';
 import ProfileSelector from './components/ProfileSelector';
-
-interface ProductData {
-  title: string;
-  url: string;
-  sizes: RawSizeRow[];
-}
+import InsufficientDataCard from './components/InsufficientDataCard';
+import EarlyDiagnosticsBanner from './components/EarlyDiagnosticsBanner';
+import { getMarketplaceBadgeLabel } from '../../lib/badge';
 
 const queryClient = new QueryClient();
 
@@ -104,7 +107,7 @@ async function withRefresh<T>(
 }
 
 function AppContent() {
-  const [productData, setProductData] = useState<ProductData | null>(null);
+  const [productData, setProductData] = useState<RawProductData | null>(null);
   const [loadingProduct, setLoadingProduct] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
@@ -114,6 +117,13 @@ function AppContent() {
   const apiClientRef = useRef<ReturnType<typeof createApiClient> | null>(null);
   const refreshingRef = useRef(false);
   const [fallbackBaseUrl, setFallbackBaseUrl] = useState('http://localhost:3000');
+
+  // Normalize-first loop (Q1): state + stale-response guard.
+  const [normalizedResult, setNormalizedResult] = useState<NormalizeResult | null>(null);
+  const [normalizing, setNormalizing] = useState(false);
+  const [normalizeFailed, setNormalizeFailed] = useState(false);
+  const [recheckNonce, setRecheckNonce] = useState(0);
+  const requestIdRef = useRef(0);
 
   // Initialize API client and check auth state on mount
   useEffect(() => {
@@ -146,6 +156,36 @@ function AppContent() {
   }, []);
 
   /**
+   * Run POST /v1/extraction/normalize for the given RawProductData.
+   * Guards against SPA race conditions: each call increments the requestId;
+   * a stale response is discarded when the counter has moved on.
+   */
+  const runNormalize = useCallback(async (raw: RawProductData) => {
+    const requestId = ++requestIdRef.current;
+    const client = apiClientRef.current ?? (await createRefreshingApiClient());
+    apiClientRef.current = client;
+    setNormalizing(true);
+    setNormalizeFailed(false);
+    setNormalizedResult(null);
+    try {
+      const result = await client.normalize(raw);
+      if (requestIdRef.current !== requestId) return; // stale response
+      setNormalizedResult(result);
+    } catch {
+      if (requestIdRef.current !== requestId) return;
+      setNormalizeFailed(true);
+    } finally {
+      if (requestIdRef.current === requestId) setNormalizing(false);
+    }
+  }, []);
+
+  // Auto-normalize on product data change (open / SPA navigation / re-check).
+  useEffect(() => {
+    if (!productData) return;
+    void runNormalize(productData);
+  }, [productData, runNormalize, recheckNonce]);
+
+  /**
    * Re-checks auth state after login/register/sign-out.
    * Recreates the API client with fresh tokens.
    */
@@ -172,8 +212,20 @@ function AppContent() {
     await refreshAuthState();
   }, [refreshAuthState]);
 
+  const handleRecheck = useCallback(async () => {
+    const fresh = await sendMessage('recheckPage', undefined);
+    if (fresh) {
+      setProductData(fresh);
+    }
+    // Force a fresh normalize run even when the URL is unchanged (same page).
+    setRecheckNonce((n) => n + 1);
+  }, []);
+
   const evaluateMutation = useMutation({
-    mutationFn: async (product: ProductData): Promise<FitEvaluation> => {
+    mutationFn: async (): Promise<FitEvaluation> => {
+      if (!productData || !normalizedResult) {
+        throw new Error('No normalized size chart available');
+      }
       // Ensure we have a client
       if (!apiClientRef.current) {
         apiClientRef.current = await createRefreshingApiClient();
@@ -184,11 +236,12 @@ function AppContent() {
         () =>
           client.evaluate({
             product: {
-              marketplace: 'fixture',
-              url: product.url,
-              title: product.title,
+              marketplace: productData.marketplace,
+              url: productData.url,
+              title: productData.title,
             },
-            sizes: product.sizes,
+            // D-12: normalizedSizes only — never re-normalizing.
+            normalizedSizes: normalizedResult.sizes,
             // Send fitProfileId when a saved profile is selected (signed-in users)
             ...(selectedFitProfileId ? { fitProfileId: selectedFitProfileId } : {}),
           }),
@@ -198,10 +251,21 @@ function AppContent() {
   });
 
   const handleCheckFit = () => {
-    if (productData) {
-      evaluateMutation.mutate(productData);
+    if (productData && normalizedResult && !normalizedResult.fail) {
+      evaluateMutation.mutate();
     }
   };
+
+  const handleRecheckFromCard = () => {
+    setNormalizedResult(null);
+    void handleRecheck();
+  };
+
+  const badgeLabel = productData ? getMarketplaceBadgeLabel(productData.marketplace) : '';
+  const droppedRowDiagnostics =
+    normalizedResult?.diagnostics.filter((d) => d.severity === 'error') ?? [];
+  const checkFitDisabled =
+    !productData || normalizing || !normalizedResult || normalizedResult.fail;
 
   return (
     <div
@@ -249,20 +313,22 @@ function AppContent() {
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               lineHeight: 1.5,
+              wordBreak: 'break-word',
             }}
           >
             {productData.title}
           </p>
           <span
             style={{
-              fontSize: '12px',
+              fontSize: '14px',
+              fontWeight: 400,
               color: '#6b7280',
               backgroundColor: '#f3f4f6',
-              padding: '2px 8px',
-              borderRadius: '4px',
+              padding: '4px 8px',
+              borderRadius: '9999px',
             }}
           >
-            fixture
+            {badgeLabel}
           </span>
         </div>
       )}
@@ -271,7 +337,7 @@ function AppContent() {
       <div style={{ marginBottom: '16px' }}>
         <button
           onClick={handleCheckFit}
-          disabled={!productData || evaluateMutation.isPending}
+          disabled={checkFitDisabled || evaluateMutation.isPending}
           style={{
             width: '100%',
             padding: '12px',
@@ -279,16 +345,26 @@ function AppContent() {
             fontWeight: 500,
             color: 'white',
             backgroundColor:
-              !productData || evaluateMutation.isPending ? '#93c5fd' : '#2563eb',
+              checkFitDisabled || evaluateMutation.isPending ? '#93c5fd' : '#2563eb',
             border: 'none',
             borderRadius: '8px',
-            cursor: !productData || evaluateMutation.isPending ? 'not-allowed' : 'pointer',
+            cursor:
+              checkFitDisabled || evaluateMutation.isPending ? 'not-allowed' : 'pointer',
             transition: 'background-color 0.15s ease',
           }}
         >
-          {evaluateMutation.isPending ? 'Checking fit\u2026' : 'Check My Fit'}
+          {normalizing
+            ? 'Preparing size chart\u2026'
+            : evaluateMutation.isPending
+              ? 'Checking fit\u2026'
+              : 'Check My Fit'}
         </button>
       </div>
+
+      {/* Early-diagnostics banner (dropped rows) — between CTA and result area */}
+      {!normalizing && normalizedResult && !normalizedResult.fail && droppedRowDiagnostics.length > 0 && (
+        <EarlyDiagnosticsBanner diagnostics={droppedRowDiagnostics} />
+      )}
 
       {/* Profile section — signed in: profile selector + form */}
       {isAuthenticated && apiClientRef.current && (
@@ -374,6 +450,51 @@ function AppContent() {
       )}
 
       {/* Result area */}
+      {normalizing && (
+        <div
+          style={{
+            textAlign: 'center',
+            padding: '24px',
+            color: '#6b7280',
+            fontSize: '14px',
+          }}
+        >
+          <div
+            style={{
+              width: '24px',
+              height: '24px',
+              border: '3px solid #e5e7eb',
+              borderTopColor: '#2563eb',
+              borderRadius: '50%',
+              animation: 'spin 1s linear infinite',
+              margin: '0 auto 8px',
+            }}
+          />
+          Preparing size chart&hellip;
+        </div>
+      )}
+
+      {normalizeFailed && (
+        <div
+          style={{
+            padding: '12px',
+            backgroundColor: '#fee2e2',
+            borderRadius: '8px',
+            color: '#991b1b',
+            fontSize: '14px',
+          }}
+        >
+          Something went wrong. Could not prepare the size chart. Try again.
+        </div>
+      )}
+
+      {!normalizing && normalizedResult?.fail && (
+        <InsufficientDataCard
+          diagnostics={normalizedResult.diagnostics}
+          onRecheck={handleRecheckFromCard}
+        />
+      )}
+
       {evaluateMutation.isPending && (
         <div
           style={{
@@ -408,8 +529,7 @@ function AppContent() {
             fontSize: '14px',
           }}
         >
-          Could not evaluate fit. The size chart may be unavailable. Try again or check a
-          different product.
+          Could not evaluate fit. Try again or check a different product.
         </div>
       )}
 
@@ -418,7 +538,10 @@ function AppContent() {
       )}
 
       {/* Empty state */}
-      {!evaluateMutation.isPending &&
+      {!normalizing &&
+        !normalizeFailed &&
+        !normalizedResult?.fail &&
+        !evaluateMutation.isPending &&
         !evaluateMutation.isError &&
         !evaluateMutation.isSuccess && (
           <div style={{ textAlign: 'center', padding: '24px', color: '#6b7280' }}>

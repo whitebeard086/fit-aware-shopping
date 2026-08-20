@@ -9,15 +9,20 @@
     "types": ["wxt/client"]
   },
   "include": ["entrypoints/**/*", "lib/**/*", "wxt.config.ts", ".wxt/**/*"],
+  "nx": {
+    "sync": {
+      "ignoredReferences": ["../../packages/extraction"]
+    }
+  },
   "references": [
     {
       "path": "../../packages/types"
     },
     {
-      "path": "../../packages/api-client"
+      "path": "../../packages/measurements"
     },
     {
-      "path": "../../packages/measurements"
+      "path": "../../packages/api-client"
     },
     {
       "path": "../../packages/extraction"

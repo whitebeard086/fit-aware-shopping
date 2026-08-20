@@ -5,6 +5,7 @@
   "type": "module",
   "dependencies": {
     "@fit/api-client": "workspace:*",
+    "@fit/extraction": "workspace:*",
     "@fit/types": "workspace:*",
     "@fit/measurements": "workspace:*",
     "@tanstack/react-query": "^5.62.0",

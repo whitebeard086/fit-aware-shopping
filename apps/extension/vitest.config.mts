@@ -11,6 +11,7 @@ export default defineConfig(() => ({
       '@fit/types': resolve(extensionDir, '../../packages/types/src/index.ts'),
       '@fit/measurements': resolve(extensionDir, '../../packages/measurements/src/index.ts'),
       '@fit/api-client': resolve(extensionDir, '../../packages/api-client/src/index.ts'),
+      '@fit/extraction': resolve(extensionDir, '../../packages/extraction/src/index.ts'),
     },
   },
   test: {

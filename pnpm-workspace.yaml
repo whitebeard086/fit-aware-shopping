@@ -18,3 +18,4 @@ allowBuilds:
   "@prisma/engines": true
   "@nestjs/core": false
   spawn-sync: set this to true or false
+  sharp: set this to true or false
