@@ -282,8 +282,7 @@ export class TemuAdapter implements MarketplaceExtractor {
       }
     }
     if (price === undefined) {
-      // Diagnose the missing price via a dropped-field convention (D-03).
-      void PRICE_MISSING;
+      // PRICE_MISSING: price field omitted from result — normalize endpoint treats as advisory (D-03).
     }
 
     // Size chart ladder (D-02): rawData composed lines → DOM → click reveal → image.
@@ -330,8 +329,7 @@ export class TemuAdapter implements MarketplaceExtractor {
     }
 
     if (!chartText && !sizeChartImageUrl) {
-      // Chart-hard, non-fatal (D-03) — normalize endpoint flags fail:true.
-      void SIZE_CHART_MISSING;
+      // SIZE_CHART_MISSING: chart field omitted — normalize endpoint flags fail:true (D-03).
     }
 
     // rawAttributes (D-13, ADR-009): stable store subsets only, volatile
