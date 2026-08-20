@@ -13,6 +13,7 @@ function mockResponse(body: unknown, status = 200): Response {
     ok: status >= 200 && status < 300,
     status,
     statusText: status === 200 ? 'OK' : 'Error',
+    headers: { get: () => null }, // empty-body detection (client.ts Content-Length check)
     json: () => Promise.resolve(body),
   } as unknown as Response;
 }
@@ -234,6 +235,70 @@ describe('createApiClient', () => {
       const body = JSON.parse(callArgs[1].body);
       expect(body.sizes[0].rows[0].minUnit).toBe('cm');
       expect(body.sizes[0].rows[0].maxUnit).toBe('cm');
+    });
+
+    it('with normalizedSizes skips conversion and sends normalizedSizes in the body (D-12)', async () => {
+      const evaluation = { recommendedSize: 'M', score: 88, confidence: 'high' };
+      mockFetch.mockResolvedValueOnce(mockResponse(evaluation));
+
+      const result = await client.evaluate({
+        product: { marketplace: 'temu', url: 'https://example.com/product/3' },
+        normalizedSizes: [
+          {
+            label: 'M',
+            measurements: [
+              { type: 'chest', unit: 'cm', value: 100, sourceUnit: 'cm' },
+            ],
+          },
+        ],
+      });
+
+      expect(result).toEqual(evaluation);
+
+      const callArgs = mockFetch.mock.calls[0];
+      const body = JSON.parse(callArgs[1].body);
+      expect(body.normalizedSizes[0].measurements).toEqual([
+        { type: 'chest', unit: 'cm', value: 100, sourceUnit: 'cm' },
+      ]);
+      expect(body.sizes).toBeUndefined();
+      // POST /v1/fit/evaluate
+      expect(callArgs[0]).toBe('http://localhost:3000/v1/fit/evaluate');
+    });
+  });
+
+  // --- Extraction endpoints (D-11/D-14) ---
+
+  describe('normalize', () => {
+    it('POSTs RawProductData to /v1/extraction/normalize and returns NormalizeResult', async () => {
+      const normalizeResult = {
+        sizes: [],
+        diagnostics: [],
+        fail: true,
+        extraction: {
+          marketplace: 'temu',
+          url: 'https://example.com/product/1',
+          extractionMethod: 'ssr-state',
+          extractorVersion: '0.1.0',
+          parserVersion: '1.0.0',
+        },
+      };
+      mockFetch.mockResolvedValueOnce(mockResponse(normalizeResult));
+
+      const rawProductData = {
+        marketplace: 'temu',
+        externalId: '123',
+        url: 'https://example.com/product/1',
+        rawSizeChart: 'M: Chest: 100 cm',
+        extractionMethod: 'ssr-state',
+        extractorVersion: '0.1.0',
+      };
+
+      const result = await client.normalize(rawProductData);
+
+      expect(result).toEqual(normalizeResult);
+      const callArgs = mockFetch.mock.calls[0];
+      expect(callArgs[0]).toBe('http://localhost:3000/v1/extraction/normalize');
+      expect(JSON.parse(callArgs[1].body)).toEqual(rawProductData);
     });
   });
 

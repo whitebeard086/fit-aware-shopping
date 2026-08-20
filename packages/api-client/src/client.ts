@@ -12,6 +12,7 @@ import { ApiError } from './errors.js';
 import { createAuthEndpoints } from './auth.js';
 import { createFitProfileEndpoints } from './fit-profiles.js';
 import { createFitEndpoints } from './fit.js';
+import { createExtractionEndpoints } from './extraction.js';
 
 /**
  * Configuration for the API client.
@@ -87,5 +88,6 @@ export function createApiClient(config: ApiClientConfig) {
     ...createAuthEndpoints(request),
     ...createFitProfileEndpoints(request),
     ...createFitEndpoints(request),
+    ...createExtractionEndpoints(request),
   };
 }

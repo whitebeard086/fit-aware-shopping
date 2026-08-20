@@ -3,6 +3,7 @@ import { HttpAdapterHost } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import { PrismaService } from '@fit/db';
 import { ENGINE_VERSION } from '@fit/types';
+import { normalizeChart } from '@fit/measurements';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from '../app.module';
@@ -379,6 +380,50 @@ describe('Fit evaluate (e2e)', () => {
 
       expect(await prisma.user.count()).toBe(usersBefore);
       expect(await prisma.fitProfile.count()).toBe(profilesBefore);
+    });
+  });
+
+  describe('Task 3: normalizedSizes variant (D-12)', () => {
+    // normalizeChart is deterministic — the pre-normalized sizes sent as
+    // normalizedSizes are exactly what the API would produce inline.
+    const normalizedSizes = normalizeChart(mixedChart as never).sizes;
+
+    it('evaluate with normalizedSizes -> 200, deep-equal to the same chart via inline sizes (success criterion 4)', async () => {
+      const inlineRes = await postEvaluate({
+        profile: inlineProfile,
+        product,
+        sizes: mixedChart,
+      }).expect(200);
+
+      const normalizedRes = await postEvaluate({
+        profile: inlineProfile,
+        product,
+        normalizedSizes,
+      }).expect(200);
+
+      expect(normalizedRes.body).toEqual(inlineRes.body);
+    });
+
+    it('both sizes AND normalizedSizes -> 422 VALIDATION_FAILED (XOR)', async () => {
+      const res = await postEvaluate({
+        profile: inlineProfile,
+        product,
+        sizes: mixedChart,
+        normalizedSizes,
+      }).expect(422);
+
+      expect(res.body.error.code).toBe(ErrorCodes.VALIDATION_FAILED);
+      expect(res.body.error.message).toEqual(
+        expect.arrayContaining([expect.stringMatching(/exactly one of sizes, normalizedSizes/)]),
+      );
+    });
+
+    it('neither sizes nor normalizedSizes -> 422 VALIDATION_FAILED (XOR)', async () => {
+      const res = await postEvaluate({
+        profile: inlineProfile,
+        product,
+      }).expect(422);
+      expect(res.body.error.code).toBe(ErrorCodes.VALIDATION_FAILED);
     });
   });
 });

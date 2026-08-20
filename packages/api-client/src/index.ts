@@ -22,6 +22,8 @@ export type {
   InlineProfile,
   EvaluateRequest,
   EvaluateInput,
+  RawProductData,
+  NormalizeResult,
 } from './types.js';
 
 // Re-export domain types for consumer convenience
@@ -30,4 +32,7 @@ export type {
   RawSizeRow,
   RawMeasurementRow,
   StructuredSizeRow,
+  NormalizedMeasurement,
+  NormalizedSize,
+  Diagnostic,
 } from '@fit/measurements';

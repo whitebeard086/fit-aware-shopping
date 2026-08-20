@@ -21,7 +21,7 @@ type RequestFn = <T>(path: string, init?: RequestInit) => Promise<T>;
  * RawSizeRow measurement rows lack minUnit/maxUnit fields.
  */
 function isRawSizeRow(
-  sizes: EvaluateInput['sizes'],
+  sizes: import('@fit/measurements').RawSizeRow[] | import('@fit/measurements').StructuredSizeRow[],
 ): sizes is import('@fit/measurements').RawSizeRow[] {
   if (sizes.length === 0) return false;
   const firstRow = sizes[0];
@@ -33,17 +33,23 @@ function isRawSizeRow(
 export function createFitEndpoints(request: RequestFn) {
   return {
     evaluate(params: EvaluateInput): Promise<FitEvaluation> {
-      // Always convert to StructuredSizeRow[] before sending on the wire.
-      const sizes: StructuredSizeRow[] = isRawSizeRow(params.sizes)
-        ? rawToStructured(params.sizes)
-        : (params.sizes as StructuredSizeRow[]);
-
+      // D-12: when pre-normalized sizes are supplied, skip the raw→structured
+      // conversion and pass normalizedSizes straight through.
       const body: EvaluateRequest = {
         fitProfileId: params.fitProfileId,
         profile: params.profile,
         product: params.product,
-        sizes,
       };
+
+      if (params.normalizedSizes) {
+        body.normalizedSizes = params.normalizedSizes;
+      } else {
+        const rawSizes = params.sizes!; // D-12 XOR: normalizedSizes absent => sizes present
+        const sizes: StructuredSizeRow[] = isRawSizeRow(rawSizes)
+          ? rawToStructured(rawSizes)
+          : (rawSizes as StructuredSizeRow[]);
+        body.sizes = sizes;
+      }
 
       return request<FitEvaluation>('/v1/fit/evaluate', {
         method: 'POST',

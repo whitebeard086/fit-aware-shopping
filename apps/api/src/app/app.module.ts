@@ -4,6 +4,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { PrismaModule } from '@fit/db';
 import { AuthGuard } from './auth/auth.guard';
 import { AuthModule } from './auth/auth.module';
+import { ExtractionModule } from './extraction/extraction.module';
 import { FitModule } from './fit/fit.module';
 import { FitProfilesModule } from './fit-profiles/fit-profiles.module';
 import { HealthController } from './health/health.controller';
@@ -17,6 +18,7 @@ import { HealthController } from './health/health.controller';
     AuthModule,
     FitProfilesModule,
     FitModule,
+    ExtractionModule,
   ],
   controllers: [HealthController],
   providers: [
