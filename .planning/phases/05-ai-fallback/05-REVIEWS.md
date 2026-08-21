@@ -1,6 +1,6 @@
 ---
 reviewers: [inline-agent]
-cycle: 1
+cycle: 2
 date: 2026-08-21
 plans_reviewed: [05-01-PLAN.md, 05-02-PLAN.md, 05-03-PLAN.md, 05-04-PLAN.md]
 ---
@@ -94,3 +94,48 @@ N/A (first cycle).
 | class-validator 0.15.1 / class-transformer 0.5.1 available | `pnpm-lock.yaml` | VERIFIED |
 | ExtractionModule providers array editable; extraction.e2e-spec.ts exists | `extraction.module.ts:5-8`, glob | VERIFIED |
 | `toChartInput` specified somewhere | grep `.planning/` → only citations, no spec | MISSING |
+
+---
+
+# Cycle 2 (post-replan verification) — commit d6a7aa2
+
+## Per-Plan Verdicts
+
+| Plan | Verdict | Summary |
+|------|---------|---------|
+| 05-01 | PASS | Mock rows now required normalize-ready (explicit unit 'cm' + numeric bounds + canonical labels); service's uniform 
+ormalizeChart(rows) call stays valid for both providers. |
+| 05-02 | PASS | H-1 fully incorporated — 	o-chart-input.ts is a specified Task 1 deliverable. |
+| 05-03 | PASS | Unchanged; no interaction with row conversion. |
+| 05-04 | PASS | Unchanged; no interaction with row conversion. |
+
+## Consensus Summary
+
+H-1 RESOLVED. The conversion stage is now specified end-to-end: 	oChartInput(rows, chartUnit?)
+with rawValue range parsing, unit-evidence precedence (cell token > chart-declared chartUnit >
+undefined fail-closed MISSING_UNIT) mirroring parse.ts's tokens-only discipline
+(parse.ts:20-31); optional chartUnit added to the vision schema as transcription-only;
+gemini.ts converts internally and returns normalize-ready StructuredSizeRow[] so the service's
+provider-uniform call needs no change; spec coverage extended (transcription.spec cases e-g);
+acceptance criteria + must_haves truth added. Verified present in: files_modified (:11),
+must_haves truth (:31), artifacts (:37), task files (:85), conversion rules (:92-95), gemini
+wiring (:104), index exports (:108), acceptance criteria (:115), spec cases (:139), spec AC
+(:147), artifacts list (:162), incorporation record (:173). No new concerns introduced; no
+contradictions with 05-03/05-04.
+
+Non-actionable observation (recorded, no plan change): VisionExtractionResult.rows keeps the
+loose SizeRowDto[] naming from cycle 1 while both providers now emit StructuredSizeRow-shaped
+rows; behavior is fully pinned by the plans (both emit normalize-ready rows) and 05-02 already
+modifies provider.ts, so the executor resolves the type alias trivially during implementation.
+
+## Current HIGH Concerns
+
+None.
+
+## Current Actionable Non-HIGH Concerns
+
+None.
+
+## Resolved This Cycle
+
+- H-1: toChartInput conversion stage specified in 05-02 (+ mock tightening in 05-01). Commit d6a7aa2.
