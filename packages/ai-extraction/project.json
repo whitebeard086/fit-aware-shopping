@@ -1,0 +1,9 @@
+{
+  "name": "@fit/ai-extraction",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/ai-extraction/src",
+  "projectType": "library",
+  "tags": ["scope:app"],
+  "// targets": "typecheck/build inferred by @nx/js/typescript plugin",
+  "targets": {}
+}

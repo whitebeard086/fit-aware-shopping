@@ -19,3 +19,5 @@ allowBuilds:
   "@nestjs/core": false
   spawn-sync: set this to true or false
   sharp: set this to true or false
+  '@google/genai': true
+  protobufjs: true
