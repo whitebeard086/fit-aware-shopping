@@ -152,12 +152,25 @@ Plans:
 **Requirements**: R009, R010
 **Success Criteria** (what must be TRUE):
 
-  1. When deterministic extraction fails on an image-only chart, the vision fallback interprets it; invalid or ambiguous model output is rejected/retried, never fabricating values.
-  2. LLM output passes strict schema validation before entering normalization, and the final recommendation always comes from the deterministic engine (R020 boundary holds).
-  3. Normalized charts are cached keyed by a stable marketplace/product identifier storing raw-input hash, extractor version, parser version, model version, and timestamp; a repeat evaluation hits the cache, not the LLM.
-  4. Cached results are invalidated/reprocessable when extraction code or versions change.
+   1. When deterministic extraction fails on an image-only chart, the vision fallback interprets it; invalid or ambiguous model output is rejected/retried, never fabricating values.
+   2. LLM output passes strict schema validation before entering normalization, and the final recommendation always comes from the deterministic engine (R020 boundary holds).
+   3. Normalized charts are cached keyed by a stable marketplace/product identifier storing raw-input hash, extractor version, parser version, model version, and timestamp; a repeat evaluation hits the cache, not the LLM.
+   4. Cached results are invalidated/reprocessable when extraction code or versions change.
 
-**Plans**: TBD
+**Plans**: 4 plans
+Plans:
+**Wave 1**
+
+- [ ] 05-01-PLAN.md — Tracer: vision-fallback happy path end-to-end (mock provider + ExtractionCache model + cache service + inline normalize branch + DTO metadata); human-verify gate on @google/genai; [BLOCKING] Prisma schema push
+
+**Wave 2** *(blocked on 05-01)*
+
+- [ ] 05-02-PLAN.md — Real Gemini provider: responseJsonSchema, GoogleGenAI client, class-validator double-validation, finishReason branching, 3-attempt repair-retry, capped image fetch, unit specs (R009)
+- [ ] 05-03-PLAN.md — Cache hardening: raw-input hash, '' sentinel, version-in-key invalidation, hash-verified hit, fail:false-only writes + real-DB integration spec (R010)
+
+**Wave 3** *(blocked on 05-02, 05-03)*
+
+- [ ] 05-04-PLAN.md — Fail-closed + env-gating + extractionConfidence/warnings + structured log + fail-closed e2e; edge-coverage assumptions & prohibitions surfaced
 
 ### Phase 6: Async Extraction
 
