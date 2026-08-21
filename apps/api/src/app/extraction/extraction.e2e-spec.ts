@@ -2,11 +2,15 @@ import { INestApplication } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import { PARSER_VERSION } from '@fit/measurements';
+import { VISION_CHART_EXTRACTOR, createMockExtractor } from '@fit/ai-extraction';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AppModule } from '../app.module';
 import { ErrorCodes } from '../common/errors/error-codes';
 import { AllExceptionsFilter } from '../common/filters/all-exceptions.filter';
+import { ExtractionCacheService } from './extraction-cache.service';
+import type { ExtractionResultDto } from './dto/extraction-result.dto';
+import type { VisionChartExtractor } from '@fit/ai-extraction';
 import { createValidationPipe } from '../common/validation-pipe';
 
 /**
@@ -41,6 +45,12 @@ const chartHardRaw = {
 describe('Extraction normalize (e2e)', () => {
   let app: INestApplication;
 
+  // No-op cache so these normalization-behavior tests stay hermetic (no DB).
+  const noOpCache = {
+    read: vi.fn(async () => null),
+    write: vi.fn(async () => {}),
+  };
+
   function postNormalize(payload: Record<string, unknown>) {
     return request(app.getHttpServer()).post('/v1/extraction/normalize').send(payload);
   }
@@ -48,7 +58,10 @@ describe('Extraction normalize (e2e)', () => {
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(ExtractionCacheService)
+      .useValue(noOpCache)
+      .compile();
 
     app = moduleRef.createNestApplication();
     app.setGlobalPrefix('v1');
@@ -126,5 +139,137 @@ describe('Extraction normalize (e2e)', () => {
       rawSizeChart: 'M: Chest: 100 cm\n'.repeat(2000), // ~38,000 chars
     }).expect(422);
     expect(res.body.error.code).toBe(ErrorCodes.VALIDATION_FAILED);
+  });
+});
+
+/**
+ * Phase 5 tracer: inline vision-fallback happy path (05-01).
+ *
+ * Proves the architecture end-to-end with a stateful in-memory cache mock and
+ * the package's mock vision provider (no real LLM / network). The cache
+ * service and the VISION_CHART_EXTRACTOR token are both overridden so the test
+ * is hermetic and counts provider invocations exactly.
+ */
+describe('Extraction vision fallback (e2e, 05-01)', () => {
+  let app: INestApplication;
+  let mockProvider: VisionChartExtractor;
+  let extractSpy: ReturnType<typeof vi.spyOn>;
+  let cacheStore: Map<string, ExtractionResultDto>;
+  let cacheRead: ReturnType<typeof vi.fn>;
+  let cacheWrite: ReturnType<typeof vi.fn>;
+
+  function postNormalize(payload: Record<string, unknown>) {
+    return request(app.getHttpServer()).post('/v1/extraction/normalize').send(payload);
+  }
+
+  const imageChartRaw = {
+    marketplace: 'temu',
+    url: 'https://www.temu.com/goods.html?goods_id=999',
+    title: 'Chart Shirt',
+    extractionMethod: 'image-chart',
+    extractorVersion: '0.1.0',
+    sizeChartImageUrl: 'https://img.example/chart.png',
+  };
+
+  const textChartRaw = {
+    marketplace: 'temu',
+    url: 'https://www.temu.com/goods.html?goods_id=777',
+    title: 'Text Shirt',
+    rawSizeChart: 'M: Chest: 100 cm, Length: 65 cm\nL: Chest: 104 cm, Length: 68 cm',
+    extractionMethod: 'ssr-state',
+    extractorVersion: '0.1.0',
+  };
+
+  beforeAll(async () => {
+    mockProvider = createMockExtractor();
+    extractSpy = vi.spyOn(mockProvider, 'extract');
+
+    cacheStore = new Map<string, ExtractionResultDto>();
+    const mockCache = {
+      read: vi.fn(
+        async (
+          productKey: string,
+          extractorVersion: string,
+          parserVersion: string,
+          aiModelVersion: string,
+        ): Promise<ExtractionResultDto | null> => {
+          const key = `${productKey}|${extractorVersion}|${parserVersion}|${aiModelVersion}`;
+          return (cacheStore.get(key) as ExtractionResultDto) ?? null;
+        },
+      ),
+      write: vi.fn(
+        async (
+          productKey: string,
+          extractorVersion: string,
+          parserVersion: string,
+          aiModelVersion: string,
+          _rawInputHash: string,
+          result: ExtractionResultDto,
+        ): Promise<void> => {
+          const key = `${productKey}|${extractorVersion}|${parserVersion}|${aiModelVersion}`;
+          cacheStore.set(key, result);
+        },
+      ),
+    };
+    cacheRead = mockCache.read;
+    cacheWrite = mockCache.write;
+
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule],
+    })
+      .overrideProvider(ExtractionCacheService)
+      .useValue(mockCache)
+      .overrideProvider(VISION_CHART_EXTRACTOR)
+      .useValue(mockProvider)
+      .compile();
+
+    app = moduleRef.createNestApplication();
+    app.setGlobalPrefix('v1');
+    app.useGlobalPipes(createValidationPipe());
+    const httpAdapterHost = app.get(HttpAdapterHost);
+    app.useGlobalFilters(new AllExceptionsFilter(httpAdapterHost));
+    await app.init();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('image-chart -> vision fallback -> 200 fail:false with sizes + aiModelVersion', async () => {
+    const res = await postNormalize(imageChartRaw).expect(200);
+    const body = res.body as {
+      sizes: unknown[];
+      fail: boolean;
+      extraction: { aiModelVersion: string };
+    };
+    expect(body.fail).toBe(false);
+    expect(body.sizes.length).toBeGreaterThan(0);
+    expect(body.extraction.aiModelVersion).toBe('gemini-3.6-flash');
+    // First call is a cache miss -> provider ran exactly once.
+    expect(extractSpy).toHaveBeenCalledTimes(1);
+    expect(cacheWrite).toHaveBeenCalledTimes(1);
+  });
+
+  it('repeat identical image-chart -> cache hit (cachedAt) without re-invoking provider', async () => {
+    const res = await postNormalize(imageChartRaw).expect(200);
+    const body = res.body as {
+      fail: boolean;
+      extraction: { cachedAt: string };
+    };
+    expect(body.fail).toBe(false);
+    expect(typeof body.extraction.cachedAt).toBe('string');
+    expect(body.extraction.cachedAt.length).toBeGreaterThan(0);
+    // Second identical call hit the cache -> provider still invoked only once.
+    expect(extractSpy).toHaveBeenCalledTimes(1);
+    expect(cacheRead).toHaveBeenCalledTimes(2);
+  });
+
+  it('plain text-chart -> 200 fail:false and provider never invoked', async () => {
+    const res = await postNormalize(textChartRaw).expect(200);
+    const body = res.body as { fail: boolean; sizes: unknown[] };
+    expect(body.fail).toBe(false);
+    expect(body.sizes.length).toBeGreaterThan(0);
+    // Deterministic path: provider still invoked only once (from the vision tests).
+    expect(extractSpy).toHaveBeenCalledTimes(1);
   });
 });

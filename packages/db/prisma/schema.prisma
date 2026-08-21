@@ -29,3 +29,20 @@ model FitProfile {
 
   @@index([userId])
 }
+
+// R010 versioned normalized-chart cache (D-10/D-11/D-12/D-13).
+// Composite key with the '' sentinel for deterministic rows (Postgres treats
+// NULLs as distinct in unique constraints, which would defeat dedupe).
+model ExtractionCache {
+  id               String   @id @default(cuid())
+  productKey       String
+  extractorVersion String
+  parserVersion    String
+  aiModelVersion   String
+  rawInputHash     String
+  result           Json
+  createdAt        DateTime @default(now())
+
+  @@unique([productKey, extractorVersion, parserVersion, aiModelVersion])
+  @@index([productKey])
+}

@@ -53,6 +53,12 @@ export type NormalizeResult = {
     extractorVersion: string;
     parserVersion: string;
     sizeChartImageUrl?: string;
+    /** Model version that produced the result; '' for deterministic rows (D-05). */
+    aiModelVersion?: string;
+    /** Fraction of measurement cells with a usable value (0..1) (D-17). */
+    extractionConfidence?: number;
+    /** ISO timestamp set when served from cache (D-12). */
+    cachedAt?: string;
   };
 };
 

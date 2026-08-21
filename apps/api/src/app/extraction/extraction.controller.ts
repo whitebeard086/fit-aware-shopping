@@ -17,7 +17,7 @@ export class ExtractionController {
   @Post('normalize')
   @OptionalAuth()
   @HttpCode(200)
-  normalize(@Body() dto: NormalizeDto): ExtractionResultDto {
+  async normalize(@Body() dto: NormalizeDto): Promise<ExtractionResultDto> {
     return this.extractionService.normalize(dto);
   }
 }

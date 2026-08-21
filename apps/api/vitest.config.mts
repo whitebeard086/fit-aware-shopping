@@ -12,6 +12,7 @@ export default defineConfig(() => ({
       '@fit/measurements': resolve(apiDir, '../../packages/measurements/src/index.ts'),
       '@fit/fit-engine': resolve(apiDir, '../../packages/fit-engine/src/index.ts'),
       '@fit/db': resolve(apiDir, '../../packages/db/src/index.ts'),
+      '@fit/ai-extraction': resolve(apiDir, '../../packages/ai-extraction/src/index.ts'),
     },
   },
   test: {

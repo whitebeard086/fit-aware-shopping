@@ -134,6 +134,24 @@ export class ExtractionMetaDto {
   @IsOptional()
   @IsString()
   sizeChartImageUrl?: string;
+
+  // --- Phase 5 additive metadata (D-05/D-12/D-17); never changes the
+  // existing sizes/diagnostics/fail shape. ---
+
+  /** Model version that produced the result; '' for deterministic rows. */
+  @IsOptional()
+  @IsString()
+  aiModelVersion?: string;
+
+  /** Fraction of measurement cells with a usable value (0..1). */
+  @IsOptional()
+  @IsNumber()
+  extractionConfidence?: number;
+
+  /** ISO timestamp set when the result was served from the cache (D-12). */
+  @IsOptional()
+  @IsString()
+  cachedAt?: string;
 }
 
 /**
