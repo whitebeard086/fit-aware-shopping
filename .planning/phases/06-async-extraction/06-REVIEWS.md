@@ -2,12 +2,13 @@
 phase: 06-async-extraction
 slug: async-extraction
 reviewers: [inline-self]
-reviewed_at: 2026-08-22T23:30:00+00:00
+reviewed_at: 2026-08-22T23:45:00+00:00
 reviewed_at_cycle2: 2026-08-22T18:45:00+00:00 (inline self re-review, no external AI)
 reviewed_at_cycle5: 2026-08-22T22:10:00+00:00 (inline self re-review, no external AI)
 reviewed_at_cycle3: 2026-08-22T20:15:00+00:00 (inline self re-review, no external AI)
 reviewed_at_cycle4: 2026-08-22T21:30:00+00:00 (inline self re-review, no external AI)
 reviewed_at_cycle6: 2026-08-22T23:30:00+00:00 (inline self re-review, no external AI)
+reviewed_at_cycle7: 2026-08-22T23:45:00+00:00 (inline self re-review, no external AI)
 plans_reviewed:
   - 06-01-PLAN.md
   - 06-02-PLAN.md
@@ -379,3 +380,52 @@ The 4 Cycle-5 findings are correctly and soundly addressed (each maps to a concr
 ---
 
 *Cycle 6 complete. 0 HIGH-severity concerns; 1 actionable MEDIUM (`playwright` not declared as an `apps/worker` runtime dependency — root devDependency is pruned by `--prod`) remains unresolved in the PLAN.md files; all 14 prior findings (Cycle 1 ×5, Cycle 2 ×2, Cycle 3 ×3, Cycle 4 ×1, Cycle 5 ×4) are RESOLVED with no regression.*
+
+---
+
+## Cycle 7 Re-Review (2026-08-22T23:45:00+00:00)
+
+> Convergence check. Inline, source-grounded adversarial re-review. No external AI CLI used. Verified the Cycle-6 `playwright`-dependency fix against the CURRENT plan text (06-01 step 6 line 148 + acceptance line 165 + artifact line 254) AND source-grounded the surrounding runtime surface against the live repo: `docker/api/Dockerfile` (no `USER`; `RUN pnpm install --frozen-lockfile --prod` at line 47; `EXPOSE 3000` at line 53; build `api:build` line 30; runtime `COPY apps/api/dist` line 50), `docker/docker-compose.yml` (postgres+api+fixture only, no REDIS_URL on api), and `pnpm-workspace.yaml:5 shamefullyHoist: true` + `onlyBuiltDependencies: [spawn-sync]` (lines 6-7). Re-traced every prior-cycle fix to source. Ran a fresh adversarial pass on env-var wiring, worker runtime-dependency closure, and Docker manifest completeness.
+
+### Per-finding status of the Cycle-6 item
+
+- **MEDIUM — `playwright` was declared only as a root `devDependency`; worker imports it at RUNTIME and the worker Dockerfile's `--prod` install prunes it → RESOLVED (sound, verified).** The fix is now correctly encoded in three places:
+  1. **Runtime dep declared on the worker (the defect itself):** 06-01 step 6 line 148 adds `pnpm --filter "./apps/worker" add playwright@1.62.1` (distinct from the `pnpm add -w playwright@1.62.1` root devDep one line above), targeting `apps/worker/package.json` `dependencies` with the pinned `1.62.1`.
+  2. **Acceptance grep closes the gap:** 06-01 acceptance line 165 ("MEDIUM Cycle-6 fix") requires `apps/worker/package.json` `dependencies` to include `"playwright": "1.62.1"` verified by `grep -n '"playwright"' apps/worker/package.json`. This is the exact grep the Cycle-6 finding demanded and which was previously absent.
+  3. **Artifact note corrected:** 06-01 artifact line 254 now reads "playwright@1.62.1 added via `pnpm add -w` at the repo root AND `pnpm --filter "./apps/worker" add playwright@1.62.1` so it lands in `apps/worker/package.json` `dependencies`" — removing the prior internal contradiction (old line 252 claimed worker `dependencies` while the action never added it).
+  Repo-grounded risk model confirmed: `docker/api/Dockerfile:47` runs `pnpm install --frozen-lockfile --prod`; `pnpm-workspace.yaml:5` `shamefullyHoist: true` does NOT prevent `--prod` from pruning a root devDep (Cycle-2/6 already established this for `jsdom`); and 06-03 Task 1 (c) (line 84) installs chromium in the RUNTIME stage "where `playwright` is present as a worker `--prod` dependency" — which is now true. Because `playwright` is a declared worker dependency, its import (`apps/worker/src/app/playwright-extraction.ts`) resolves under pnpm's isolated linker AND survives `--prod`, and `pnpm exec playwright install --with-deps chromium` succeeds in the worker image. Both failure modes (i) `Cannot find module 'playwright'` and (ii) chromium-install failure are closed. ✔
+
+### Confirmation that all prior (Cycle 1 + 2 + 3 + 4 + 5) items remain resolved
+
+All 14 prior actionable findings are still present and correct in the current plan text — no regression by later edits (each re-traced to source):
+
+- **Cycle-1 (5):** jsdom@26.1.0 in `apps/worker/package.json` `dependencies` (06-01 step 6 line 149; acceptance line 164) — lockfile-consistent; Temu fixture captured at `docker/fixture/html/product/temu-goods.html` (06-01 Task 2 step 0 line 182) consumed by worker spec + 4-service e2e; literal `'extract'` job name (06-01 step 3 line 137; acceptance line 161); `buildNormalizeDto` homed in `apps/worker/src/app/normalize-mapper.ts` (06-01 step 5 / 06-02 Task 1 line 83; acceptance line 162); worker healthcheck `apk add --no-cache redis` (06-03 Task 1 step 2d line 84; acceptance line 101). ✔
+- **Cycle-2 (2):** `PlaywrightExtraction` `@Injectable()` + `WorkerModule` provider (06-01 step 5 line 141; acceptance line 164); `packages/extraction-core/package.json` COPY added to BOTH `docker/api/Dockerfile` (06-03 Task 3) and worker Dockerfile (06-03 Task 1 step 2b), each `grep -c >= 2` (acceptance lines 103-104, 163-164). ✔
+- **Cycle-3 (3):** `ExtractionCoreModule` `exports` `[ExtractionService, ExtractionCacheService, VISION_CHART_EXTRACTOR]` (06-01 step 1 line 133; acceptance line 165) extended with `RedisMappingService` in both `providers`/`exports` (06-02 Task 2 step 1 line 107; acceptance line 123); worker `EXPOSE 3000` dropped (06-03 Task 1 step 2e line 85; acceptance line 104); api `packages/ai-extraction/package.json` COPY in both stages (06-03 Task 3 line 152; acceptance line 165). ✔
+- **Cycle-4 (1):** `chromium.launch` `--no-sandbox` under root worker (now also `--disable-dev-shm-usage`, Cycle-5 item 4). ✔
+- **Cycle-5 (4):** worker Dockerfile builds `worker:build` + copies `apps/worker/dist` (06-03 Task 1 (f)(g), acceptance line 105); api/worker/extraction-core BullMQ deps via explicit `--filter` (06-01 step 6 lines 143-146, acceptance FINDING 2 line 160); `playwright install --with-deps chromium` pinned to the runtime stage (06-03 Task 1 (c), acceptance FINDING 3 line 106); `--disable-dev-shm-usage` added (06-01 step 5 / acceptance FINDING B line 166). ✔
+- Secondary LOWs (job-id keying via returned `job.id`; SC3 cache-hit spy/counter override; moved-DTO import grep; stale `onlyBuiltDependencies` prose) all remain addressed.
+
+### New concerns (fresh adversarial pass)
+
+- **LOW (informational, already mitigated — NOT blocking) — `EXTRACTION_JOB_ATTEMPTS` / `EXTRACTION_JOB_BACKOFF_MS` env vars promised in 06-02 but not carried into 06-03's `<action>`.** 06-02 Task 1 step 1 (line 81) says "Add the EXTRACTION_JOB_ATTEMPTS / EXTRACTION_JOB_BACKOFF_MS env defaults to the compose env in 06-03 (no secret)." 06-03 Task 1 step 1 (line 81) sets the worker environment to `DATABASE_URL`, `REDIS_URL`, `GEMINI_API_KEY` only and never adds those two. This is a cross-plan loose end, BUT it is already mitigated: 06-02 Task 1 step 1 also hard-codes the code defaults `Number(process.env.EXTRACTION_JOB_ATTEMPTS ?? 3)` and `Number(process.env.EXTRACTION_JOB_BACKOFF_MS ?? 5000)`, so the worker/api function correctly without the compose vars (attempts=3, backoff=5000ms). No PLAN.md change is strictly required for correctness; the only residual is that the retry/backoff knobs are not externally tunable via compose at runtime. Optional PLAN.md tightening: add the two env entries to both `api` and `worker` service `environment:` blocks in 06-03 Task 1 step 1 so the promise in 06-02 is honored. Listed as informational/mitigated, NOT counted as an actionable blocker.
+
+- **LOW (verified NON-issue, logged to close it) — api/worker Redis env wiring is complete and correct.** 06-01 step 2 (line 135) sets `BullModule.forRoot({ connection: { url: process.env.REDIS_URL ?? 'redis://redis:6379', maxRetriesPerRequest: null, enableReadyCheck: false } })` in the api, and 06-01 step 5 (line 141) repeats the identical `BullModule.forRoot` in the worker module. 06-03 Task 1 step 1 (line 81) adds `REDIS_URL=redis://redis:6379` to the worker and "ensure api REDIS_URL=redis://redis:6379 is set in compose" (line 82). `RedisMappingService` (06-02 Task 2 step 1) builds its ioredis client from `process.env.REDIS_URL ?? 'redis://redis:6379'`. No `REDIS_HOST`-style split vars are needed because the scheme-bearing `REDIS_URL` is used end-to-end. Even if the api compose entry were omitted, the code default `'redis://redis:6379'` matches the compose `redis` service host, so connectivity holds. No concern.
+
+- **LOW (verified NON-issue, logged to close it) — worker runtime-dependency closure is complete under `--prod`.** The worker declares `@nestjs/bullmq`, `bullmq`, `ioredis`, `playwright`, `jsdom` explicitly (06-01 step 6) plus base NestJS/Prisma deps owned by the step-5 scaffold (`@nestjs/common`, `@nestjs/core`, `@prisma/client` — non-HTTP, so no `platform-express` needed). The build-stage manifest COPY set (06-03 Task 1 (b)) includes `extraction-core`, `extraction`, `ai-extraction`, and `apps/worker` in addition to the api-template `types/measurements/fit-engine/db`, covering the full `@fit/*` dependency closure. `pnpm install --frozen-lockfile --prod` (api-Dockerfile-derived, `docker/api/Dockerfile:47`) therefore retains every declared worker runtime dep, including the now-fixed `playwright` and `jsdom`. No missing-runtime-dep blocker remains. The Cycle-6 LOW about "base runtime deps enumeration" is owned by the scaffold step and is not a plan-contradiction of the kind that blocked (unlike the playwright root-devDep-vs-worker-dep contradiction, which is now fixed).
+
+### Risk Assessment (Cycle 7)
+
+The Cycle-6 `playwright`-dependency fix is correctly and soundly resolved — the worker now declares `playwright@1.62.1` in its own `dependencies` (06-01 step 6 line 148), an acceptance grep (line 165) verifies it, and the formerly-contradictory artifact line (254) is corrected; the `--prod` prune in `docker/api/Dockerfile:47` will retain it, closing both failure modes. All 14 prior findings (Cycle 1 ×5, Cycle 2 ×2, Cycle 3 ×3, Cycle 4 ×1, Cycle 5 ×4) remain resolved with no regression, each re-traced to source. The fresh adversarial pass surfaced one informational LOW (the `EXTRACTION_JOB_ATTEMPTS/BACKOFF_MS` env promise from 06-02 not carried into 06-03) which is fully mitigated by the `??` code defaults — not a blocker — plus two verified-clean LOWs (Redis env wiring complete; worker runtime-dep closure complete). No NEW HIGH concerns, and no NEW actionable MEDIUM/LOW that the latest PLAN.md fails to mitigate.
+
+### Consensus Summary (Cycle 7 update)
+
+- **Agreed strengths (unchanged):** promote-to-`@fit/extraction-core` boundary compliance (eslint `scope:app`→pure/app/infra/extraction at `eslint.config.mjs:42`); D-01/D-03 reuse intact; D-04 fail:true=completed honored; GET fallback chain correct; no HIGH threats; `@fit/*` source-bundling by webpack makes the Docker COPY fixes robust; `chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'] })` correctly specified; worker Dockerfile builds `worker:build` + copies `apps/worker/dist`; BullMQ deps declared in api/worker/extraction-core with `--filter` targets; `playwright install --with-deps chromium` pinned to the runtime stage; `jsdom` and `playwright` both now declared as `apps/worker` runtime dependencies (Cycle-1 + Cycle-6 fixed).
+- **Cycle-6 concern: RESOLVED** — `playwright@1.62.1` declared in `apps/worker/package.json` `dependencies` (06-01 step 6 line 148; acceptance grep line 165; artifact corrected line 254); worker import + chromium install now survive `--prod`.
+- **14 prior concerns: RESOLVED** (Cycle-1 ×5, Cycle-2 ×2, Cycle-3 ×3, Cycle-4 ×1, Cycle-5 ×4) — re-confirmed, no regression.
+- **New concerns:** Only one informational LOW (`EXTRACTION_JOB_ATTEMPTS`/`EXTRACTION_JOB_BACKOFF_MS` env vars promised in 06-02 but not added to 06-03 compose env) — fully mitigated by `?? 3`/`?? 5000` code defaults; NOT a blocker and NOT counted as actionable. Two verified-clean LOWs (Redis env wiring complete; worker runtime-dep closure complete under `--prod`).
+- **Divergent views:** None material. The plans are internally consistent and convergence-complete.
+
+---
+
+*Cycle 7 complete. 0 HIGH-severity concerns; 0 actionable MEDIUM/LOW concerns remain unresolved in the PLAN.md files (the sole NEW item is an informational LOW already mitigated by code defaults). All 15 prior findings across Cycle 1–6 are RESOLVED with no regression.*
