@@ -35,6 +35,9 @@
     },
     {
       "path": "./packages/extraction-core"
+    },
+    {
+      "path": "./apps/worker"
     }
   ],
   "compilerOptions": {}

@@ -217,7 +217,10 @@ export async function fetchImageCapped(
       const init: RequestInit & { dispatcher?: unknown } = {
         signal: controller.signal,
         redirect: 'manual',
-        dispatcher,
+        // Cast silences a transitive undici/undici-types version-skew type error
+        // (Agent vs Dispatcher). Runtime value is unchanged. Fixes the
+        // ai-extraction build so downstream consumers (worker) can build/test.
+        dispatcher: dispatcher as never,
       };
       const r = await fetch(currentUrl, init);
       if (r.status >= 300 && r.status < 400) {

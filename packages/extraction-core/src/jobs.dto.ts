@@ -1,4 +1,4 @@
-import { IsIn, IsNumber, IsObject, IsOptional, IsString, IsUrl, MaxLength, Min } from 'class-validator';
+import { IsOptional, IsString, IsUrl, MaxLength } from 'class-validator';
 
 /**
  * POST /v1/extraction/jobs payload (D-11) — the async-job analogue of
@@ -38,5 +38,5 @@ export class JobStatusDto {
 
   @IsOptional()
   // Lazy import avoided: ExtractionResultDto lives in the sibling dto file.
-  result?: import('./extraction-result.dto').ExtractionResultDto;
+  result?: import('./dto/extraction-result.dto.ts').ExtractionResultDto;
 }

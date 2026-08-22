@@ -18,19 +18,16 @@
       "path": "../../packages/measurements/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/types/tsconfig.lib.json"
-    },
-    {
-      "path": "../../packages/db/tsconfig.lib.json"
-    },
-    {
       "path": "../../packages/ai-extraction/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/extraction-core/tsconfig.lib.json"
     },
     {
       "path": "../../packages/extraction/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/extraction-core/tsconfig.lib.json"
+      "path": "../../packages/db/tsconfig.lib.json"
     }
   ]
 }

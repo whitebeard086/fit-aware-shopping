@@ -1,0 +1,145 @@
+import { INestApplication } from '@nestjs/common';
+import { HttpAdapterHost } from '@nestjs/core';
+import { Test } from '@nestjs/testing';
+import { VISION_CHART_EXTRACTOR, createMockExtractor } from '@fit/ai-extraction';
+import type { VisionChartExtractor } from '@fit/ai-extraction';
+import { Redis } from 'ioredis';
+import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { lookup } from 'node:dns/promises';
+import { AppModule } from '../app.module';
+import { AllExceptionsFilter } from '../common/filters/all-exceptions.filter';
+import { createValidationPipe } from '../common/validation-pipe';
+
+// The vision branch performs a server-side, SSRF-guarded image fetch. Mock DNS
+// so the SSRF guard resolves to a public IP (hermetic, mirrors extraction.e2e-spec).
+vi.mock('node:dns/promises', () => ({
+  lookup: vi.fn((): Promise<{ address: string; family: number }[]> =>
+    Promise.resolve([{ address: '0.0.0.0', family: 4 }]),
+  ),
+}));
+
+/**
+ * Async jobs e2e (Phase 6, R011 — SC1 + SC2).
+ *
+ * POST /v1/extraction/jobs enqueues a BullMQ job and returns IMMEDIATELY with a
+ * jobId and NO result (SC1). GET /v1/extraction/jobs/:id reads the BullMQ job
+ * state (SC2). The "worker processed → GET returns a real ExtractionResultDto"
+ * assertion requires the worker process to be running (the 06-03 4-service
+ * compose: Redis + worker + Postgres); without it, the job stays queued/active
+ * and the spec asserts the enqueue + state-read contract only.
+ *
+ * Redis is required for enqueue/getJob. The whole suite is skipped when Redis is
+ * unreachable so `nx run api:test` stays green in environments without Redis.
+ */
+async function redisAvailable(): Promise<boolean> {
+  const url = process.env.REDIS_URL ?? 'redis://localhost:6379';
+  const client = new Redis(url, { connectTimeout: 1500, maxRetriesPerRequest: 1 });
+  try {
+    await client.ping();
+    return true;
+  } catch {
+    return false;
+  } finally {
+    client.disconnect();
+  }
+}
+
+const hasRedis = await redisAvailable();
+
+describe.skipIf(!hasRedis)('Extraction jobs (e2e, 06-01)', () => {
+  let app: INestApplication;
+  let mockProvider: VisionChartExtractor;
+
+  function postJob(payload: Record<string, unknown>) {
+    return request(app.getHttpServer()).post('/v1/extraction/jobs').send(payload);
+  }
+
+  function getJob(id: string) {
+    return request(app.getHttpServer()).get(`/v1/extraction/jobs/${id}`);
+  }
+
+  beforeAll(async () => {
+    mockProvider = createMockExtractor();
+
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(VISION_CHART_EXTRACTOR)
+      .useValue(mockProvider)
+      .compile();
+
+    app = moduleRef.createNestApplication();
+    app.setGlobalPrefix('v1');
+    app.useGlobalPipes(createValidationPipe());
+    const httpAdapterHost = app.get(HttpAdapterHost);
+    app.useGlobalFilters(new AllExceptionsFilter(httpAdapterHost));
+    await app.init();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  const validJob = {
+    marketplace: 'temu',
+    url: 'https://www.temu.com/goods.html?goods_id=601193517091575',
+    externalId: '601193517091575',
+  };
+
+  it('POST /v1/extraction/jobs returns immediately with jobId and NO result (SC1)', async () => {
+    const res = await postJob(validJob).expect(200);
+
+    const body = res.body as { jobId: string; status: string; result?: unknown };
+    expect(typeof body.jobId).toBe('string');
+    expect(body.jobId.length).toBeGreaterThan(0);
+    expect(body.status).toBe('queued');
+    // No result is returned at enqueue time (SC1).
+    expect(body.result).toBeUndefined();
+  });
+
+  it('POST /v1/extraction/jobs rejects a payload missing required marketplace with 422 (V5)', async () => {
+    const { marketplace: _omit, ...missing } = validJob;
+    const res = await postJob(missing).expect(422);
+    expect(res.body.error?.code).toBeDefined();
+  });
+
+  it(
+    'GET /v1/extraction/jobs/:id reads the BullMQ job state (SC2)',
+    async () => {
+      const enq = await postJob(validJob).expect(200);
+      const jobId = (enq.body as { jobId: string }).jobId;
+
+      // Poll briefly; without the worker the job stays queued/active, with the
+      // worker it may complete. Either way the state is readable and result is
+      // only present once completed.
+      const validStates = ['waiting', 'active', 'completed', 'failed', 'delayed', 'paused'];
+      let lastStatus = '';
+      let lastResult: unknown;
+      for (let i = 0; i < 10; i++) {
+        const res = await getJob(jobId);
+        if (res.status === 200) {
+          const body = res.body as { status: string; result?: unknown };
+          lastStatus = body.status;
+          lastResult = body.result;
+          if (body.status === 'completed' || body.status === 'failed') break;
+        }
+        await new Promise((r) => setTimeout(r, 400));
+      }
+
+    expect(validStates).toContain(lastStatus);
+    if (lastStatus === 'completed') {
+      // Worker processed it through real extraction — result is a real
+      // ExtractionResultDto (fail or success).
+      expect(lastResult).toBeDefined();
+    } else {
+      // No worker running: result must not be leaked before completion (SC1).
+      expect(lastResult).toBeUndefined();
+    }
+  },
+    20000,
+  );
+
+  it('GET /v1/extraction/jobs/:unknown returns 404 JOB_NOT_FOUND', async () => {
+    const res = await getJob('nonexistent-job-id').expect(404);
+    expect(res.body.error?.code).toBe('JOB_NOT_FOUND');
+  });
+});
