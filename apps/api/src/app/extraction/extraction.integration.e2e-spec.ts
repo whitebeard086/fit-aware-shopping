@@ -10,9 +10,18 @@ import {
 } from '@fit/ai-extraction';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { lookup } from 'node:dns/promises';
 import { AppModule } from '../app.module';
 import { AllExceptionsFilter } from '../common/filters/all-exceptions.filter';
 import { createValidationPipe } from '../common/validation-pipe';
+
+// The vision branch now performs a server-side, SSRF-guarded image fetch
+// (CR-1/CR-2). Mock DNS so the SSRF guard resolves to a public IP in tests.
+vi.mock('node:dns/promises', () => ({
+  lookup: vi.fn((): Promise<{ address: string; family: number }[]> =>
+    Promise.resolve([{ address: '0.0.0.0', family: 4 }]),
+  ),
+}));
 
 /**
  * R010 cache behavior — integration spec against the REAL test Postgres
@@ -80,6 +89,31 @@ describe('Extraction cache (integration, real test DB)', () => {
     // Scriptable fake provider with a call counter (no live LLM key needed).
     mockProvider = createMockExtractor();
     extractSpy = vi.spyOn(mockProvider, 'extract');
+
+    // Hermetic network: resolve DNS to a public IP and return a valid (tiny)
+    // image so the SSRF-guarded fetch succeeds and the provider is exercised.
+    type DnsLookupRet = Awaited<ReturnType<typeof lookup>>;
+    vi.mocked(lookup).mockResolvedValue([{ address: '93.184.216.34', family: 4 }] as unknown as DnsLookupRet);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        const body = new Uint8Array([1, 2, 3]);
+        const reader = {
+          read: vi
+            .fn()
+            .mockResolvedValueOnce({ done: false, value: body })
+            .mockResolvedValue({ done: true }),
+        };
+        return {
+          ok: true,
+          status: 200,
+          headers: {
+            get: (k: string) => (k === 'content-type' ? 'image/png' : null),
+          },
+          body: { getReader: () => reader },
+        } as unknown as Response;
+      }),
+    );
 
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(VISION_CHART_EXTRACTOR)

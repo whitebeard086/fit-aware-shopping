@@ -5,6 +5,7 @@ import { PARSER_VERSION } from '@fit/measurements';
 import { VISION_CHART_EXTRACTOR, createMockExtractor } from '@fit/ai-extraction';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { lookup } from 'node:dns/promises';
 import { AppModule } from '../app.module';
 import { ErrorCodes } from '../common/errors/error-codes';
 import { AllExceptionsFilter } from '../common/filters/all-exceptions.filter';
@@ -12,6 +13,14 @@ import { ExtractionCacheService } from './extraction-cache.service';
 import type { ExtractionResultDto } from './dto/extraction-result.dto';
 import type { VisionChartExtractor } from '@fit/ai-extraction';
 import { createValidationPipe } from '../common/validation-pipe';
+
+// The vision branch now performs a server-side, SSRF-guarded image fetch
+// (CR-1/CR-2). Mock DNS so the SSRF guard resolves to a public IP in tests.
+vi.mock('node:dns/promises', () => ({
+  lookup: vi.fn((): Promise<{ address: string; family: number }[]> =>
+    Promise.resolve([{ address: '0.0.0.0', family: 4 }]),
+  ),
+}));
 
 /**
  * POST /v1/extraction/normalize (D-11/D-13/D-14) — e2e suite.
@@ -183,6 +192,31 @@ describe('Extraction vision fallback (e2e, 05-01)', () => {
   beforeAll(async () => {
     mockProvider = createMockExtractor();
     extractSpy = vi.spyOn(mockProvider, 'extract');
+
+    // Hermetic network: resolve DNS to a public IP and return a valid (tiny)
+    // image so the SSRF-guarded fetch succeeds and the provider is exercised.
+    type DnsLookupRet = Awaited<ReturnType<typeof lookup>>;
+    vi.mocked(lookup).mockResolvedValue([{ address: '93.184.216.34', family: 4 }] as unknown as DnsLookupRet);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        const body = new Uint8Array([1, 2, 3]);
+        const reader = {
+          read: vi
+            .fn()
+            .mockResolvedValueOnce({ done: false, value: body })
+            .mockResolvedValue({ done: true }),
+        };
+        return {
+          ok: true,
+          status: 200,
+          headers: {
+            get: (k: string) => (k === 'content-type' ? 'image/png' : null),
+          },
+          body: { getReader: () => reader },
+        } as unknown as Response;
+      }),
+    );
 
     cacheStore = new Map<string, ExtractionResultDto>();
     const mockCache = {

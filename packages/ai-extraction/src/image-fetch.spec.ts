@@ -1,10 +1,32 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeAll } from 'vitest';
+import { lookup } from 'node:dns/promises';
 import { fetchImageCapped, ImageFetchError } from './image-fetch.js';
 
+// The SSRF guard resolves the host via dns.lookup; mock it so the suite stays
+// hermetic (no real DNS) and every host defaults to a public IP. Individual
+// tests override the resolution to exercise the private-IP rejection (CR-2).
+vi.mock('node:dns/promises', () => ({
+  lookup: vi.fn((): Promise<{ address: string; family: number }[]> =>
+    Promise.resolve([{ address: '0.0.0.0', family: 4 }]),
+  ),
+}));
+
 const URL = 'https://example.com/chart.png';
+const PUBLIC_IP = '93.184.216.34';
+
+// `vi.mocked(lookup).mockResolvedValue` resolves the `lookup` overload set to a
+// single `LookupAddress`; the SSRF guard actually awaits an array. Cast the
+// mock value to satisfy the type without changing runtime behavior.
+type DnsLookupRet = Awaited<ReturnType<typeof lookup>>;
+
+beforeAll(() => {
+  vi.mocked(lookup).mockResolvedValue([{ address: PUBLIC_IP, family: 4 }] as unknown as DnsLookupRet);
+});
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.mocked(lookup).mockReset();
+  vi.mocked(lookup).mockResolvedValue([{ address: PUBLIC_IP, family: 4 }] as unknown as DnsLookupRet);
 });
 
 function fakeResponse(overrides: {
@@ -134,6 +156,91 @@ describe('fetchImageCapped (D-07)', () => {
       ImageFetchError,
     );
     await expect(fetchImageCapped(URL, 5 * 1024 * 1024, 10)).rejects.toMatchObject({
+      code: 'IMAGE_UNREADABLE',
+    });
+  });
+});
+
+describe('fetchImageCapped SSRF guard (CR-2)', () => {
+  it('rejects non-https schemes', async () => {
+    await expect(fetchImageCapped('http://example.com/chart.png')).rejects.toMatchObject({
+      code: 'IMAGE_UNREADABLE',
+    });
+  });
+
+  it('rejects urls carrying credentials', async () => {
+    await expect(
+      fetchImageCapped('https://user:pass@example.com/chart.png'),
+    ).rejects.toMatchObject({ code: 'IMAGE_UNREADABLE' });
+  });
+
+  it('rejects private/loopback/link-local IP hosts', async () => {
+    await expect(fetchImageCapped('https://127.0.0.1/chart.png')).rejects.toMatchObject({
+      code: 'IMAGE_UNREADABLE',
+    });
+    await expect(fetchImageCapped('https://10.0.0.5/chart.png')).rejects.toMatchObject({
+      code: 'IMAGE_UNREADABLE',
+    });
+    await expect(fetchImageCapped('https://169.254.169.254/chart.png')).rejects.toMatchObject({
+      code: 'IMAGE_UNREADABLE',
+    });
+  });
+
+  it('blocks hosts that resolve to a private IP (DNS-rebinding class)', async () => {
+    vi.mocked(lookup).mockResolvedValue([{ address: '192.168.1.1', family: 4 }] as unknown as DnsLookupRet);
+    vi.stubGlobal('fetch', vi.fn());
+    await expect(
+      fetchImageCapped('https://internal.cdn.example/chart.png'),
+    ).rejects.toMatchObject({ code: 'IMAGE_UNREADABLE' });
+  });
+
+  it('allows a public https host and proceeds to the fetch', async () => {
+    vi.mocked(lookup).mockResolvedValue([{ address: PUBLIC_IP, family: 4 }] as unknown as DnsLookupRet);
+    const body = new Uint8Array([1, 2, 3]);
+    const reader = {
+      read: vi
+        .fn()
+        .mockResolvedValueOnce({ done: false, value: body })
+        .mockResolvedValue({ done: true }),
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        fakeResponse({
+          ok: true,
+          status: 200,
+          contentType: 'image/png',
+          body: { getReader: () => reader },
+        }),
+      ),
+    );
+    const result = await fetchImageCapped(URL, 5 * 1024 * 1024);
+    expect(result.mimeType).toBe('image/png');
+    expect(result.base64).toBe(Buffer.from([1, 2, 3]).toString('base64'));
+  });
+
+  it('re-validates every redirect hop against the SSRF guard', async () => {
+    // First hop resolves public; it redirects to a private host, which must
+    // be blocked instead of followed.
+    vi.mocked(lookup)
+      .mockResolvedValueOnce([{ address: PUBLIC_IP, family: 4 }] as unknown as DnsLookupRet)
+      .mockResolvedValueOnce([{ address: '10.0.0.9', family: 4 }] as unknown as DnsLookupRet);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        ({
+          ok: true,
+          status: 302,
+          statusText: 'Found',
+          headers: {
+            get: (k: string) =>
+              k === 'location' ? 'https://10.0.0.9/secret.png' : null,
+          },
+          body: null,
+        }) as unknown as Response,
+      ),
+    );
+    await expect(fetchImageCapped(URL)).rejects.toMatchObject({
       code: 'IMAGE_UNREADABLE',
     });
   });
