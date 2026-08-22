@@ -3,21 +3,38 @@ packages:
   - "packages/*"
   - "packages"
 shamefullyHoist: true
-onlyBuiltDependencies:
-  - spawn-sync
+pnpm:
+  onlyBuiltDependencies:
+    - spawn-sync
+    - "@parcel/watcher"
+    - "@swc/core"
+    - less
+    - nx
+    - unrs-resolver
+    - prisma
+    - argon2
+    - "@prisma/client"
+    - esbuild
+    - "@prisma/engines"
+    - "@google/genai"
+    - protobufjs
+    - playwright
+    - jsdom
+    - msgpackr-extract
+    - sharp
 allowBuilds:
-  '@parcel/watcher': true
-  "@swc/core": true
-  less: true
-  nx: true
-  unrs-resolver: true
-  prisma: true
-  argon2: true
-  "@prisma/client": true
-  esbuild: true
-  "@prisma/engines": true
-  "@nestjs/core": false
-  spawn-sync: set this to true or false
-  sharp: set this to true or false
   '@google/genai': true
+  '@parcel/watcher': true
+  '@prisma/client': true
+  '@prisma/engines': true
+  '@swc/core': true
+  argon2: true
+  esbuild: true
+  jsdom: true
+  less: true
+  msgpackr-extract: true
+  nx: true
+  playwright: true
+  prisma: true
   protobufjs: true
+  unrs-resolver: true

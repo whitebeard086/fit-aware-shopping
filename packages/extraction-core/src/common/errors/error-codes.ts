@@ -1,0 +1,10 @@
+export const ErrorCodes = {
+  VALIDATION_FAILED: 'VALIDATION_FAILED',
+  UNPARSEABLE_CHART: 'UNPARSEABLE_CHART',
+  EMAIL_TAKEN: 'EMAIL_TAKEN',
+  INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
+  PROFILE_NOT_FOUND: 'PROFILE_NOT_FOUND',
+  NOT_OWNER: 'NOT_OWNER',
+  /** 401 — fitProfileId on evaluate arrived without a verified user (D-06 service gate). */
+  AUTH_REQUIRED: 'AUTH_REQUIRED',
+} as const;

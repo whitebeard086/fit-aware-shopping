@@ -35,6 +35,7 @@
     "fast-check": "4.9.0",
     "nx": "23.1.1",
     "prettier": "^3.8.1",
+    "playwright": "1.62.1",
     "supertest": "^7.2.2",
     "tslib": "^2.3.0",
     "tsx": "^4.23.12",

@@ -15,7 +15,7 @@ import {
   ValidatorConstraintInterface,
 } from 'class-validator';
 import { InlineProfileDto } from '../../fit-profiles/dto/inline-profile.dto';
-import { NormalizedSizeDto } from '../../extraction/dto/extraction-result.dto';
+import { NormalizedSizeDto } from '@fit/extraction-core';
 import { ProductMetaDto } from './product-meta.dto';
 import { StructuredSizeRowDto } from './structured-size-row.dto';
 

@@ -15,7 +15,7 @@ import { CANONICAL_UNIT } from '@fit/types';
 import type { FitProfile as DbFitProfile } from '@fit/db';
 import { ErrorCodes } from '../common/errors/error-codes';
 import { FitProfilesService } from '../fit-profiles/fit-profiles.service';
-import type { NormalizedSizeDto } from '../extraction/dto/extraction-result.dto';
+import type { NormalizedSizeDto } from '@fit/extraction-core';
 import { EvaluateDto } from './dto/evaluate.dto';
 
 /**

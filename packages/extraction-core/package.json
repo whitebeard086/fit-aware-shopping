@@ -1,0 +1,35 @@
+{
+  "name": "@fit/extraction-core",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "nx": {
+    "tags": [
+      "scope:app"
+    ]
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "@fit/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@fit/db": "workspace:*",
+    "@fit/ai-extraction": "workspace:*",
+    "@fit/measurements": "workspace:*",
+    "@fit/types": "workspace:*",
+    "@nestjs/common": "^11.0.0",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.15.1",
+    "reflect-metadata": "^0.2.0",
+    "rxjs": "^7.8.0",
+    "ioredis": "6.0.0"
+  }
+}

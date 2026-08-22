@@ -32,6 +32,9 @@
     },
     {
       "path": "./packages/ai-extraction"
+    },
+    {
+      "path": "./packages/extraction-core"
     }
   ],
   "compilerOptions": {}

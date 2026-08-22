@@ -319,7 +319,10 @@ export class TemuAdapter implements MarketplaceExtractor {
       // (RESEARCH Pitfall 3) so the post-click re-scan finds it.
       const sizeGuideTrigger = findSizeGuideTrigger(page);
       if (sizeGuideTrigger) {
-        page.click(sizeGuideTrigger);
+        // `click` is `Promise<void>` (ADR-006): await the reveal so the
+        // post-click re-scan sees the revealed chart even when the click is a
+        // real async Playwright click (server-side path).
+        await page.click(sizeGuideTrigger);
         const revealed = scanVisibleDomChart(page);
         if (revealed) {
           chartText = revealed;

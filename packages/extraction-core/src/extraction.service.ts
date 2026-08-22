@@ -1,10 +1,10 @@
 import { Injectable, UnprocessableEntityException, Inject, Logger } from '@nestjs/common';
 import { parseChartText, normalizeChart, PARSER_VERSION, warningDiagnostic } from '@fit/measurements';
 import type { NormalizeResult } from '@fit/measurements';
-import { ErrorCodes } from '../common/errors/error-codes';
-import { NormalizeDto } from './dto/normalize.dto';
-import type { ExtractionResultDto } from './dto/extraction-result.dto';
-import { ExtractionCacheService, computeRawInputHash } from './extraction-cache.service';
+import { ErrorCodes } from './common/errors/error-codes.js';
+import { NormalizeDto } from './dto/normalize.dto.js';
+import type { ExtractionResultDto } from './dto/extraction-result.dto.js';
+import { ExtractionCacheService, computeRawInputHash } from './extraction-cache.service.js';
 import { VISION_CHART_EXTRACTOR, GEMINI_MODEL, visionDiagnostic, fetchImageCapped, ImageFetchError, type VisionChartExtractor, type VisionFailReason } from '@fit/ai-extraction';
 import { createHash } from 'node:crypto';
 
@@ -18,6 +18,10 @@ import { createHash } from 'node:crypto';
  *
  * The deterministic text path is unchanged and never calls the vision
  * provider when `rawSizeChart` is supplied.
+ *
+ * Promoted into @fit/extraction-core (Phase 6) so BOTH the API and the worker
+ * consume the identical normalize + cache-write path (D-01/D-03) — the worker
+ * reuses this exact method for async jobs.
  */
 @Injectable()
 export class ExtractionService {

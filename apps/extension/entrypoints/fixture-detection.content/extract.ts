@@ -22,10 +22,12 @@ export function createPageContext(): PageContext {
       document.querySelector(selector) as T | null,
     querySelectorAll: <T extends Element = Element>(selector: string): T[] =>
       Array.from(document.querySelectorAll(selector)) as T[],
-    click: (el) => {
+    click: async (el) => {
       // Reveal the size-guide trigger before clicking (D-02): scroll into
       // view then dispatch the click, mirroring a real user gesture.
       // Optional call — jsdom test environments lack scrollIntoView.
+      // `Promise<void>` matches the PageContext contract so the server-side
+      // Playwright reveal path can `await` a real browser click (ADR-006).
       el.scrollIntoView?.({ block: 'center' });
       (el as HTMLElement).click();
     },

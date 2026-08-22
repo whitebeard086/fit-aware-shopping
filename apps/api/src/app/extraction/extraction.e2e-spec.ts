@@ -9,8 +9,8 @@ import { lookup } from 'node:dns/promises';
 import { AppModule } from '../app.module';
 import { ErrorCodes } from '../common/errors/error-codes';
 import { AllExceptionsFilter } from '../common/filters/all-exceptions.filter';
-import { ExtractionCacheService } from './extraction-cache.service';
-import type { ExtractionResultDto } from './dto/extraction-result.dto';
+import { ExtractionCacheService } from '@fit/extraction-core';
+import type { ExtractionResultDto } from '@fit/extraction-core';
 import type { VisionChartExtractor } from '@fit/ai-extraction';
 import { createValidationPipe } from '../common/validation-pipe';
 

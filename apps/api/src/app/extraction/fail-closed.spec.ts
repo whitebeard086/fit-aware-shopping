@@ -13,8 +13,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { lookup } from 'node:dns/promises';
 import { AppModule } from '../app.module';
 import { AllExceptionsFilter } from '../common/filters/all-exceptions.filter';
-import { ExtractionCacheService } from './extraction-cache.service';
-import type { ExtractionResultDto } from './dto/extraction-result.dto';
+import { ExtractionCacheService } from '@fit/extraction-core';
+import type { ExtractionResultDto } from '@fit/extraction-core';
 import { createValidationPipe } from '../common/validation-pipe';
 
 // The vision branch now performs a server-side, SSRF-guarded image fetch

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { PrismaService, Prisma } from '@fit/db';
-import type { ExtractionResultDto } from './dto/extraction-result.dto';
+import type { ExtractionResultDto } from './dto/extraction-result.dto.js';
 
 /**
  * Stable hash of the chart-relevant raw inputs only (D-10 / Pitfall 6).
@@ -30,6 +30,9 @@ export function computeRawInputHash(
  * results are written (D-11). `read` returns the full stored
  * ExtractionResultDto for replay (D-12); the caller is responsible for
  * verifying the rawInputHash on hit.
+ *
+ * Promoted into @fit/extraction-core (Phase 6) so the API and the worker share
+ * the identical cache-write path (D-01/D-03).
  */
 @Injectable()
 export class ExtractionCacheService {
