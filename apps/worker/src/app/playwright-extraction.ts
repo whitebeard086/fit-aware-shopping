@@ -22,20 +22,42 @@ import { TemuAdapter, type PageContext, type RawProductData } from '@fit/extract
 @Injectable()
 export class PlaywrightExtraction {
   /**
+   * Size-chart container selector (mirrors the adapter's CHART_SELECTOR). Used
+   * only as a best-effort readiness wait after navigation (WR-4).
+   */
+  private static readonly CHART_SELECTOR = 'table, [class*="sizeGuide"], [class*="size-guide"]';
+
+  /**
    * Render `url` in headless Chromium and extract via the shared TemuAdapter.
    *
-   * FINDING 4: the worker container (copied from docker/api/Dockerfile) runs as
-   * root with NO non-root USER directive, so Chromium requires `--no-sandbox`;
-   * `--disable-dev-shm-usage` avoids `/dev/shm` crashes on larger pages in the
-   * small default Docker `/dev/shm`.
+   * WR-3: the worker container now runs as a dedicated non-root `playwright`
+   * user (see docker/worker/Dockerfile). Chromium still launches with
+   * `--no-sandbox` because the minimal Alpine runtime lacks the namespaces the
+   * Chromium sandbox needs; this is an accepted, documented trade-off — the
+   * browser is additionally contained by the SSRF allow-list (CR-1) so it only
+   * ever fetches vetted marketplace hosts, and by `--disable-dev-shm-usage`
+   * (avoids `/dev/shm` crashes on larger pages in the small default Docker
+   * `/dev/shm`).
    */
   async extract(url: string, externalId?: string): Promise<RawProductData> {
-    const browser: Browser = await chromium.launch({
-      args: ['--no-sandbox', '--disable-dev-shm-usage'],
-    });
+    // `let` + `| undefined` so a failed `launch()` leaves `browser` in a defined
+    // (undefined) state — otherwise referencing it in `finally` would throw a
+    // TDZ ReferenceError that masks the real launch error (WR-2).
+    let browser: Browser | undefined;
     try {
+      browser = await chromium.launch({
+        args: ['--no-sandbox', '--disable-dev-shm-usage'],
+      });
       const page: Page = await browser.newPage();
-      await page.goto(url, { waitUntil: 'networkidle' });
+
+      // WR-4: `networkidle` can hang on long-poll/analytics connections, causing
+      // a 30s timeout that fails the job. Use `domcontentloaded` with a bounded
+      // timeout, then best-effort wait for the chart container (non-fatal if it
+      // never appears — the adapter's click-reveal ladder handles that).
+      await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20_000 });
+      await page
+        .waitForSelector(PlaywrightExtraction.CHART_SELECTOR, { timeout: 10_000 })
+        .catch(() => {});
 
       // Mutable DOM snapshot: `click` re-parses after the Playwright reveal so
       // the adapter's post-click re-scan (scanVisibleDomChart) observes the
@@ -57,9 +79,14 @@ export class PlaywrightExtraction {
         click: async (el: Element): Promise<void> => {
           const text = el.textContent?.trim();
           if (text) {
-            // Map the jsdom element to a Playwright text locator and perform a
-            // real click; then re-read the DOM for the reveal.
-            await page.click(`text=${JSON.stringify(text)}`);
+            // WR-5: `text=...` strict mode throws when multiple elements match.
+            // Scope to the first match; a failed reveal is non-fatal — the chart
+            // may already be present in the SSR state, so we just re-read the DOM.
+            try {
+              await page.getByText(text, { exact: true }).first().click({ timeout: 5_000 });
+            } catch {
+              // Non-fatal: skip the reveal, re-read DOM below.
+            }
           }
           await ctx.refresh();
         },
@@ -68,7 +95,8 @@ export class PlaywrightExtraction {
       const adapter = new TemuAdapter();
       return adapter.extractProduct(pageContext);
     } finally {
-      await browser.close();
+      // WR-2: launch() may have thrown before `browser` was assigned.
+      if (browser) await browser.close();
     }
   }
 }
