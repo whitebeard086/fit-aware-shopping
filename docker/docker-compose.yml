@@ -25,10 +25,15 @@ services:
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
       REFRESH_TOKEN_SECRET: ${REFRESH_TOKEN_SECRET:?REFRESH_TOKEN_SECRET is required}
       PORT: 3000
+      REDIS_URL: redis://redis:6379
+      EXTRACTION_JOB_ATTEMPTS: ${EXTRACTION_JOB_ATTEMPTS:-3}
+      EXTRACTION_JOB_BACKOFF_MS: ${EXTRACTION_JOB_BACKOFF_MS:-5000}
     ports:
       - "3000:3000"
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:3000/v1/health || exit 1"]
@@ -36,6 +41,38 @@ services:
       timeout: 5s
       retries: 5
       start_period: 15s
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  worker:
+    build:
+      context: ..
+      dockerfile: docker/worker/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://fit:${POSTGRES_PASSWORD:-fit}@postgres:5432/fit
+      REDIS_URL: redis://redis:6379
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      EXTRACTION_JOB_ATTEMPTS: ${EXTRACTION_JOB_ATTEMPTS:-3}
+      EXTRACTION_JOB_BACKOFF_MS: ${EXTRACTION_JOB_BACKOFF_MS:-5000}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # ApplicationContext (no HTTP) — liveness is the Redis/BullMQ connection.
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -h redis ping || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
   fixture:
     image: nginx:alpine

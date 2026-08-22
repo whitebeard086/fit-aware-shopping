@@ -16,6 +16,8 @@ COPY packages/types/package.json ./packages/types/
 COPY packages/measurements/package.json ./packages/measurements/
 COPY packages/fit-engine/package.json ./packages/fit-engine/
 COPY packages/db/package.json ./packages/db/
+COPY packages/extraction-core/package.json ./packages/extraction-core/
+COPY packages/ai-extraction/package.json ./packages/ai-extraction/
 
 # Install dependencies
 RUN pnpm install --frozen-lockfile
@@ -42,6 +44,8 @@ COPY packages/db/package.json ./packages/db/
 COPY packages/types/package.json ./packages/types/
 COPY packages/measurements/package.json ./packages/measurements/
 COPY packages/fit-engine/package.json ./packages/fit-engine/
+COPY packages/extraction-core/package.json ./packages/extraction-core/
+COPY packages/ai-extraction/package.json ./packages/ai-extraction/
 
 # Install production dependencies only
 RUN pnpm install --frozen-lockfile --prod

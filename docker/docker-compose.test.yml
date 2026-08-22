@@ -18,5 +18,39 @@ services:
       retries: 10
       start_period: 10s
 
+  redis-test:
+    image: redis:7-alpine
+    profiles: ["test"]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  worker-test:
+    build:
+      context: ..
+      dockerfile: docker/worker/Dockerfile
+    profiles: ["test"]
+    environment:
+      DATABASE_URL: postgresql://fit:${POSTGRES_PASSWORD:-fit}@postgres-test:5432/fit_test
+      REDIS_URL: redis://redis-test:6379
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      EXTRACTION_JOB_ATTEMPTS: ${EXTRACTION_JOB_ATTEMPTS:-3}
+      EXTRACTION_JOB_BACKOFF_MS: ${EXTRACTION_JOB_BACKOFF_MS:-5000}
+    depends_on:
+      postgres-test:
+        condition: service_healthy
+      redis-test:
+        condition: service_healthy
+    # ApplicationContext (no HTTP) — liveness is the Redis/BullMQ connection.
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -h redis-test ping || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
 volumes:
   fit_test_pgdata:
