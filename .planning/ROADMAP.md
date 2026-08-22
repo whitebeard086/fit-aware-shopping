@@ -157,20 +157,20 @@ Plans:
    3. Normalized charts are cached keyed by a stable marketplace/product identifier storing raw-input hash, extractor version, parser version, model version, and timestamp; a repeat evaluation hits the cache, not the LLM.
    4. Cached results are invalidated/reprocessable when extraction code or versions change.
 
-**Plans**: 4 plans
+**Plans**: 4/4 plans executed
 Plans:
 **Wave 1**
 
-- [ ] 05-01-PLAN.md — Tracer: vision-fallback happy path end-to-end (mock provider + ExtractionCache model + cache service + inline normalize branch + DTO metadata); human-verify gate on @google/genai; [BLOCKING] Prisma schema push
+- [x] 05-01-PLAN.md — Tracer: vision-fallback happy path end-to-end (mock provider + ExtractionCache model + cache service + inline normalize branch + DTO metadata); human-verify gate on @google/genai; [BLOCKING] Prisma schema push
 
 **Wave 2** *(blocked on 05-01)*
 
-- [ ] 05-02-PLAN.md — Real Gemini provider: responseJsonSchema, GoogleGenAI client, class-validator double-validation, finishReason branching, 3-attempt repair-retry, capped image fetch, unit specs (R009)
-- [ ] 05-03-PLAN.md — Cache hardening: raw-input hash, '' sentinel, version-in-key invalidation, hash-verified hit, fail:false-only writes + real-DB integration spec (R010)
+- [x] 05-02-PLAN.md — Real Gemini provider: responseJsonSchema, GoogleGenAI client, class-validator double-validation, finishReason branching, 3-attempt repair-retry, capped image fetch, unit specs (R009)
+- [x] 05-03-PLAN.md — Cache hardening: raw-input hash, '' sentinel, version-in-key invalidation, hash-verified hit, fail:false-only writes + real-DB integration spec (R010)
 
 **Wave 3** *(blocked on 05-02, 05-03)*
 
-- [ ] 05-04-PLAN.md — Fail-closed + env-gating + extractionConfidence/warnings + structured log + fail-closed e2e; edge-coverage assumptions & prohibitions surfaced
+- [x] 05-04-PLAN.md — Fail-closed + env-gating + extractionConfidence/warnings + structured log + fail-closed e2e; edge-coverage assumptions & prohibitions surfaced
 
 ### Phase 6: Async Extraction
 
@@ -184,7 +184,19 @@ Plans:
   3. Failed jobs retry with backoff and are never silently dropped; completed jobs reuse the Phase 5 cache.
   4. The worker runs in Docker Compose alongside API, Postgres, and Redis, while the synchronous `POST /v1/extraction/normalize` path still works unchanged.
 
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+**Wave 1**
+
+- [ ] 06-01-PLAN.md — Tracer: promote @fit/extraction-core, add POST/GET /v1/extraction/jobs, scaffold apps/worker, verify one real job (Wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 06-02-PLAN.md — Retry/backoff (env-configurable) + D-04 split + Redis job→productKey mapping + GET cache fallback (Wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 06-03-PLAN.md — Compose redis:7-alpine + worker service (Playwright chromium) + 4-service e2e; sync /normalize unchanged (Wave 3)
 
 ### Phase 7: Hardening
 
@@ -212,6 +224,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | 2. API | 4/4 | In Progress|  |
 | 3. Extension Fixture Demo | 4/4 | In Progress|  |
 | 4. Real Marketplace Adapter | 1/4 | In Progress|  |
-| 5. AI Fallback | 0/TBD | Not started | - |
-| 6. Async Extraction | 0/TBD | Not started | - |
+| 5. AI Fallback | 4/4 | In Progress|  |
+| 6. Async Extraction | 3 plans | Planned | - |
 | 7. Hardening | 0/TBD | Not started | - |
