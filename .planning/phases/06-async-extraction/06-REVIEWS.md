@@ -2,9 +2,10 @@
 phase: 06-async-extraction
 slug: async-extraction
 reviewers: [inline-self]
-reviewed_at: 2026-08-22T20:15:00+00:00
+reviewed_at: 2026-08-22T21:30:00+00:00
 reviewed_at_cycle2: 2026-08-22T18:45:00+00:00 (inline self re-review, no external AI)
 reviewed_at_cycle3: 2026-08-22T20:15:00+00:00 (inline self re-review, no external AI)
+reviewed_at_cycle4: 2026-08-22T21:30:00+00:00 (inline self re-review, no external AI)
 plans_reviewed:
   - 06-01-PLAN.md
   - 06-02-PLAN.md
@@ -238,3 +239,48 @@ The 2 Cycle-2 findings are correctly and soundly addressed (verifiable `<action>
 ---
 
 *Cycle 3 complete. 0 HIGH-severity concerns; 1 actionable MEDIUM (`ExtractionCoreModule` missing `exports`) + 2 non-blocking LOW observations remain unresolved in the PLAN.md files.*
+
+---
+
+## Cycle 4 Re-Review (2026-08-22T21:30:00+00:00)
+
+> Convergence check. Inline, source-grounded adversarial re-review. No external AI CLI used. Re-verified the 3 Cycle-3 fixes against the CURRENT plan text (06-01/06-02/06-03) AND the live repo (`docker/api/Dockerfile:53`, `apps/api/src/app/extraction/extraction.module.ts:3`, `pnpm-lock.yaml:248` jsdom@26.1.0, `docker/docker-compose.yml:40-44` fixture mount). Ran a fresh adversarial pass on container/runtime + Docker boundaries.
+
+### Per-finding status of the 3 Cycle-3 items
+
+1. **MEDIUM — `ExtractionCoreModule` missing `exports` → RESOLVED (sound, verified in plan text).** 06-01 step 1 (line 132) now defines the module with `providers [...]` and explicitly `exports [ExtractionService, ExtractionCacheService, VISION_CHART_EXTRACTOR]`; acceptance (line 158) requires a `grep -n "exports"` plus the three symbols on the line. 06-02 Task 2 step 1 (line 107) extends it: `add RedisMappingService to BOTH the providers array and the exports array (the exports array already lists ExtractionService, ExtractionCacheService, VISION_CHART_EXTRACTOR ... the full exports becomes [ExtractionService, ExtractionCacheService, VISION_CHART_EXTRACTOR, RedisMappingService])`; acceptance (line 123) greps for `RedisMappingService` in both arrays. This closes the api-controller + worker-processor DI bootstrap class of failure. Correct and verifiable. ✔
+
+2. **LOW — worker Dockerfile retained `EXPOSE 3000` → RESOLVED (sound).** 06-03 Task 1 step 2(e) (line 85) explicitly DROPS the inherited `EXPOSE 3000` (`sed -i '/^EXPOSE 3000/d' docker/worker/Dockerfile`); acceptance (line 100) asserts `grep -c "EXPOSE 3000" docker/worker/Dockerfile` returns 0 AND the api Dockerfile retains it (returns 1). Repo-confirmed the api Dockerfile still has `EXPOSE 3000` at `docker/api/Dockerfile:53`, so the copy-with-delete delta is the right correction. ✔
+
+3. **LOW — api Dockerfile omitted `packages/ai-extraction/package.json` COPY → RESOLVED (sound, repo-confirmed need).** 06-03 Task 3 step 1 (lines 146, 148) adds `COPY packages/ai-extraction/package.json` in BOTH the build-stage and runtime-stage pre-install COPY sets; acceptance (FINDING C, line 159) asserts `grep -c "packages/ai-extraction/package.json" docker/api/Dockerfile` >= 2. Repo-confirmed: `apps/api/src/app/extraction/extraction.module.ts:3` imports `@fit/ai-extraction`, and the current api Dockerfile COPY set (`docker/api/Dockerfile:15-18,41-44`) lists only types/measurements/fit-engine/db — so the asymmetry was real and is now closed. The source-bundling robustness caveat from Cycle 3 still holds, but the fix is present regardless. ✔
+
+### Confirmation that prior (Cycle 1 + Cycle 2) items remain resolved
+
+All seven prior actionable findings are still present and correct in the current plan text — no regression by later edits:
+- **Cycle-1 (5):** jsdom@26.1.0 declared in `apps/worker/package.json` `dependencies` (06-01 step 6 line 142; cross-ref 06-03 line 84d); Temu fixture captured at `docker/fixture/html/product/temu-goods.html` (06-01 Task 2 step 0 line 174) consumed by worker spec + 4-service e2e; literal `'extract'` job name (06-01 step 3 line 136); `buildNormalizeDto` homed in `apps/worker/src/app/normalize-mapper.ts` (06-01 step 5 / 06-02 Task 1 line 83); worker healthcheck `apk add --no-cache redis` (06-03 Task 1 step 2d line 84). Lockfile jsdom@26.1.0 confirmed at `pnpm-lock.yaml:248`.
+- **Cycle-2 (2):** `PlaywrightExtraction` `@Injectable()` + `WorkerModule` provider (06-01 step 5 line 140; acceptance line 157); `packages/extraction-core/package.json` COPY added to BOTH `docker/api/Dockerfile` (06-03 Task 3) and worker Dockerfile (06-03 Task 1 step 2b), each with `grep -c >= 2` acceptance.
+- **Cycle-3 (2 LOW):** worker `EXPOSE 3000` dropped (above); api `ai-extraction` COPY asymmetry closed (above).
+- Secondary LOWs (job-id keying via returned `job.id`; SC3 cache-hit spy/counter override; moved-DTO import grep; stale `onlyBuiltDependencies` prose) all remain addressed.
+
+### New concerns (fresh adversarial pass)
+
+- **MEDIUM — `chromium.launch()` will run as root in-container without `--no-sandbox` and crash.** The api/worker Dockerfile (alpine base, no `USER` directive — verified `docker/api/Dockerfile` has NO `USER` line, so the worker copies it and also runs as root) launches Playwright Chromium via `chromium.launch()` with no args (06-01 step 5 line 140: `chromium.launch(); page.goto(...)`; grep across all plans for `no-sandbox` returns nothing). Playwright/Chromium explicitly require `--no-sandbox` (or a non-root user) when launched as root; otherwise the worker `extraction.processor` throws "Running as root without --no-sandbox is not supported" and EVERY job fails infra-level, defeating the whole async path in the 4-service compose (SC4). Fix: pass `chromium.launch({ args: ['--no-sandbox'] })` (or set a non-root `USER` in the worker image). PLAN.md change needed in 06-01 step 5 (playwright-extraction.ts launch args) — NOT yet in any `<action>`/`<acceptance_criteria>`.
+
+- **LOW — no `USER` / non-root hardening in worker image (informational).** Related to the above; adopting `--no-sandbox` is the minimal fix, but a non-root `USER` would be the more secure posture. Non-blocking; `--no-sandbox` alone closes the crash. Listed only so the security posture (T-6-09 "local-only, accept") is a conscious choice, not an oversight. No separate PLAN.md task strictly required beyond the `--no-sandbox` arg.
+
+- **LOW (verified NON-issue, logged to close it) — 4-service e2e fixture path resolves correctly.** Fresh check: `docker/docker-compose.yml:40-44` mounts `./fixture/html` to `/usr/share/nginx/html:ro` on `nginx:alpine`, so `http://fixture:80/product/temu-goods.html` (06-03 Task 2 step 2 line 117) maps to `docker/fixture/html/product/temu-goods.html` — which 06-01 Task 2 step 0 creates. Path is consistent; no concern.
+
+### Risk Assessment (Cycle 4)
+
+The 3 Cycle-3 findings are correctly and soundly resolved (each maps to a concrete, verifiable `<action>`/`<acceptance_criteria>`, and items 2–3 were independently repo-confirmed as genuinely-needed fixes). All 7 prior actionable findings (Cycle 1 + 2 + 3) remain resolved with no regression. One NEW MEDIUM was found: `chromium.launch()` lacks `--no-sandbox` while the worker image runs as root, which would crash every job in the Docker compose (same failure surface as the DI/exports class — a bootstrap/runtime-blocker for SC4). Two LOW items (non-root hardening note; fixture path verified clean) are non-blocking. No NEW HIGH concerns.
+
+### Consensus Summary (Cycle 4 update)
+
+- **Agreed strengths (unchanged):** promote-to-`@fit/extraction-core` boundary compliance (eslint `scope:app`→pure/app/infra/extraction at `eslint.config.mjs:42`); D-01/D-03 reuse intact; D-04 fail:true=completed honored; GET fallback chain correct; no HIGH threats; `@fit/*` source-bundling by webpack makes the Docker COPY fixes robust; the api `ai-extraction` manifest COPY (FINDING C) is now genuinely closed and repo-verified.
+- **3 Cycle-3 concerns: RESOLVED** — `ExtractionCoreModule` `exports` array (06-01 step 1 + 06-02 Task 2 step 1, verifiable greps); worker `EXPOSE 3000` dropped (06-03 Task 1 step 2e, `grep -c` returns 0); api Dockerfile `packages/ai-extraction/package.json` COPY added in both stages (06-03 Task 3, `grep -c >= 2`).
+- **7 prior concerns: RESOLVED** (Cycle-1 ×5, Cycle-2 ×2) — re-confirmed, no regression.
+- **NEW actionable concern:** `chromium.launch()` missing `--no-sandbox` under root worker container (MEDIUM) — the worker will crash every job in the Docker compose; not yet in any PLAN.md task/acceptance_criteria. One LOW non-blocking note (non-root `USER` hardening) and one verified-clean LOW (fixture path resolves).
+
+---
+
+*Cycle 4 complete. 0 HIGH-severity concerns; 1 actionable MEDIUM (`chromium.launch()` missing `--no-sandbox` under root worker container) remains unresolved in the PLAN.md files; all 10 prior findings (Cycle 1 ×5, Cycle 2 ×2, Cycle 3 ×3) are RESOLVED with no regression.*
