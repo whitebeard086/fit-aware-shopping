@@ -28,6 +28,7 @@ export interface VisionExtractionContext {
 export type VisionFailReason =
   | 'AI_UNAVAILABLE'
   | 'IMAGE_UNREADABLE'
+  | 'IMAGE_TOO_LARGE'
   | 'LLM_OUTPUT_TRUNCATED'
   | 'LLM_OUTPUT_BLOCKED'
   | 'LLM_EMPTY_RESPONSE'

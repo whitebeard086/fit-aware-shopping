@@ -20,6 +20,7 @@ import type { VisionFailReason } from './provider.js';
 export const VISION_DIAGNOSTICS = {
   AI_UNAVAILABLE: 'AI_UNAVAILABLE',
   IMAGE_UNREADABLE: 'IMAGE_UNREADABLE',
+  IMAGE_TOO_LARGE: 'IMAGE_TOO_LARGE',
   LLM_OUTPUT_TRUNCATED: 'LLM_OUTPUT_TRUNCATED',
   LLM_OUTPUT_BLOCKED: 'LLM_OUTPUT_BLOCKED',
   LLM_EMPTY_RESPONSE: 'LLM_EMPTY_RESPONSE',
@@ -57,6 +58,7 @@ export function visionDiagnostic(
 const VISION_DIAGNOSTIC_MESSAGES: Record<VisionFailReason, string> = {
   AI_UNAVAILABLE: 'AI vision fallback is unavailable (no provider configured).',
   IMAGE_UNREADABLE: 'Chart image could not be fetched or read.',
+  IMAGE_TOO_LARGE: 'Chart image exceeded the maximum allowed size.',
   LLM_OUTPUT_TRUNCATED: 'Model output was truncated (finishReason MAX_TOKENS).',
   LLM_OUTPUT_BLOCKED: 'Model output was blocked (finishReason SAFETY / PROHIBITED_CONTENT).',
   LLM_EMPTY_RESPONSE: 'Model returned an empty response.',

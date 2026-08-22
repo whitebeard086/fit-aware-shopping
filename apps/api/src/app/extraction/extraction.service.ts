@@ -5,7 +5,7 @@ import { ErrorCodes } from '../common/errors/error-codes';
 import { NormalizeDto } from './dto/normalize.dto';
 import type { ExtractionResultDto } from './dto/extraction-result.dto';
 import { ExtractionCacheService, computeRawInputHash } from './extraction-cache.service';
-import { VISION_CHART_EXTRACTOR, GEMINI_MODEL, visionDiagnostic, fetchImageCapped, type VisionChartExtractor, type VisionFailReason } from '@fit/ai-extraction';
+import { VISION_CHART_EXTRACTOR, GEMINI_MODEL, visionDiagnostic, fetchImageCapped, ImageFetchError, type VisionChartExtractor, type VisionFailReason } from '@fit/ai-extraction';
 import { createHash } from 'node:crypto';
 
 /**
@@ -128,7 +128,11 @@ export class ExtractionService {
         // never a silently corrupted chart. Both image-fetch failures and
         // provider throws land here. Log fixed fields only — never the key or
         // image bytes (T-05-04b/T-05-04d / WR-1).
-        visionReason = 'IMAGE_UNREADABLE';
+        // Preserve the specific ImageFetchError code (e.g. IMAGE_TOO_LARGE)
+        // instead of collapsing every failure to IMAGE_UNREADABLE, so the
+        // user-facing diagnostic keeps its fidelity (WR-01).
+        const code = err instanceof ImageFetchError ? err.code : 'IMAGE_UNREADABLE';
+        visionReason = code;
         this.logger.warn(
           this.aiFallbackErrorLine(
             dto.extractionMethod,
