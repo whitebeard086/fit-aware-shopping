@@ -2,186 +2,84 @@
 status: issues
 phase: "06"
 depth: standard
-files_reviewed: 28
-critical: 1
-warning: 5
-info: 4
-total: 10
+files_reviewed: 10
+files_reviewed_list:
+  - apps/api/src/app/extraction/extraction.controller.ts
+  - packages/extraction-core/src/dto/extraction-result.dto.ts
+  - apps/worker/src/app/extraction.processor.ts
+  - packages/extraction-core/src/extraction-cache.service.ts
+  - apps/worker/src/app/playwright-extraction.ts
+  - docker/docker-compose.yml
+  - packages/ai-extraction/src/image-fetch.ts
+  - packages/extraction/src/temu/temu.adapter.ts
+  - packages/extraction-core/src/jobs.dto.ts
+  - docker/worker/Dockerfile
+critical: 0
+warning: 0
+info: 3
+total: 3
 ---
 
-# Phase 06 (async-extraction) — Code Review Report
+# Phase 06 (async-extraction) — Re-Review Report (Iteration 3, final)
 
-**Reviewed:** 2026-08-22
+**Reviewed:** 2026-08-23
 **Depth:** standard
-**Files Reviewed:** 28
-**Status:** issues
+**Files Reviewed:** 10
+**Status:** issues (all 6 fixed findings confirmed resolved; no critical/warning regressions; 3 minor info-level observations remain — see Info section)
 
 ## Summary
 
-This phase wires async extraction (BullMQ + worker + Playwright/TemuAdapter + Phase-5 cache fallback) across `apps/api`, `apps/worker`, and three `packages/*` modules. The code is well-structured and the SSRF-guarded image fetch (`fetchImageCapped`) is genuinely robust against DNS-rebinding/TOCTOU. However, one **critical SSRF** issue stands out: the worker performs a *real browser navigation* to **any** URL a client submits via `POST /v1/extraction/jobs`, with no host/marketplace allow-listing and no `canHandle` enforcement. Five warnings concern a cache-recovery correctness bug (productKey computed from two different URLs), a `finally` that can dereference an undefined browser, running the worker as root with `--no-sandbox`, and two robustness gaps in the Playwright path. Four info items cover test-reliability and minor quality issues.
+Automated re-review (iteration 3, final pass) of the 10 in-scope source files. All six previously-fixed findings — **CR-1** (SSRF allow-list + worker-side `canHandle` guard), **WR-1** (cache-recovery key mismatch), **WR-2** (`finally` undefined-browser TDZ), **WR-3** (root worker user), **WR-4** (`networkidle` hang), and **WR-5** (strict-mode click throw) — are confirmed still resolved in the current code, and no new bugs, security vulnerabilities, or critical/warning-quality regressions were introduced.
 
----
+Additionally, one of the four prior info items — **IN-03** (the `UNSUPPORTED_URL` fail payload omitting required `ExtractionMetaDto` fields) — has since been resolved in the current code: the payload now includes `extractorVersion: ''` and `parserVersion: ''`, satisfying the `@IsString()` contract. This leaves **three** outstanding info-level observations (IN-01, IN-02, IN-04), all non-blocking and out of auto-fix scope.
 
-## Critical Issues
+Net current state: 0 critical, 0 warning, 3 info.
 
-### CR-1 (critical) — SSRF: worker navigates to arbitrary client-supplied URL (no host/marketplace allow-list, no `canHandle` check)
+## Verification of the 6 Fixed Findings (all RESOLVED)
 
-**Files:** `packages/extraction-core/src/jobs.dto.ts:10-24`, `apps/worker/src/app/extraction.processor.ts:39-45`, `apps/worker/src/app/playwright-extraction.ts:32-38`, `packages/extraction/src/temu/temu.adapter.ts:266` (extractProduct)
+### CR-1 (SSRF) — RESOLVED ✅
+- `packages/extraction-core/src/jobs.dto.ts:27-69` — `CreateJobDto.url` is rejected at the API boundary (422) unless it is `https:` and its host matches `MARKETPLACE_URL_ALLOWLIST` (`temu → ['.temu.com']`). Non-allow-listed `marketplace` values also fail (no allow-list entry).
+- `apps/worker/src/app/extraction.processor.ts:49-74` — `process()` builds `new TemuAdapter()` and, when `!adapter.canHandle(job.data.url)`, returns a completed `fail:true` (`UNSUPPORTED_URL`) result **before** any `this.playwright.extract(...)` / browser launch. `canHandle` → `isTemuGoodsUrl` enforces `host ∈ {temu.com, *.temu.com}` + path `/goods.html` + numeric `goods_id`. No browser is ever pointed at a non-allow-listed host.
 
-**Category:** security (SSRF)
+### WR-1 (cache-recovery key mismatch) — RESOLVED ✅
+`extraction.processor.ts:82-95` — after `normalize`, the worker recomputes `realProductKey = sha256(\`${raw.marketplace}:${raw.url}\`)` from the worker-derived (`page.url()`, post-redirect) values and overwrites the `jobId→productKey` mapping via `redisMapping.setJobProductKey(job.id, realProductKey)`. This matches the key `ExtractionService.normalize` uses to write the Phase-5 cache row, so `GET /v1/extraction/jobs/:id` cache-fallback (`extraction-cache.service.ts:102` `readLatestByProductKey`) now resolves the cached result. `job.id` is guarded against `undefined`.
 
-`CreateJobDto` only validates `url` as *a well-formed URL* (`@IsUrl({ require_tld: false })`), so `http://127.0.0.1:1`, `http://169.254.169.254/...`, or `http://postgres:5432/...` all pass validation. The controller enqueues the job, and `ExtractionProcessor.process()` calls `this.playwright.extract(job.data.url, …)` **unconditionally** — it never checks `marketplace` against an allow-list and never calls `TemuAdapter.canHandle(url)` / `isTemuGoodsUrl(url)`. `PlaywrightExtraction.extract()` then issues `page.goto(url)` with a full headless Chromium against whatever host the client named.
+### WR-2 (undefined `browser` in `finally`) — RESOLVED ✅
+`playwright-extraction.ts:46` declares `let browser: Browser | undefined;` with `chromium.launch()` inside `try`; `finally:99` guards `if (browser) await browser.close();`. A launch failure no longer masks the original error with a TDZ `ReferenceError`.
 
-Consequences:
-- The worker will fetch content from internal/metadata endpoints and return extracted data to the same authenticated (or anonymous, since `@OptionalAuth`) caller — a textbook SSRF. The deliberately-included `jobs.e2e-spec.ts` "failed job" test (`url: 'http://127.0.0.1:1/never-reachable'`, line 223) even demonstrates the worker will happily navigate to a loopback address.
-- Note the irony: `fetchImageCapped` (image-chart path) is carefully SSRF-guarded, but the *page* navigation — the more dangerous primitive — is unguarded.
+### WR-3 (worker ran as root) — RESOLVED ✅
+`docker/worker/Dockerfile:41-81` — adds `playwright` group/user (`addgroup -S playwright && adduser -S playwright -G playwright`), `chown -R playwright:playwright /app`, `ENV HOME=/home/playwright`, and `USER playwright` before `CMD`. docker-compose.yml has no `user:` override, so the Dockerfile `USER` stands.
 
-**Fix:** Enforce a strict allow-list before the worker navigates. Either:
-1. Validate `marketplace` against a known set and validate the URL host against the marketplace's expected domain(s) in `CreateJobDto` (e.g., `temu` ⇒ host ends with `.temu.com`), rejecting everything else with `422`; and/or
-2. In `ExtractionProcessor.process()`, gate extraction with `if (!new TemuAdapter().canHandle(job.data.url)) { return <fail:true result or throw>; }`.
+### WR-4 (`networkidle` hang) — RESOLVED ✅
+`playwright-extraction.ts:57-60` — `page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20_000 })` followed by a bounded, non-fatal `waitForSelector(CHART_SELECTOR, { timeout: 10_000 }).catch(() => {})`. No `networkidle` wait.
 
-```ts
-// jobs.dto.ts — restrict to known marketplace hosts
-@Matches(/^https:\/\/([\w-]+\.)*temu\.com\//, { message: 'unsupported marketplace url' })
-url!: string;
-```
-```ts
-// extraction.processor.ts
-const adapter = new TemuAdapter();
-if (!adapter.canHandle(job.data.url)) {
-  // fail closed: refuse to navigate to non-Temu URLs
-  return { ...failResult, fail: true };
-}
-```
+### WR-5 (strict-mode click throw) — RESOLVED ✅
+`playwright-extraction.ts:85-89` — reveal click uses `page.getByText(text, { exact: true }).first().click({ timeout: 5_000 })` (first-match scoped, strict mode suppressed) inside `try/catch`; a failed reveal degrades to re-reading the DOM and does not fail the job.
 
----
+## Prior Info Items
 
-## Warnings
-
-### WR-1 (warning) — Cache-recovery `productKey` mismatch breaks the "result never lost" guarantee
-
-**Files:** `apps/api/src/app/extraction/extraction.controller.ts:56-59,70`, `packages/extraction-core/src/extraction.service.ts:37-40`, `apps/worker/src/app/normalize-mapper.ts:24`, `packages/extraction-core/src/redis-mapping.service.ts:24-30`
-
-**Category:** bug (correctness / data-recovery)
-
-The controller computes `productKey = sha256(\`${marketplace}:${url}\`).slice(0,12)` from the **client-submitted** `url` and stores it via `redisMapping.setJobProductKey(job.id, productKey)`. But the Phase-5 cache row is written by `ExtractionService.normalize`, which computes `productKey` from the **worker-derived** `dto.url` — and `normalize-mapper` sets `dto.url = raw.url`, where `raw.url = page.url()`, i.e. the **post-redirect / post-JS-navigation** final URL.
-
-For Temu this routinely differs from the submitted URL (Temu appends tracking params client-side, and any redirect changes `page.url()`). When the BullMQ job is later evicted and `GET /v1/extraction/jobs/:id` falls back to `readLatestByProductKey(getJobProductKey(clientKey))`, the lookup uses the *client* key while the cache row was written under the *server* key → no match → `JOB_NOT_FOUND`, even though the result is cached. This directly violates R011/D-03 ("a finished result is NEVER lost").
-
-**Fix:** Make the mapping key authoritative and consistent. The cleanest fix is to have the **worker** (which knows the real `productKey` after `normalize`) write the `jobId → productKey` mapping, instead of the controller guessing from the client URL. E.g. in `ExtractionProcessor.process()` after `normalize` returns, persist the `productKey` that `normalize`/`computeRawInputHash` actually used (expose it from `normalize` or recompute from the same `url`). Alternatively, have `getJob` recover by re-deriving the key from the job's stored `url` payload rather than a separate mapping.
-
-### WR-2 (warning) — `playwright-extraction.ts` `finally` dereferences `browser` that may be `undefined`
-
-**Files:** `apps/worker/src/app/playwright-extraction.ts:32-72`
-
-**Category:** bug (exception handling)
-
-```ts
-const browser: Browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'] });
-try {
-  ...
-} finally {
-  await browser.close();   // browser may be undefined if launch() threw
-}
-```
-
-If `chromium.launch()` throws (no Chromium binary installed, sandbox/permission error), `browser` is never assigned, and the `finally` block executes `browser.close()` → `TypeError: Cannot read properties of undefined`, which **masks the original launch error** and produces a confusing stack. The job then "fails" for the wrong reason and retries pointlessly.
-
-**Fix:** Guard the close:
-```ts
-} finally {
-  if (browser) await browser.close();
-}
-```
-
-### WR-3 (warning) — Worker runs as root with `--no-sandbox`
-
-**Files:** `apps/worker/src/app/playwright-extraction.ts:27-30` (in-code comment acknowledging it; root cause in `docker/worker/Dockerfile`, referenced but outside the 28-file set)
-
-**Category:** security / quality
-
-The code comment explicitly states: *"the worker container … runs as root with NO non-root USER directive, so Chromium requires `--no-sandbox`"*. Running a headless browser as root with `--no-sandbox` removes Chromium's primary sandbox defense; combined with the SSRF in CR-1 (the browser fetches attacker-chosen URLs), this widens the blast radius of a compromised renderer to full container root.
-
-**Fix:** Add a non-root `USER` in `docker/worker/Dockerfile` (e.g. create a `playwright` user, `chown` the app dir, run as that user) and drop `--no-sandbox`, relying on `--disable-dev-shm-usage` + a seccomp profile. If root remains temporarily required, at minimum document the deviation and limit network egress.
-
-### WR-4 (warning) — `page.goto(..., { waitUntil: 'networkidle' })` can hang/timeout
-
-**Files:** `apps/worker/src/app/playwright-extraction.ts:38`
-
-**Category:** bug (robustness)
-
-`waitUntil: 'networkidle'` resolves only after 500 ms of no network activity. Many e-commerce pages (Temu included) keep long-poll/analytics connections open, so `networkidle` may never fire and the navigation hits Playwright's default 30 s timeout, throwing and failing the job (and triggering retries). This is a flaky, environment-dependent failure mode for an otherwise-deterministic pipeline.
-
-**Fix:** Use `waitUntil: 'domcontentloaded'` (or `'load'`) plus an explicit `timeout` and a capped wait for the size-chart selector, e.g.:
-```ts
-await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20_000 });
-await page.waitForSelector(CHART_SELECTOR, { timeout: 10_000 }).catch(() => {});
-```
-
-### WR-5 (warning) — Playwright `page.click(\`text=…\`)` strict-mode can throw and fail the job
-
-**Files:** `apps/worker/src/app/playwright-extraction.ts:57-65` (line 62)
-
-**Category:** bug (robustness)
-
-```ts
-await page.click(`text=${JSON.stringify(text)}`);
-```
-
-`text="Size guide"` is not unique on a real Temu page (multiple elements can contain that string), and Playwright's strict locator mode throws if more than one element matches. That throw propagates out of `click`, is caught by `ExtractionProcessor.process()`'s `catch`, and the job is marked **failed → retried**, even though a non-fatal reveal fallback would have sufficed. The jsdom unit spec sidesteps this by simulating the click manually, so it never exercises the real strict-mode path.
-
-**Fix:** Scope the click to the specific element located in the DOM, e.g. pass the matched element's selector or use a more specific locator; wrap the click in a `catch` so a failed reveal degrades to `dom`/`ssr-state` rather than failing the whole job.
-
----
+### IN-03 — RESOLVED in current code ✅
+`extraction.processor.ts:66-72` — the `UNSUPPORTED_URL` `extraction` payload now includes `extractorVersion: ''` and `parserVersion: ''`, satisfying the required `@IsString()` fields of `ExtractionMetaDto`. No longer an open item.
 
 ## Info
 
-### INFO-1 (info) — e2e mock `lookup` returns `0.0.0.0`, which the SSRF guard *blocks* (comment contradicts behavior)
+### IN-01: Size-chart selector string duplicated between worker and adapter
+**File:** `apps/worker/src/app/playwright-extraction.ts:28` and `packages/extraction/src/temu/temu.adapter.ts:49`
+**Issue:** `CHART_SELECTOR = 'table, [class*="sizeGuide"], [class*="size-guide"]'` is defined identically in both files. Drift risk if the selector ever changes.
+**Fix:** Hoist the selector to a shared constant in `@fit/extraction` and import it in both places.
 
-**Files:** `apps/api/src/app/extraction/jobs.e2e-spec.ts:17-23`
+### IN-02: `ctx.url` captured once and not refreshed after a click-reveal navigation
+**File:** `apps/worker/src/app/playwright-extraction.ts:66`
+**Issue:** `ctx.url` is set to `page.url()` once after initial navigation. `ctx.refresh()` (lines 68-71) only re-parses the DOM document, not the URL, so a click that triggers an SPA route change would leave `ctx.url` stale and `TemuAdapter.extractProduct` would derive `externalId` (`goodsIdFromUrl`) from the pre-click URL. Low risk (Temu size-guide reveal is typically an in-page modal/accordion, not a navigation) and pre-existing — not introduced by the 6 fixes.
+**Fix:** Re-read `page.url()` inside `ctx.refresh()` and expose it as the current `url`.
 
-**Category:** quality (test reliability / misleading)
-
-The comment claims the mock makes "the SSRF guard resolve to a public IP," but it returns `{ address: '0.0.0.0', family: 4 }`. `isPrivateIp('0.0.0.0')` → `ipaddr.process('0.0.0.0').range()` is `'unspecified'` (≠ `'unicast'`) → **blocked**. So any code path that actually invokes `fetchImageCapped` in this suite would *fail closed*, not succeed — the mock does not demonstrate what the comment claims. (It happens not to be exercised by these `dom`-method job tests, so the gap is latent, but the misleading setup will confuse future maintainers.)
-
-**Fix:** Either change the mock to a genuinely public IP (e.g. `93.184.216.34` / a documentation address) or correct the comment to state the guard is expected to block `0.0.0.0`.
-
-### INFO-2 (info) — Duplicate image-chart URL detection logic in `TemuAdapter`
-
-**Files:** `packages/extraction/src/temu/temu.adapter.ts:148-153` and `334-341`
-
-**Category:** quality (duplication)
-
-`findSizeGuideImageUrl(rawData)` is invoked both inside `composeSizeChart` (the rawData pass) and again after the click-reveal ladder. The two branches can each set `sizeChartImageUrl`/`extractionMethod = 'image-chart'`; the second call is effectively redundant with the first. Minor, but it's copy-paste logic that can drift.
-
-**Fix:** Compute the image URL once (e.g. hoist the `rawData?.store?.sizeGuide?.show === 1` image detection above the ladder) and reuse the result.
-
-### INFO-3 (info) — `JobStatusDto` uses a `.ts` lazy import, inconsistent with the rest of the package
-
-**Files:** `packages/extraction-core/src/jobs.dto.ts:41`
-
-**Category:** quality (consistency / portability)
-
-```ts
-result?: import('./dto/extraction-result.dto.ts').ExtractionResultDto;
-```
-
-Every other import in this package and its consumers uses the `.js` extension (NodeNext/bundler convention). The bare `.ts` specifier works under `tsc`/`vitest` but will break under runtimes/bundlers that resolve by emitted `.js` paths. Use the `.js` extension for consistency:
-```ts
-result?: import('./dto/extraction-result.dto.js').ExtractionResultDto;
-```
-
-### INFO-4 (info) — `docker-compose.yml` worker has no restart policy
-
-**Files:** `docker/docker-compose.yml:54-75`
-
-**Category:** quality (operational robustness)
-
-The `worker` service has neither `restart: unless-stopped` nor a supervisor. If the worker process crashes (e.g. an unhandled error in the Playwright path, or the WR-2 masked-launch failure), the BullMQ queue silently stalls with no auto-recovery, and no alert is raised. The API and redis declare healthchecks but the worker's only healthcheck is a redis ping, which stays green even if the processor is dead.
-
-**Fix:** Add `restart: unless-stopped` (or a process supervisor) and consider a liveness probe that reflects processor activity, not just Redis connectivity.
+### IN-04: Redirect-following is not pinned to the allow-list (residual SSRF hardening)
+**File:** `apps/worker/src/app/playwright-extraction.ts:57`
+**Issue:** `page.goto(url)` follows server-side redirects automatically. The allow-list only constrains the client-submitted host (`*.temu.com`); a malicious/open-redirect response from an allow-listed host could navigate the headless browser to an arbitrary (e.g. internal) host. This is an accepted trade-off of host-allowlisting (the original CR-1 fix deliberately chose it) and is contained by the browser only ever being reachable from a vetted marketplace origin, but it remains a defense-in-depth gap.
+**Fix (optional):** After `goto`, re-validate `page.url()` against `isTemuGoodsUrl`/`MARKETPLACE_URL_ALLOWLIST` and abort navigation if the post-redirect host leaves the allow-list.
 
 ---
 
-_Reviewed: 2026-08-22_
-_Reviewer: gsd-code-reviewer (standard depth)_
+_Reviewed: 2026-08-23T00:00:00Z_
+_Reviewer: the agent (gsd-code-reviewer) — re-review iteration 3 (final)_
+_Depth: standard_
