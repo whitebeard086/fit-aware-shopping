@@ -49,19 +49,12 @@ export class ExtractionController {
       .digest('hex')
       .slice(0, 12);
 
-    const job = await this.queue.add(
-      'extract',
-      {
-        marketplace: dto.marketplace,
-        url: dto.url,
-        externalId: dto.externalId,
-        productKey,
-      },
-      {
-        attempts: 3,
-        backoff: { type: 'exponential', delay: 5000 },
-      },
-    );
+    const job = await this.queue.add('extract', {
+      marketplace: dto.marketplace,
+      url: dto.url,
+      externalId: dto.externalId,
+      productKey,
+    });
 
     return { jobId: job.id, status: 'queued' as const };
   }

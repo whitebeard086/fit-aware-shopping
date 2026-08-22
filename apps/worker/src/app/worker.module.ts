@@ -26,6 +26,14 @@ import { PlaywrightExtraction } from './playwright-extraction';
         maxRetriesPerRequest: null,
         enableReadyCheck: false,
       },
+      // Env-configurable retry/backoff + retention (D-04 / R011 SC3). Identical
+      // to apps/api so enqueued + processed jobs share the same policy.
+      defaultJobOptions: {
+        attempts: Number(process.env.EXTRACTION_JOB_ATTEMPTS ?? 3),
+        backoff: { type: 'exponential', delay: Number(process.env.EXTRACTION_JOB_BACKOFF_MS ?? 5000) },
+        removeOnComplete: { age: 86_400 },
+        removeOnFail: { age: 86_400 },
+      },
     }),
     BullModule.registerQueue({ name: EXTRACTION_QUEUE }),
   ],
