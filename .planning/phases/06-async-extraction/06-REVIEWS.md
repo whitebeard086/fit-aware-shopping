@@ -2,8 +2,9 @@
 phase: 06-async-extraction
 slug: async-extraction
 reviewers: [inline-self]
-reviewed_at: 2026-08-22T16:30:00+00:00
+reviewed_at: 2026-08-22T20:15:00+00:00
 reviewed_at_cycle2: 2026-08-22T18:45:00+00:00 (inline self re-review, no external AI)
+reviewed_at_cycle3: 2026-08-22T20:15:00+00:00 (inline self re-review, no external AI)
 plans_reviewed:
   - 06-01-PLAN.md
   - 06-02-PLAN.md
@@ -192,3 +193,48 @@ The 5 Cycle-1 findings are correctly and soundly addressed (each maps to a concr
 - **5 Cycle-1 concerns: RESOLVED** — jsdom@26.1.0 (lockfile-consistent), fixture path, `'extract'` job name, `normalize-mapper.ts` home, `apk add redis` healthcheck — all verified against source.
 - **NEW actionable concerns:** (1) `PlaywrightExtraction` not provided/injectable in `WorkerModule` (MEDIUM); (2) `docker/api/Dockerfile` + worker Dockerfile pre-install COPY omit `packages/extraction-core/package.json` (MEDIUM); (3) stale `onlyBuiltDependencies` prose echo (LOW). These are NOT yet in any PLAN.md task/acceptance_criteria.
 - **Divergent views:** None material beyond the two new MEDIUM gaps above.
+
+---
+
+## Cycle 3 Re-Review (2026-08-22T20:15:00+00:00)
+
+> Final inline, source-grounded adversarial re-review. No external AI CLI used. Re-verified the 2 Cycle-2 fixes against the live plan text AND the actual repo (`docker/api/Dockerfile`, `docker/docker-compose.yml`, `pnpm-workspace.yaml`, `pnpm-lock.yaml:6532` jsdom@26.1.0, `apps/api/src/app/extraction/extraction.module.ts`, `extraction.service.ts`, `packages/extraction/src/types.ts:36-50`, `packages/db/prisma/schema.prisma:36`, `eslint.config.mjs:42`, `apps/api/src/app/extraction/dto/normalize.dto.ts:56`). Ran an empirical pnpm experiment (frozen-lockfile tolerates absent workspace manifests; it only links present ones) and a fresh adversarial pass.
+
+### Per-finding status of the 2 Cycle-2 items
+
+1. **MEDIUM — `PlaywrightExtraction` not registered/injectable → RESOLVED (sound).** 06-01 step 5 (line 140) creates `apps/worker/src/app/playwright-extraction.ts: @Injectable() class PlaywrightExtraction` and sets `worker.module.ts` `providers: [ExtractionProcessor, PlaywrightExtraction]`. Acceptance (line 157) gives two verifiable greps (`@Injectable()` in playwright-extraction.ts + `PlaywrightExtraction` in worker.module.ts providers). `ExtractionProcessor` injects `PlaywrightExtraction`, so the dependency now resolves and `NestFactory.createApplicationContext(WorkerModule).init()` will not throw a DI error. Correct and verifiable.
+
+2. **MEDIUM — Dockerfile pre-install COPY omits `packages/extraction-core` manifest → RESOLVED (sound, harmless/robust).** 06-03 Task 3 (lines 135-160) patches `docker/api/Dockerfile` to `COPY packages/extraction-core/package.json` in BOTH the build-stage (after `packages/db`) and runtime-stage (after `packages/fit-engine`); 06-03 Task 1 step 2(b) (line 84) adds the same `COPY` to the worker Dockerfile (both stages), with acceptance `grep -c "packages/extraction-core/package.json"` >= 2 on each file. Empirical check: I reproduced the Docker COPY-subset install in a scratch pnpm workspace — `pnpm install --frozen-lockfile` does NOT fail when a workspace member's manifest is absent (it links only present members, "Lockfile is up to date"), so the plan's stated failure mechanism ("frozen-lockfile not up to date") is technically inaccurate; however, the fix is still CORRECT and ROBUST because without the manifest pnpm creates no workspace symlink / the module is not resolvable for the build, and `@fit/*` is source-bundled by webpack (apps/api/webpack.config.js externalizes node_modules, bundles `@fit/*`), so copying the manifest before install is the safe, guaranteed path. Either way the raised concern is closed by the plan text. Verified jsdom@26.1.0 matches `pnpm-lock.yaml:6532`.
+
+### Confirmation that the 5 Cycle-1 items remain resolved
+
+All five Cycle-1 findings are still present and correct in the current plan text (no regression by later edits):
+1. jsdom runtime dep — 06-01 step 6 (line 142) pins `"jsdom":"26.1.0"` into `apps/worker/package.json` `dependencies`; cross-referenced in 06-03 (lines 84, 97). Lockfile-consistent (`pnpm-lock.yaml:6532`). ✔
+2. Temu fixture — 06-01 Task 2 step 0 (line 173) captures/synthesizes `docker/fixture/html/product/temu-goods.html`; consumed by worker mapping spec (line 177) and 4-service e2e (06-03 Task 2 line 115). ✔
+3. `'extract'` job name — 06-01 step 3 (line 136) `this.queue.add('extract', {...})`; acceptance (line 154). ✔
+4. `buildNormalizeDto` homed — `apps/worker/src/app/normalize-mapper.ts` (06-01 step 5 line 140; 06-02 Task 1 line 83); `RawProductData` (`packages/extraction/src/types.ts:36-50`) carries `marketplace/url/extractionMethod/extractorVersion` which map onto `NormalizeDto` (`normalize.dto.ts:56` `@IsIn`). ✔
+5. worker healthcheck `redis-cli` — 06-03 Task 1 step 2(d) (line 84) `RUN apk add --no-cache redis` in the node:24-alpine runtime stage; acceptance (line 96). ✔
+Secondary LOWs (job-id keying via returned `job.id`; SC3 cache-hit spy override; moved-DTO import grep) also remain addressed.
+
+### New concerns (fresh adversarial pass)
+
+- **MEDIUM — `ExtractionCoreModule` is never given an `exports` array, so cross-module DI will fail at bootstrap.** 06-01 step 1 (line 132) defines `extraction-core.module.ts` as `imports: [PrismaModule]; providers: [ExtractionService, ExtractionCacheService, { provide: VISION_CHART_EXTRACTOR, useFactory: ... }]; NO controllers.` 06-02 Task 2 step 1 (lines 107, 109) adds `RedisMappingService` to `providers` of the SAME module. A grep across all three plan files for `exports:` returns nothing (verified). In NestJS, providers from an imported module are only visible to importers if listed in `exports`. Concretely: (a) the api `ExtractionController` (which stays in `apps/api`) injects `ExtractionService` — that provider lives in `ExtractionCoreModule`, so `ExtractionCoreModule` MUST `export ExtractionService` or the api bootstrap throws "Nest can't resolve dependencies of ExtractionController (?, ExtractionService)"; (b) the worker `ExtractionProcessor` injects `ExtractionService` from `ExtractionCoreModule` — same requirement; (c) the api `getJob` (06-02 Task 2 step 4) injects `RedisMappingService`, which must also be exported. This is the exact same class of bootstrap-breaking gap as the Cycle-2 `PlaywrightExtraction` finding, but the plan never specifies the `exports` array. PLAN.md change needed: 06-01 step 1 should add `exports: [ExtractionService, ExtractionCacheService, VISION_CHART_EXTRACTOR]` and 06-02 Task 2 step 1 should extend it with `RedisMappingService` (or state "export all providers"). Not currently in any `<action>`/`<acceptance_criteria>`.
+
+- **LOW — worker Dockerfile retains `EXPOSE 3000` from the api template although the worker is a non-HTTP `ApplicationContext`.** 06-03 Task 1 copies `docker/api/Dockerfile` and only changes the CMD (line 84 step a). The api Dockerfile's `EXPOSE 3000` (line 53) is left in the worker image. Harmless (the port is never bound) but misleading; optionally drop it. Non-blocking; no PLAN.md task strictly required (could be a one-line note in 06-03 Task 1).
+
+- **LOW — api Dockerfile COPY set (post-FINDING-B) still omits `packages/ai-extraction/package.json`, while the api imports `@fit/ai-extraction` at runtime (`apps/api/src/app/extraction/extraction.module.ts:3`) and the worker Dockerfile (Task 1b) DOES copy it.** This is a consistency asymmetry. Given `@fit/*` is source-bundled by webpack (so the manifest copy is not strictly required for resolution) and the prior Cycle-1 review already deemed the api Dockerfile's omission of `extraction`/`ai-extraction` copies as "accurate"/non-problematic, this is most likely benign. Listed as a non-blocking observation: 06-03 Task 3 could optionally also `COPY packages/ai-extraction/package.json` for symmetry/robustness, but it is NOT a bootstrap blocker under the source-bundling model.
+
+### Risk Assessment (Cycle 3)
+
+The 2 Cycle-2 findings are correctly and soundly addressed (verifiable `<action>`/`<acceptance_criteria>`; the Docker fix is robust even though its stated failure mechanism is slightly mis-attributed). The 5 Cycle-1 findings remain resolved with no regression. One NEW MEDIUM was found: `ExtractionCoreModule` lacks an `exports` array, which would cause the api controller and worker processor to fail DI resolution at bootstrap — the same failure class as the Cycle-2 provider finding, and it is NOT yet in any PLAN.md task/acceptance. Two LOW observational items (worker `EXPOSE 3000` nit; api/worker Dockerfile COPY asymmetry for `ai-extraction`) are non-blocking. No NEW HIGH concerns.
+
+### Consensus Summary (Cycle 3 update)
+
+- **Agreed strengths (unchanged):** promote-to-`@fit/extraction-core` boundary compliance (eslint `scope:app`→pure/app/infra/extraction at `eslint.config.mjs:42`, re-verified); D-01/D-03 reuse intact; D-04 fail:true=completed honored; GET fallback chain correct; no HIGH threats; `@fit/*` source-bundling by webpack makes the Docker COPY fix robust.
+- **2 Cycle-2 concerns: RESOLVED** — `PlaywrightExtraction` `@Injectable()` + `WorkerModule` provider (verifiable greps); `packages/extraction-core/package.json` COPY added to BOTH `docker/api/Dockerfile` (Task 3) and worker Dockerfile (Task 1b), each with `grep -c >= 2` acceptance.
+- **5 Cycle-1 concerns: RESOLVED** (re-confirmed, no regression).
+- **NEW actionable concern:** `ExtractionCoreModule` missing `exports` (MEDIUM) — must export `ExtractionService`, `ExtractionCacheService`, `VISION_CHART_EXTRACTOR`, and (from 06-02) `RedisMappingService` or the api/worker DI bootstrap fails; not yet in any PLAN.md task/acceptance_criteria. Two LOW non-blocking observations noted (worker `EXPOSE 3000`; api-Dockerfile `ai-extraction` COPY asymmetry).
+
+---
+
+*Cycle 3 complete. 0 HIGH-severity concerns; 1 actionable MEDIUM (`ExtractionCoreModule` missing `exports`) + 2 non-blocking LOW observations remain unresolved in the PLAN.md files.*
