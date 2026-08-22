@@ -1,11 +1,11 @@
-import { Injectable, UnprocessableEntityException, Inject } from '@nestjs/common';
-import { parseChartText, normalizeChart, PARSER_VERSION } from '@fit/measurements';
+import { Injectable, UnprocessableEntityException, Inject, Logger } from '@nestjs/common';
+import { parseChartText, normalizeChart, PARSER_VERSION, warningDiagnostic } from '@fit/measurements';
 import type { NormalizeResult } from '@fit/measurements';
 import { ErrorCodes } from '../common/errors/error-codes';
 import { NormalizeDto } from './dto/normalize.dto';
 import type { ExtractionResultDto } from './dto/extraction-result.dto';
 import { ExtractionCacheService, computeRawInputHash } from './extraction-cache.service';
-import { VISION_CHART_EXTRACTOR, GEMINI_MODEL, type VisionChartExtractor } from '@fit/ai-extraction';
+import { VISION_CHART_EXTRACTOR, GEMINI_MODEL, visionDiagnostic, type VisionChartExtractor, type VisionFailReason } from '@fit/ai-extraction';
 import { createHash } from 'node:crypto';
 
 /**
@@ -21,6 +21,8 @@ import { createHash } from 'node:crypto';
  */
 @Injectable()
 export class ExtractionService {
+  private readonly logger = new Logger(ExtractionService.name);
+
   constructor(
     private readonly cache: ExtractionCacheService,
     @Inject(VISION_CHART_EXTRACTOR) private readonly provider: VisionChartExtractor,
@@ -82,27 +84,82 @@ export class ExtractionService {
       dto.extractionMethod === 'image-chart' ||
       (result.fail && !!dto.sizeChartImageUrl);
     if (triggerVision) {
-      // Tracer: image fetch (D-06) + real Gemini call (05-02) land later. Pass
-      // a placeholder image; the mock provider ignores it and returns rows
-      // that flow straight through normalizeChart (no conversion stage, H-1).
-      const providerResult = await this.provider.extract(
-        { base64: '', mimeType: 'image/png' },
-        {
-          marketplace: dto.marketplace,
-          productTitle: dto.title ?? '',
-          categoryHint: undefined,
-        },
-      );
-      if (providerResult.ok && providerResult.rows) {
-        const visionNormalized = normalizeChart(providerResult.rows);
-        // Only adopt the vision result when it normalizes cleanly (fail:false).
-        // Otherwise fall through to the deterministic (fail:true) result —
-        // fail-closed (D-16; full retry in 05-04).
-        if (!visionNormalized.fail) {
-          finalResult = visionNormalized;
-          modelVersion = providerResult.modelVersion ?? '';
+      // Safe-degradation contract (R009 / D-09/D-14/D-15/D-16/D-17).
+      //
+      // Every outcome of the vision branch is 200 + fail:true with an explicit
+      // diagnostic. A thrown provider error (network / 429 / 5xx / unexpected)
+      // or a non-healing reason MUST NOT escape to the AllExceptionsFilter —
+      // that would surface a 5xx, violating D-16. The branch is also bounded:
+      // the provider returns immediately on no key (D-15) and the Gemini loop
+      // is capped at 3 attempts with bounded backoff (D-14), so the auto-
+      // normalize-on-open panel never hangs.
+      let visionReason: VisionFailReason | null = null;
+      try {
+        const providerResult = await this.provider.extract(
+          { base64: '', mimeType: 'image/png' },
+          {
+            marketplace: dto.marketplace,
+            productTitle: dto.title ?? '',
+            categoryHint: undefined,
+          },
+        );
+        if (providerResult.ok && providerResult.rows) {
+          const visionNormalized = normalizeChart(providerResult.rows);
+          if (!visionNormalized.fail) {
+            // Vision recovered a clean chart — adopt it (R020 still holds: the
+            // deterministic engine, not the LLM, produced the normalized rows).
+            finalResult = visionNormalized;
+            modelVersion = providerResult.modelVersion ?? '';
+            visionReason = null;
+          } else {
+            // Rows returned but did not normalize cleanly -> treat as exhaustion.
+            visionReason = 'VALIDATION_EXHAUSTED';
+          }
+        } else if (!providerResult.ok && providerResult.reason) {
+          visionReason = providerResult.reason;
+        } else {
+          // ok:true without rows, or an unexpected shape -> degrade safely.
+          visionReason = 'VALIDATION_EXHAUSTED';
+        }
+      } catch {
+        // Provider threw (network / 429 / 5xx / unexpected) -> fail closed with
+        // an image-side diagnostic; never a propagated 5xx (D-16).
+        visionReason = 'IMAGE_UNREADABLE';
+      }
+
+      // Any non-success vision outcome degrades to 200 + fail:true with the
+      // matching diagnostic code (every VisionFailReason maps 1:1, D-09/D-16).
+      if (visionReason) {
+        finalResult = this.applyVisionFailure(finalResult, visionReason);
+      } else {
+        // Success path: surface ambiguous/omitted cells as warnings (D-17) so
+        // they flow into the existing amber banner rather than a silent partial.
+        const confidence = this.computeConfidence(finalResult);
+        if (confidence < 1) {
+          finalResult = {
+            ...finalResult,
+            diagnostics: [
+              ...finalResult.diagnostics,
+              warningDiagnostic(
+                'VISION_PARTIAL_CONFIDENCE',
+                `Vision extraction recovered ${Math.round(confidence * 100)}% of ` +
+                  `measurement cells; missing cells may be unreadable or ambiguous.`,
+              ),
+            ],
+          };
         }
       }
+
+      // Minimal structured observability line (ARCHITECTURE §10 / D-17). Only
+      // fixed fields — never the API key or raw image bytes (T-05-04b/T-05-04d).
+      this.logger.log(
+        this.aiFallbackLogLine(
+          dto.extractionMethod,
+          modelVersion,
+          visionReason === null,
+          visionReason ?? undefined,
+        ),
+      );
     }
 
     const extraction: ExtractionResultDto = {
@@ -158,5 +215,42 @@ export class ExtractionService {
     }
     if (total === 0) return result.fail ? 0 : 1;
     return usable / total;
+  }
+
+  /**
+   * Fail-closed degradation (D-09/D-16): fold a vision fail reason into the
+   * result as an explicit diagnostic and force `fail: true`, so the response
+   * never carries a fabricated or partial chart. The code matches the
+   * {@link VisionFailReason} 1:1 (R009 boundary).
+   */
+  private applyVisionFailure(
+    result: NormalizeResult,
+    reason: VisionFailReason,
+  ): NormalizeResult {
+    return {
+      ...result,
+      fail: true,
+      diagnostics: [...result.diagnostics, visionDiagnostic(reason)],
+    };
+  }
+
+  /**
+   * Structured log line for the AI fallback (ARCHITECTURE §10 / D-17). Fixed
+   * fields only — no key, no image bytes, no interpolated chart text (the
+   * T-05-04d log-injection guard: chart text is never placed in the message).
+   */
+  private aiFallbackLogLine(
+    method: string,
+    model: string,
+    success: boolean,
+    reason?: VisionFailReason,
+  ): string {
+    return JSON.stringify({
+      event: 'ai_fallback_used',
+      method,
+      model: model || null,
+      success,
+      ...(reason ? { reason } : {}),
+    });
   }
 }

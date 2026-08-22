@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { PrismaModule } from '@fit/db';
-import { VISION_CHART_EXTRACTOR, createMockExtractor } from '@fit/ai-extraction';
+import { VISION_CHART_EXTRACTOR, createVisionExtractor } from '@fit/ai-extraction';
 import { ExtractionController } from './extraction.controller';
 import { ExtractionService } from './extraction.service';
 import { ExtractionCacheService } from './extraction-cache.service';
@@ -13,12 +13,12 @@ import { ExtractionCacheService } from './extraction-cache.service';
     ExtractionService,
     ExtractionCacheService,
     {
-      // Tracer: the real env-gated Gemini provider is wired in 05-02. The e2e
-      // overrides this token, so the tracer proves the seam end-to-end with a
-      // no-network mock. 05-02 replaces this with createGeminiExtractor when
-      // GEMINI_API_KEY is present. (D-15)
+      // Env-gated factory (D-15): returns the real Gemini provider when
+      // GEMINI_API_KEY is present, or a fail-closed AI_UNAVAILABLE provider when
+      // absent (no hang, no 5xx). e2e specs override this token with hermetic
+      // mocks, so the production env-gating is what ships here.
       provide: VISION_CHART_EXTRACTOR,
-      useFactory: () => createMockExtractor(),
+      useFactory: () => createVisionExtractor(process.env.GEMINI_API_KEY),
     },
   ],
 })
