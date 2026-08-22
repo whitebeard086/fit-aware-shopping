@@ -35,16 +35,27 @@ export function computeRawInputHash(
 export class ExtractionCacheService {
   constructor(private readonly prisma: PrismaService) {}
 
+  /**
+   * Lookup by the 4-part composite key, hash-verified (D-10).
+   *
+   * A stored row whose `rawInputHash` differs from the requested one is treated
+   * as a MISS (return `null`) — the caller recomputes and `write` replaces the
+   * stale row. This is the miss-and-replace guarantee: a changed chart input
+   * never replays a stale cached result. The hash is part of the hit test
+   * because the composite key does not include the chart body (only its hash).
+   */
   async read(
     productKey: string,
     extractorVersion: string,
     parserVersion: string,
     aiModelVersion: string,
+    rawInputHash: string,
   ): Promise<ExtractionResultDto | null> {
     const row = await this.prisma.extractionCache.findFirst({
       where: { productKey, extractorVersion, parserVersion, aiModelVersion },
     });
     if (!row) return null;
+    if (row.rawInputHash !== rawInputHash) return null; // hash mismatch -> miss
     return row.result as unknown as ExtractionResultDto;
   }
 

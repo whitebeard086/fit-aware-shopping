@@ -35,16 +35,20 @@ export class ExtractionService {
 
     // Cache read must precede parse (D-10). Vision requests are keyed by the
     // model version; deterministic rows use the '' sentinel. A cache hit
-    // replays the full result with a cachedAt marker (D-12).
+    // replays the full result with a cachedAt marker (D-12). The rawInputHash
+    // is computed from chart-relevant inputs only and verified on hit (D-10) —
+    // a mismatch becomes a miss-and-replace, never a stale replay.
     const cacheModelVersion =
       dto.extractionMethod === 'image-chart' || !!dto.sizeChartImageUrl
         ? GEMINI_MODEL
         : '';
+    const rawInputHash = computeRawInputHash(dto.rawSizeChart, dto.sizeChartImageUrl);
     const cached = await this.cache.read(
       productKey,
       dto.extractorVersion,
       PARSER_VERSION,
       cacheModelVersion,
+      rawInputHash,
     );
     if (cached) {
       return {
@@ -118,7 +122,6 @@ export class ExtractionService {
 
     // D-11: only successful results are cached.
     if (!finalResult.fail) {
-      const rawInputHash = computeRawInputHash(dto.rawSizeChart, dto.sizeChartImageUrl);
       await this.cache.write(
         productKey,
         dto.extractorVersion,
