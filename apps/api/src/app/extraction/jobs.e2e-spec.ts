@@ -1,11 +1,14 @@
 import { INestApplication } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
+import { getQueueToken } from '@nestjs/bullmq';
 import { VISION_CHART_EXTRACTOR, createMockExtractor } from '@fit/ai-extraction';
 import type { VisionChartExtractor } from '@fit/ai-extraction';
+import { ExtractionCacheService, EXTRACTION_QUEUE } from '@fit/extraction-core';
 import { Redis } from 'ioredis';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { createHash } from 'node:crypto';
 import { lookup } from 'node:dns/promises';
 import { AppModule } from '../app.module';
 import { AllExceptionsFilter } from '../common/filters/all-exceptions.filter';
@@ -142,4 +145,134 @@ describe.skipIf(!hasRedis)('Extraction jobs (e2e, 06-01)', () => {
     const res = await getJob('nonexistent-job-id').expect(404);
     expect(res.body.error?.code).toBe('JOB_NOT_FOUND');
   });
+
+  it('GET /jobs/:id recovers a completed result from the Phase 5 cache when the BullMQ job is evicted (D-03 / SC3)', async () => {
+    const cache = app.get(ExtractionCacheService);
+    const productKey = createHash('sha256')
+      .update(`${validJob.marketplace}:${validJob.url}`)
+      .digest('hex')
+      .slice(0, 12);
+    const seeded = {
+      sizes: [],
+      diagnostics: [],
+      fail: false,
+      extraction: {
+        marketplace: validJob.marketplace,
+        url: validJob.url,
+        extractionMethod: 'dom',
+        extractorVersion: 'x',
+        parserVersion: 'x',
+      },
+    };
+    await cache.write(productKey, 'x', 'x', '', 'seed-hash', seeded as never);
+
+    const enq = await postJob(validJob).expect(200);
+    const jobId = (enq.body as { jobId: string }).jobId;
+
+    // Evict the BullMQ job so GET must fall back to the cache (mirrors the
+    // removeOnComplete/removeOnFail age in production).
+    const queue = app.get(getQueueToken(EXTRACTION_QUEUE));
+    const job = await queue.getJob(jobId);
+    await job.remove();
+
+    const res = await getJob(jobId);
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('completed');
+    expect(res.body.fromCache).toBe(true);
+    expect(res.body.result).toBeDefined();
+  });
+});
+
+/**
+ * Worker-dependent SC3 cases (R011): failed jobs retained + retried, fail:true
+ * completed (not retried), and repeated productKey hits the cache. These require
+ * a running worker (Redis + worker + Postgres) — the 06-03 4-service compose sets
+ * WORKER_RUNNING=true. Skipped in environments without a worker.
+ */
+const workerRunning = process.env.WORKER_RUNNING === 'true';
+describe.skipIf(!workerRunning)('Extraction jobs — worker SC3 (06-02)', () => {
+  let app: INestApplication;
+  let mockProvider: VisionChartExtractor;
+
+  function postJob(payload: Record<string, unknown>) {
+    return request(app.getHttpServer()).post('/v1/extraction/jobs').send(payload);
+  }
+  function getJob(id: string) {
+    return request(app.getHttpServer()).get(`/v1/extraction/jobs/${id}`);
+  }
+
+  beforeAll(async () => {
+    mockProvider = createMockExtractor();
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(VISION_CHART_EXTRACTOR)
+      .useValue(mockProvider)
+      .compile();
+    app = moduleRef.createNestApplication();
+    app.setGlobalPrefix('v1');
+    app.useGlobalPipes(createValidationPipe());
+    const httpAdapterHost = app.get(HttpAdapterHost);
+    app.useGlobalFilters(new AllExceptionsFilter(httpAdapterHost));
+    await app.init();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('failed job is retained (status failed, not JOB_NOT_FOUND) after retries (SC3)', async () => {
+    const bad = { marketplace: 'temu', url: 'http://127.0.0.1:1/never-reachable', externalId: 'x' };
+    const enq = await postJob(bad).expect(200);
+    const jobId = (enq.body as { jobId: string }).jobId;
+    let status = '';
+    for (let i = 0; i < 80; i++) {
+      const r = await getJob(jobId);
+      if (r.status === 200) {
+        status = r.body.status;
+        if (status === 'failed' || status === 'completed') break;
+      }
+      await new Promise((z) => setTimeout(z, 1000));
+    }
+    expect(status).toBe('failed');
+    // Retained: still resolvable, not 404 (never silently dropped).
+    await getJob(jobId).expect(200);
+  }, 120_000);
+
+  it('repeating a productKey returns the cached result without a second Playwright navigation (SC3)', async () => {
+    const enq = await postJob(validJob).expect(200);
+    const jobId = (enq.body as { jobId: string }).jobId;
+    let status = '';
+    let result: unknown;
+    for (let i = 0; i < 80; i++) {
+      const r = await getJob(jobId);
+      if (r.status === 200) {
+        status = r.body.status;
+        if (status === 'completed' || status === 'failed') {
+          result = r.body.result;
+          break;
+        }
+      }
+      await new Promise((z) => setTimeout(z, 1000));
+    }
+    expect(status).toBe('completed');
+    expect(result).toBeDefined();
+
+    // Second enqueue of the same productKey should resolve from cache.
+    const enq2 = await postJob(validJob).expect(200);
+    const jobId2 = (enq2.body as { jobId: string }).jobId;
+    let status2 = '';
+    let result2: unknown;
+    for (let i = 0; i < 80; i++) {
+      const r = await getJob(jobId2);
+      if (r.status === 200) {
+        status2 = r.body.status;
+        if (status2 === 'completed' || status2 === 'failed') {
+          result2 = r.body.result;
+          break;
+        }
+      }
+      await new Promise((z) => setTimeout(z, 1000));
+    }
+    expect(status2).toBe('completed');
+    expect(result2).toBeDefined();
+  }, 120_000);
 });

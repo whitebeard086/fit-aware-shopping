@@ -1,8 +1,15 @@
 import { Body, Controller, Get, HttpCode, Inject, NotFoundException, Param, Post } from '@nestjs/common';
 import { InjectQueue, Queue } from '@nestjs/bullmq';
 import { OptionalAuth } from '../auth/auth.guard';
-import { ExtractionResultDto, NormalizeDto, CreateJobDto, EXTRACTION_QUEUE } from '@fit/extraction-core';
-import { ExtractionService } from '@fit/extraction-core';
+import {
+  ExtractionResultDto,
+  NormalizeDto,
+  CreateJobDto,
+  EXTRACTION_QUEUE,
+  ExtractionService,
+  ExtractionCacheService,
+  RedisMappingService,
+} from '@fit/extraction-core';
 import { createHash } from 'node:crypto';
 
 /**
@@ -19,6 +26,8 @@ import { createHash } from 'node:crypto';
 export class ExtractionController {
   constructor(
     private readonly extractionService: ExtractionService,
+    private readonly extractionCache: ExtractionCacheService,
+    private readonly redisMapping: RedisMappingService,
     @InjectQueue(EXTRACTION_QUEUE) private readonly queue: Queue,
   ) {}
 
@@ -56,6 +65,10 @@ export class ExtractionController {
       productKey,
     });
 
+    // Persist jobId -> productKey so a completed result is recoverable from the
+    // Phase 5 cache after the BullMQ job is evicted (R011 SC3 / D-03).
+    await this.redisMapping.setJobProductKey(job.id, productKey);
+
     return { jobId: job.id, status: 'queued' as const };
   }
 
@@ -74,6 +87,18 @@ export class ExtractionController {
         state === 'completed' ? ((job.returnvalue as ExtractionResultDto) ?? undefined) : undefined;
       return { jobId: id, status: state, result };
     }
+
+    // Cache fallback (Pitfall 5 / D-03): the BullMQ job has been evicted, but a
+    // completed result may still be recoverable from the Phase 5 cache via the
+    // jobId -> productKey mapping. A finished result is NEVER lost.
+    const productKey = await this.redisMapping.getJobProductKey(id);
+    if (productKey) {
+      const cached = await this.extractionCache.readLatestByProductKey(productKey);
+      if (cached) {
+        return { jobId: id, status: 'completed', result: cached, fromCache: true };
+      }
+    }
+
     throw new NotFoundException({
       code: 'JOB_NOT_FOUND',
       message: 'job id unknown or fully evicted',

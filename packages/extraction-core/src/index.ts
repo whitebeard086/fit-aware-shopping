@@ -16,6 +16,7 @@
 export { ExtractionCoreModule } from './extraction-core.module.js';
 export { ExtractionService } from './extraction.service.js';
 export { ExtractionCacheService, computeRawInputHash } from './extraction-cache.service.js';
+export { RedisMappingService } from './redis-mapping.service.js';
 export { ErrorCodes } from './common/errors/error-codes.js';
 
 // Queue constant (shared by API enqueue + worker @Processor, D-06)

@@ -39,4 +39,8 @@ export class JobStatusDto {
   @IsOptional()
   // Lazy import avoided: ExtractionResultDto lives in the sibling dto file.
   result?: import('./dto/extraction-result.dto.ts').ExtractionResultDto;
+
+  /** Present and true when the result was recovered from the Phase 5 cache (D-03). */
+  @IsOptional()
+  fromCache?: boolean;
 }

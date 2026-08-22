@@ -3,6 +3,7 @@ import { PrismaModule } from '@fit/db';
 import { VISION_CHART_EXTRACTOR, createVisionExtractor } from '@fit/ai-extraction';
 import { ExtractionService } from './extraction.service.js';
 import { ExtractionCacheService } from './extraction-cache.service.js';
+import { RedisMappingService } from './redis-mapping.service.js';
 
 /**
  * Shared extraction orchestration module (Phase 6, D-01).
@@ -27,6 +28,7 @@ import { ExtractionCacheService } from './extraction-cache.service.js';
   providers: [
     ExtractionService,
     ExtractionCacheService,
+    RedisMappingService,
     {
       // Env-gated factory (D-15): returns the real Gemini provider when
       // GEMINI_API_KEY is present, or a fail-closed AI_UNAVAILABLE provider when
@@ -36,6 +38,6 @@ import { ExtractionCacheService } from './extraction-cache.service.js';
       useFactory: () => createVisionExtractor(process.env.GEMINI_API_KEY),
     },
   ],
-  exports: [ExtractionService, ExtractionCacheService, VISION_CHART_EXTRACTOR],
+  exports: [ExtractionService, ExtractionCacheService, VISION_CHART_EXTRACTOR, RedisMappingService],
 })
 export class ExtractionCoreModule {}
