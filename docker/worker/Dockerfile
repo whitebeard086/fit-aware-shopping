@@ -38,6 +38,12 @@ FROM node:24-alpine
 
 RUN corepack enable && corepack prepare pnpm@11.15.1 --activate
 
+# WR-3: run the worker as a dedicated non-root user so a compromised Chromium
+# renderer cannot escalate to container root. Chromium still uses --no-sandbox
+# (the minimal Alpine runtime lacks the namespaces the sandbox needs); this is
+# an accepted, documented trade-off contained by the SSRF allow-list (CR-1).
+RUN addgroup -S playwright && adduser -S playwright -G playwright
+
 WORKDIR /app
 
 # Copy workspace manifests for production install
@@ -66,6 +72,12 @@ RUN apk add --no-cache redis
 COPY --from=builder /app/apps/worker/dist ./apps/worker/dist
 COPY --from=builder /app/packages/db/src/generated ./packages/db/src/generated
 
+# Ensure the non-root user can read the app + the Chromium binaries installed above.
+RUN chown -R playwright:playwright /app
+
 # No EXPOSE — the worker is a headless ApplicationContext (no HTTP port).
+# Chromium needs a writable HOME for its profile/cache as the non-root user.
+ENV HOME=/home/playwright
+USER playwright
 
 CMD ["node", "apps/worker/dist/main.js"]
