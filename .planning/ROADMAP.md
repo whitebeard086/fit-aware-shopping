@@ -184,7 +184,7 @@ Plans:
   3. Failed jobs retry with backoff and are never silently dropped; completed jobs reuse the Phase 5 cache.
   4. The worker runs in Docker Compose alongside API, Postgres, and Redis, while the synchronous `POST /v1/extraction/normalize` path still works unchanged.
 
-**Plans**: 2/3 plans executed
+**Plans**: 3/3 plans executed
 Plans:
 **Wave 1**
 
@@ -196,7 +196,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 06-03-PLAN.md — Compose redis:7-alpine + worker service (Playwright chromium) + 4-service e2e; sync /normalize unchanged (Wave 3)
+- [x] 06-03-PLAN.md — Compose redis:7-alpine + worker service (Playwright chromium) + 4-service e2e; sync /normalize unchanged (Wave 3)
 
 ### Phase 7: Hardening
 
@@ -225,5 +225,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | 3. Extension Fixture Demo | 4/4 | In Progress|  |
 | 4. Real Marketplace Adapter | 1/4 | In Progress|  |
 | 5. AI Fallback | 4/4 | In Progress|  |
-| 6. Async Extraction | 2/3 | In Progress|  |
+| 6. Async Extraction | 3/3 | In Progress|  |
 | 7. Hardening | 0/TBD | Not started | - |

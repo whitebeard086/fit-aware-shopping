@@ -35,7 +35,7 @@ Requirements for initial release. Each maps to exactly one roadmap phase (owner 
 
 ### Async Extraction (owner M006 → Phase 6)
 
-- [ ] **R011**: Expensive extraction (Playwright navigation, image acquisition, vision fallback) runs asynchronously via Redis + BullMQ with retries/backoff and observable job status; introduced only after the synchronous path is proven.
+- [x] **R011**: Expensive extraction (Playwright navigation, image acquisition, vision fallback) runs asynchronously via Redis + BullMQ with retries/backoff and observable job status; introduced only after the synchronous path is proven.
 
 ### Hardening (owner M007 → Phase 7)
 
@@ -75,7 +75,7 @@ Explicitly excluded. Documented to prevent scope creep.
 | R008 | Phase 4 | Complete |
 | R009 | Phase 5 | Pending |
 | R010 | Phase 5 | Pending |
-| R011 | Phase 6 | Pending |
+| R011 | Phase 6 | Complete |
 | R012 | Phase 7 | Pending |
 | R013 | Phase 2 | Complete |
 | REQ-V1-DONE | Phase 7 | Pending |
