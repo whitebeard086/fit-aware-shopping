@@ -7,6 +7,10 @@
  * - manual redirect following (max 5 hops) so each hop is re-validated against
  *   the SSRF guard — `redirect: 'manual'` is used deliberately because the
  *   default `follow` would let a redirect bypass the host check;
+ * - the resolved + validated IP is PINNED to the socket via an undici
+ *   dispatcher (`connect.lookup`) on every hop, so `fetch`'s independent DNS
+ *   resolution cannot rebind to an internal target (CR-01 / DNS-rebinding
+ *   TOCTOU);
  * - a manual `AbortController` timeout (NOT `AbortSignal.timeout`, which can
  *   throw uncatchable exceptions mid-stream per nodejs/node#57360);
  * - a `content-length` short-circuit + streamed byte-count cap (5 MB default);
@@ -22,6 +26,8 @@
  */
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
+import { Agent } from 'undici';
+import ipaddr from 'ipaddr.js';
 import { type FetchedImage } from './provider.js';
 
 /** Default maximum image size in bytes (D-07). */
@@ -76,51 +82,52 @@ function assertSafeUrl(rawUrl: string): URL {
 }
 
 /**
- * True when `ip` is a private/loopback/link-local/cloud-metadata address
- * (or an unparseable address, which fails safe). Covers IPv4, IPv4-mapped and
- * IPv4-compatible IPv6, and the relevant IPv6 ranges (ULA / link-local /
- * loopback / unspecified).
+ * True when `ip` is NOT a publicly-routable unicast address. Anything
+ * unparseable, loopback, private, link-local, unique-local, reserved,
+ * multicast, or an IPv4-mapped / IPv4-compatible form resolving to a
+ * non-public address fails safe (returns `true` == "treat as
+ * private/blocked").
+ *
+ * Classification is delegated to `ipaddr.js`, which canonicalizes every
+ * textual IPv6 form — including the full `0:0:0:0:0:ffff:7f00:1` IPv4-mapped
+ * spelling and the `198.18.0.0/15` (benchmarking), `240.0.0.0/4` (reserved)
+ * and `224.0.0.0/4` (multicast) ranges — that the previous hand-rolled octet
+ * check missed (WR-02). Only the `unicast` range (globally routable) is
+ * allowed; everything else is blocked.
  */
 function isPrivateIp(ip: string): boolean {
-  const family = isIP(ip);
-  if (family === 4) {
-    const [a, b] = ip.split('.').map(Number);
-    if (a === 0) return true; // 0.0.0.0/8 "this" network
-    if (a === 10) return true; // 10.0.0.0/8
-    if (a === 127) return true; // 127.0.0.0/8 loopback
-    if (a === 169 && b === 254) return true; // 169.254.0.0/16 link-local / metadata
-    if (a === 172 && b !== undefined && b >= 16 && b <= 31) return true; // 172.16.0.0/12
-    if (a === 192 && b === 168) return true; // 192.168.0.0/16
-    if (a === 100 && b !== undefined && b >= 64 && b <= 127) return true; // 100.64.0.0/10 CGNAT
-    return false;
+  try {
+    // `process` collapses IPv4-mapped / IPv4-compatible IPv6 addresses to the
+    // embedded IPv4 before `range()` is computed, so every textual
+    // representation of an internal IPv4 is normalized and caught.
+    return ipaddr.process(ip).range() !== 'unicast';
+  } catch {
+    // Unparseable address — fail safe (block).
+    return true;
   }
-  if (family === 6) {
-    const lower = ip.toLowerCase();
-    const mapped = lower.match(/^::ffff:(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/);
-    if (mapped) return isPrivateIp(mapped[1]); // IPv4-mapped IPv6
-    const compat = lower.match(/^::(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/);
-    if (compat) return isPrivateIp(compat[1]); // IPv4-compatible IPv6 (deprecated)
-    if (lower === '::' || lower === '::1' || lower === '0:0:0:0:0:0:0:1') return true;
-    if (lower.startsWith('fc') || lower.startsWith('fd')) return true; // fc00::/7 unique local
-    if (/^fe[89ab]/.test(lower)) return true; // fe80::/10 link-local
-    return false;
-  }
-  // Not a valid IP string — fail safe (block).
-  return true;
 }
 
 /**
- * Resolve the host and reject private/loopback/link-local/metadata ranges
- * (CR-2). IP-literal hosts are checked directly; otherwise every resolved
- * address must be public. Throws {@link ImageFetchError} on any unsafe host.
+ * Resolve the host and reject private/loopback/link-local/metadata/reserved
+ * ranges (CR-2 / WR-02). IP-literal hosts are checked directly; otherwise
+ * every resolved address must be public. Returns the validated addresses so the
+ * caller can PIN the outbound connection to them (CR-01: prevents a second,
+ * unvalidated DNS resolution / rebinding inside `fetch`).
+ * Throws {@link ImageFetchError} on any unsafe host.
  */
-async function assertHostNotPrivate(hostname: string): Promise<void> {
+async function assertHostNotPrivate(
+  hostname: string,
+): Promise<{ address: string; family: number }[]> {
   if (hostname === 'localhost') {
     throw new ImageFetchError('IMAGE_UNREADABLE', 'IMAGE_UNREADABLE blocked host');
   }
-  let addresses: string[];
+  let addresses: { address: string; family: number }[];
   if (isIP(hostname)) {
-    addresses = [hostname];
+    // IP-literal: validate directly, no DNS resolution needed.
+    if (isPrivateIp(hostname)) {
+      throw new ImageFetchError('IMAGE_UNREADABLE', 'IMAGE_UNREADABLE private ip');
+    }
+    addresses = [{ address: hostname, family: isIP(hostname) }];
   } else {
     let result: { address: string; family: number }[];
     try {
@@ -135,13 +142,40 @@ async function assertHostNotPrivate(hostname: string): Promise<void> {
     if (!result || result.length === 0) {
       throw new ImageFetchError('IMAGE_UNREADABLE', 'IMAGE_UNREADABLE dns no address');
     }
-    addresses = result.map((r) => r.address);
-  }
-  for (const addr of addresses) {
-    if (isPrivateIp(addr)) {
-      throw new ImageFetchError('IMAGE_UNREADABLE', 'IMAGE_UNREADABLE private ip');
+    for (const r of result) {
+      if (isPrivateIp(r.address)) {
+        throw new ImageFetchError('IMAGE_UNREADABLE', 'IMAGE_UNREADABLE private ip');
+      }
     }
+    addresses = result;
   }
+  return addresses;
+}
+
+/**
+ * Build an undici `Agent` that pins the outbound TCP connection to the
+ * already-validated `addresses`, ignoring whatever the runtime hostname would
+ * otherwise resolve to. This is the core fix for the DNS-rebinding TOCTOU hole
+ * (CR-01): `fetch` performs its own DNS resolution when connecting, so a second
+ * lookup could return a different (internal) IP than the one the guard
+ * validated. By supplying a custom `connect.lookup` we force the socket to use
+ * the exact validated address(es) on EVERY hop, including each redirect.
+ */
+function buildPinnedDispatcher(
+  addresses: { address: string; family: number }[],
+): Agent {
+  return new Agent({
+    connect: {
+      // Ignore the runtime hostname entirely; return the validated addresses
+      // directly so no DNS is performed at connect time.
+      lookup: (_hostname, _opts, cb) => {
+        cb(
+          null,
+          addresses.map((a) => ({ address: a.address, family: a.family })),
+        );
+      },
+    },
+  });
 }
 
 /**
@@ -162,6 +196,9 @@ export async function fetchImageCapped(
 ): Promise<FetchedImage> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  // Pinned dispatchers created per hop; closed after the response body is
+  // fully consumed (see `finally`).
+  const dispatchers: Agent[] = [];
 
   try {
     let currentUrl = url;
@@ -171,11 +208,18 @@ export async function fetchImageCapped(
     // guard (the default `follow` would skip the host check on redirects).
     for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
       const parsed = assertSafeUrl(currentUrl);
-      await assertHostNotPrivate(parsed.hostname);
-      const r = await fetch(currentUrl, {
+      // Resolve + validate the host ONCE, then PIN the socket to that exact
+      // address(es) so `fetch`'s independent DNS re-resolution cannot rebind
+      // to an internal target (CR-01 / DNS-rebinding TOCTOU).
+      const addresses = await assertHostNotPrivate(parsed.hostname);
+      const dispatcher = buildPinnedDispatcher(addresses);
+      dispatchers.push(dispatcher);
+      const init: RequestInit & { dispatcher?: unknown } = {
         signal: controller.signal,
         redirect: 'manual',
-      });
+        dispatcher,
+      };
+      const r = await fetch(currentUrl, init);
       if (r.status >= 300 && r.status < 400) {
         const loc = r.headers.get('location');
         if (!loc) {
@@ -252,6 +296,16 @@ export async function fetchImageCapped(
     // never a 5xx — D-16).
     throw new ImageFetchError('IMAGE_UNREADABLE', 'IMAGE_UNREADABLE request failed');
   } finally {
+    // Release the pinned dispatcher sockets (best-effort). By the time we
+    // reach `finally` the response body has been fully read, so closing is
+    // safe and does not truncate a stream.
+    for (const d of dispatchers) {
+      try {
+        d.close();
+      } catch {
+        /* ignore close errors */
+      }
+    }
     clearTimeout(timer);
   }
 }
