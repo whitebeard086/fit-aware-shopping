@@ -3,6 +3,7 @@ phase: 06-async-extraction
 slug: async-extraction
 reviewers: [inline-self]
 reviewed_at: 2026-08-22T16:30:00+00:00
+reviewed_at_cycle2: 2026-08-22T18:45:00+00:00 (inline self re-review, no external AI)
 plans_reviewed:
   - 06-01-PLAN.md
   - 06-02-PLAN.md
@@ -152,3 +153,42 @@ Adds `redis:7-alpine` + a `worker` service to `docker/docker-compose.yml`, creat
 ---
 
 *Review complete. 0 HIGH-severity concerns; 5 actionable MEDIUM/LOW concerns remain unresolved in the PLAN.md files (jsdom dep, missing fixture, buildNormalizeDto home, worker healthcheck redis-cli, and minor job-name/import-enumeration items).*
+
+---
+
+## Cycle 2 Re-Review (2026-08-22T18:45:00+00:00)
+
+> Inline, source-grounded adversarial re-review. No external AI CLI used. Re-verified the 5 Cycle-1 fixes against the actual repo (`packages/extraction/src/{page-context.ts,types.ts,temu/temu.adapter.ts}`, `apps/api/.../extraction.service.ts`, `docker/api/Dockerfile`, `docker/docker-compose.yml`, `eslint.config.mjs`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `packages/db/prisma/schema.prisma`, `packages/extraction/src/index.ts`, `packages/ai-extraction/src/index.ts`) and ran a fresh adversarial pass.
+
+### Per-finding status of the 5 Cycle-1 items
+
+1. **MEDIUM — `jsdom` undeclared runtime dependency → RESOLVED (sound).** 06-01 step 6 (line 142) adds `"jsdom": "26.1.0"` to `apps/worker/package.json` `dependencies` (NOT devDependencies). Verified against repo: `pnpm-lock.yaml:6532` confirms the resolved transitive version is exactly `jsdom@26.1.0`, so pinning it is lockfile-consistent and the `pnpm install --frozen-lockfile --prod` (api-Dockerfile-derived) prune will retain it. 06-03 step 2 (d) (line 83) cross-references this and 06-03 acceptance (line 96) asserts the worker image retains jsdom. Correct and verifiable.
+
+2. **MEDIUM — No Temu fixture → RESOLVED (sound).** 06-01 Task 2 step 0 (line 172) adds an explicit task to capture/synthesize `docker/fixture/html/product/temu-goods.html` (with `window.rawData=` + size-guide trigger). Verified repo: `docker/fixture/html/product/` already exists (holds `pants-1.html` etc.), so the new `temu-goods.html` is a legitimate new file. Acceptance (line 188) + 06-03 cross-reference (line 127) close the gap. The worker mapping spec (06-01 Task 2 step 2) and 4-service e2e (06-03 Task 2) both consume it deterministically.
+
+3. **LOW — BullMQ job name reused queue name → RESOLVED (sound).** 06-01 step 3 (line 136) now calls `this.queue.add('extract', {...})` (literal job name `'extract'`, not `EXTRACTION_QUEUE`); acceptance (line 154) asserts this explicitly. `@Processor(EXTRACTION_QUEUE)` still processes by queue, so the change is correct.
+
+4. **MEDIUM — `buildNormalizeDto` unhomed → RESOLVED (sound).** Homed in `apps/worker/src/app/normalize-mapper.ts` (06-01 step 5 line 140; artifacts line 64; 06-02 Task 1 line 83 + acceptance line 92). Verified `RawProductData` (`packages/extraction/src/types.ts:36-50`) carries `marketplace`, `url`, `extractionMethod`, `extractorVersion` — all required by `NormalizeDto` (`apps/api/.../normalize.dto.ts:13,23,56,61`), so the mapper has the source fields and the `extractionMethod` `@IsIn` coercion target (`['ssr-state','dom','dom-reveal','image-chart']`) is real and enforced.
+
+5. **LOW — worker healthcheck `redis-cli` absent → RESOLVED (sound).** 06-03 step 2 (d) (line 83) adds `RUN apk add --no-cache redis` to the worker runtime stage (node:24-alpine base, confirmed `docker/api/Dockerfile:33` uses `node:24-alpine`); acceptance (line 95) asserts the `redis-cli -h redis ping` healthcheck resolves. Correct — `redis` apk provides `redis-cli`.
+
+Secondary Cycle-1 LOW items also checked: (a) job-id keying — 06-02 uses the returned `job.id` post-`add` (`setJobProductKey(job.id, …)`), so the `undefined` risk is closed; (b) SC3 cache-hit test hand-wave — 06-02 Task 2 step 5(c) now offers a concrete implementable path ("spy on PlaywrightExtraction.extract **or count normalize cache writes**"), closing the ambiguity; (c) DTO import enumeration — 06-01 step 2 acknowledges the grep+update of moved-DTO importers.
+
+### New concerns (fresh adversarial pass)
+
+- **MEDIUM — `PlaywrightExtraction` is injected but never registered as a provider (would crash worker bootstrap).** 06-01 step 5 (line 140) states `worker.module.ts ... provides ExtractionProcessor` only, while `ExtractionProcessor`'s constructor injects `PlaywrightExtraction` (`await this.playwright.extract(...)`). `PlaywrightExtraction` is never (a) described as `@Injectable()` nor (b) added to `WorkerModule` `providers`. Nest will throw "Nest can't resolve dependencies of ExtractionProcessor (?, PlaywrightExtraction)" at `app.init()`. Fix: mark `PlaywrightExtraction` `@Injectable()` and add it to `WorkerModule` providers (alongside `ExtractionProcessor`), or make the processor `@Inject()` it from a provided token. PLAN.md change needed in 06-01 step 5 (worker.module.ts providers list + playwright-extraction.ts decoration).
+
+- **MEDIUM — Dockerfile pre-install COPY omits the new `@fit/extraction-core` workspace manifest (api build may break).** `pnpm-workspace.yaml:2-3` globs `apps/*` + `packages/*`, so `packages/extraction-core` and `apps/worker` are workspace packages. 06-01 makes `apps/api` import `@fit/extraction-core` (a **new** workspace package) and regenerates `pnpm-lock.yaml` to reference it, but **no plan patches `docker/api/Dockerfile`** — its pre-install `COPY` set (lines 15-18, 41-44) lists only `types/measurements/fit-engine/db`. Because `pnpm install --frozen-lockfile` runs *before* `COPY . .` (lines 21 vs 24), the extraction-core manifest is absent at install time, and the frozen lockfile referencing it can cause "frozen-lockfile not up to date" or workspace-resolution failure. Symmetrically, the 06-03 worker Dockerfile delta (step 2b, line 83) adds `packages/extraction` + `packages/ai-extraction` + `apps/worker` manifests but also omits `packages/extraction-core`. Since both api and worker depend on `@fit/extraction-core`, both pre-install COPY lists must add `packages/extraction-core/package.json`. PLAN.md change needed: 06-03 must also patch `docker/api/Dockerfile` (add the extraction-core package.json copy) and the worker Dockerfile delta must include `packages/extraction-core/package.json`.
+
+- **LOW — worker Dockerfile `onlyBuiltDependencies` reference is moot/incorrect.** 06-03 step 2(d) (line 83) and artifacts (line 172) mention adding `playwright`/`jsdom` to `pnpm-workspace.yaml` `onlyBuiltDependencies` (it currently lists only `spawn-sync`, line 6-7). This is both unnecessary (jsdom is a worker runtime dep, not a build script; playwright's install runs via `pnpm exec` post-install and needs `playwright` buildable, but 06-01 step 6 only adds the runtime `playwright` dep — its `onlyBuiltDependencies` entry is harmless) and the plan does not actually add `playwright` to `onlyBuiltDependencies` anywhere in the `<action>` (it only states it in prose). Not breaking, but the prose claim ("Also add playwright + jsdom to pnpm-workspace.yaml onlyBuiltDependencies", from the original Cycle-1 finding) was correctly dropped in the action while the artifacts line still echoes it — minor doc inconsistency. No PLAN.md task change strictly required; lower priority than the two MEDIUMs.
+
+### Risk Assessment (Cycle 2)
+
+The 5 Cycle-1 findings are correctly and soundly addressed (each maps to a concrete, verifiable `<action>`/`<acceptance_criteria>`, and the cited symbols/versions were re-verified against the live repo). Two NEW MEDIUM gaps were introduced/overlooked: the unregistered `PlaywrightExtraction` provider (worker will not boot) and the missing `@fit/extraction-core` manifest in the Docker pre-install COPY sets (api/worker Docker builds at risk). Neither is HIGH; both have localized, obvious fixes that should be folded into 06-01/06-03 before execution. No NEW HIGH concerns.
+
+### Consensus Summary (Cycle 2 update)
+
+- **Agreed strengths (unchanged):** promote-to-`@fit/extraction-core` boundary compliance (eslint `scope:app`→pure/app/infra/extraction confirmed at `eslint.config.mjs:42`); D-01/D-03 reuse intact; D-04 fail:true=completed honored; GET fallback chain correct; no HIGH threats.
+- **5 Cycle-1 concerns: RESOLVED** — jsdom@26.1.0 (lockfile-consistent), fixture path, `'extract'` job name, `normalize-mapper.ts` home, `apk add redis` healthcheck — all verified against source.
+- **NEW actionable concerns:** (1) `PlaywrightExtraction` not provided/injectable in `WorkerModule` (MEDIUM); (2) `docker/api/Dockerfile` + worker Dockerfile pre-install COPY omit `packages/extraction-core/package.json` (MEDIUM); (3) stale `onlyBuiltDependencies` prose echo (LOW). These are NOT yet in any PLAN.md task/acceptance_criteria.
+- **Divergent views:** None material beyond the two new MEDIUM gaps above.
