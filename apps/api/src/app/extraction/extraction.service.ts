@@ -120,6 +120,12 @@ export class ExtractionService {
       },
     };
 
+    // Additive metadata (D-05/D-12/D-17). Set BEFORE the cache write so a
+    // replayed hit carries the same aiModelVersion / extractionConfidence as the
+    // original response (otherwise a cached replay would lose this metadata).
+    extraction.extraction.aiModelVersion = modelVersion;
+    extraction.extraction.extractionConfidence = this.computeConfidence(finalResult);
+
     // D-11: only successful results are cached.
     if (!finalResult.fail) {
       await this.cache.write(
@@ -131,10 +137,6 @@ export class ExtractionService {
         extraction,
       );
     }
-
-    // Additive metadata (D-05/D-12/D-17). Never changes the existing shape.
-    extraction.extraction.aiModelVersion = modelVersion;
-    extraction.extraction.extractionConfidence = this.computeConfidence(finalResult);
 
     return extraction;
   }
