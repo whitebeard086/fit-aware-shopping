@@ -2,8 +2,9 @@
 phase: 06-async-extraction
 slug: async-extraction
 reviewers: [inline-self]
-reviewed_at: 2026-08-22T21:30:00+00:00
+reviewed_at: 2026-08-22T22:10:00+00:00
 reviewed_at_cycle2: 2026-08-22T18:45:00+00:00 (inline self re-review, no external AI)
+reviewed_at_cycle5: 2026-08-22T22:10:00+00:00 (inline self re-review, no external AI)
 reviewed_at_cycle3: 2026-08-22T20:15:00+00:00 (inline self re-review, no external AI)
 reviewed_at_cycle4: 2026-08-22T21:30:00+00:00 (inline self re-review, no external AI)
 plans_reviewed:
@@ -284,3 +285,47 @@ The 3 Cycle-3 findings are correctly and soundly resolved (each maps to a concre
 ---
 
 *Cycle 4 complete. 0 HIGH-severity concerns; 1 actionable MEDIUM (`chromium.launch()` missing `--no-sandbox` under root worker container) remains unresolved in the PLAN.md files; all 10 prior findings (Cycle 1 ×5, Cycle 2 ×2, Cycle 3 ×3) are RESOLVED with no regression.*
+
+---
+
+## Cycle 5 Re-Review (2026-08-22T22:10:00+00:00)
+
+> Convergence check. Inline, source-grounded adversarial re-review. No external AI CLI used. Re-verified the Cycle-4 `--no-sandbox` fix against the CURRENT plan text AND the live repo (`docker/api/Dockerfile` — confirmed NO `USER` directive, so the worker runs as root; `pnpm-lock.yaml:6532` jsdom@26.1.0; `docker/docker-compose.yml:2,19,40` = postgres/api/fixture only, no redis/worker). Re-confirmed all 10 prior findings remain encoded in the plans. Ran a fresh adversarial pass focused on the worker Dockerfile build pipeline + dependency install scope.
+
+### Per-finding status of the Cycle-4 item
+
+- **MEDIUM — `chromium.launch()` missing `--no-sandbox` under root → RESOLVED (sound, verified).** The fix is present and correctly specified in 06-01 step 5 (line 141): `Create apps/worker/src/app/playwright-extraction.ts: @Injectable() class PlaywrightExtraction { extract(url, externalId?): chromium.launch({ args: ['--no-sandbox'] }` — the `args: ['--no-sandbox']` is literally part of the launch call. Acceptance (line 160, FINDING B (Cycle 4)) gives a verifiable grep: `grep -n "no-sandbox" apps/worker/src/app/playwright-extraction.ts` returns the `chromium.launch({ args: ['--no-sandbox'] })` line. Repo-grounded: `docker/api/Dockerfile` contains NO `USER` directive (lines 1-55), and the worker Dockerfile is a copy of it, so the worker container genuinely runs as root and Playwright/Chromium's "Running as root without --no-sandbox is not supported" guard WOULD fire without this flag — the flag is therefore both required and now correctly present. No alternate (non-root `USER`) change is needed; the Cycle-4 LOW note (non-root hardening is a conscious T-6-09 "local-only, accept" choice) stands. ✔
+
+### Confirmation that prior (Cycle 1 + 2 + 3) items remain resolved
+
+All 10 prior actionable findings are still present and correct in the current plan text — no regression by later edits (each re-traced to source):
+- **Cycle-1 (5):** jsdom@26.1.0 in `apps/worker/package.json` `dependencies` (06-01 step 6 line 143; cross-ref 06-03 Task 1 step 2d) — lockfile-confirmed `pnpm-lock.yaml:6532`; Temu fixture captured at `docker/fixture/html/product/temu-goods.html` (06-01 Task 2 step 0 line 176) consumed by worker spec + 4-service e2e; literal `'extract'` job name (06-01 step 3 line 137); `buildNormalizeDto` homed in `apps/worker/src/app/normalize-mapper.ts` (06-01 step 5 / 06-02 Task 1 line 83); worker healthcheck `apk add --no-cache redis` (06-03 Task 1 step 2d line 84).
+- **Cycle-2 (2):** `PlaywrightExtraction` `@Injectable()` + `WorkerModule` provider (06-01 step 5 line 141; acceptance line 158); `packages/extraction-core/package.json` COPY added to BOTH `docker/api/Dockerfile` (06-03 Task 3) and worker Dockerfile (06-03 Task 1 step 2b), each with `grep -c >= 2` acceptance.
+- **Cycle-3 (3):** `ExtractionCoreModule` `exports` array `[ExtractionService, ExtractionCacheService, VISION_CHART_EXTRACTOR]` (06-01 step 1 line 133; acceptance line 159) extended with `RedisMappingService` in both `providers`/`exports` (06-02 Task 2 step 1 line 107; acceptance line 123); worker `EXPOSE 3000` dropped (06-03 Task 1 step 2e line 85; acceptance line 100 grep -c == 0); api `packages/ai-extraction/package.json` COPY added in both stages (06-03 Task 3; acceptance line 159 `grep -c >= 2`).
+- Secondary LOWs (job-id keying via returned `job.id` post-`add`; SC3 cache-hit spy/counter override; moved-DTO import grep; stale `onlyBuiltDependencies` prose) all remain addressed.
+
+### New concerns (fresh adversarial pass)
+
+- **MEDIUM — worker Dockerfile build stage still builds `api:build` and copies `apps/api/dist`, so the worker image has no `apps/worker/dist` and crashes at startup.** 06-03 Task 1 copies `docker/api/Dockerfile` as the worker template and its deltas are: (a) final `CMD ["node","apps/worker/dist/main.js"]`; (b) extra package.json COPYs; (c) `playwright install --with-deps chromium`; (d) `apk add --no-cache redis`; (e) drop `EXPOSE 3000`. It NEVER changes the two build-stage lines inherited from the api template: `RUN pnpm exec nx run api:build` (`docker/api/Dockerfile:30`) and `COPY --from=builder /app/apps/api/dist ./apps/api/dist` (`docker/api/Dockerfile:50`). Result: the worker image builds the API (not the worker) and copies `apps/api/dist`, but its CMD runs `apps/worker/dist/main.js` which is never produced → the worker container exits immediately (dist missing). This is a hard bootstrap blocker for SC4 — the same failure class as the Cycle-2/3 DI + Cycle-4 chromium findings. Fix: in 06-03 Task 1 add two deltas: (i) change the build-stage `pnpm exec nx run api:build` → `pnpm exec nx run worker:build`; (ii) change the runtime-stage `COPY --from=builder /app/apps/api/dist ./apps/api/dist` → `COPY --from=builder /app/apps/worker/dist ./apps/worker/dist` (keep the db generated COPY). PLAN.md change needed in 06-03 Task 1 (currently the plan only edits the CMD).
+
+- **MEDIUM — BullMQ deps must be declared in `apps/api/package.json` too, but 06-01 step 6 leaves the `pnpm add` target unspecified (only worker is explicitly named).** 06-01 step 2 (line 135) rewires `apps/api/src/app/extraction/extraction.module.ts` to `import { BullModule } from '@nestjs/bullmq'` and calls `BullModule.forRoot(...)` / `BullModule.registerQueue(...)` — so the API build/test now requires `@nestjs/bullmq` (+ `bullmq`/`ioredis`) resolvable from `apps/api`. 06-01 step 6 (line 143) says `pnpm add @nestjs/bullmq@11.0.5 bullmq@6.2.0 ioredis@6.0.0` with NO `-w`/target, while it explicitly adds `jsdom` to `apps/worker/package.json`. Under pnpm's isolated linker the api package will NOT resolve `@nestjs/bullmq` unless it is declared in `apps/api/package.json` (or the root, which does not auto-hoist to a specific package). If the autonomous step installs them only into the worker (the package explicitly named), `nx run api:test` / `nx run api:build` and the api Docker image build fail with module-resolution errors. Fix: 06-01 step 6 must state these are added to BOTH `apps/api/package.json` and `apps/worker/package.json` `dependencies` (the api Dockerfile's `--prod` install then retains them). PLAN.md change needed in 06-01 step 6 (clarify target = both apps).
+
+- **LOW — `playwright install --with-deps chromium` must run in the RUNTIME (final) stage, not only the build stage, or the browser binaries will not ship in the worker image.** 06-03 Task 1 step 2(c) (`after pnpm install run pnpm exec playwright install --with-deps chromium`) does not pin which stage. The build stage's install is full (`pnpm install --frozen-lockfile`, no `--prod`) and the runtime stage's is `--prod`. Chromium browsers install to `~/.cache/ms-playwright` and are NOT carried across `COPY --from=builder` (only `apps/worker/dist` + db generated are copied). If the implementer runs `playwright install` only in the build stage, the final worker image has no Chromium and `chromium.launch` fails at runtime. It must run in the runtime stage (where `playwright` is present as a worker prod dep per 06-01 step 6). Specify the stage explicitly in 06-03 Task 1 step 2(c) to remove the ambiguity. Non-blocking if implementer places it correctly, but worth pinning. No `PLAYWRIGHT_BROWSERS_PATH` override is required (default `~/.cache/ms-playwright` under root `/root` is correct).
+
+- **LOW (informational, optional hardening) — consider `--disable-dev-shm-usage` alongside `--no-sandbox`.** Docker containers default `/dev/shm` to 64MB; Chromium can crash on larger pages without `--disable-dev-shm-usage`. Not a guaranteed failure for the small Temu fixture, so non-blocking; could be folded into the 06-01 `chromium.launch` args as a belt-and-suspenders addition. No separate PLAN.md task strictly required beyond the already-present `--no-sandbox`.
+
+### Risk Assessment (Cycle 5)
+
+The Cycle-4 `--no-sandbox` fix is correctly and soundly resolved (verifiable `<action>` + `<acceptance_criteria>` grep, and independently repo-confirmed that the worker runs as root so the flag is genuinely required). All 10 prior findings remain resolved with no regression. Two NEW MEDIUM gaps were found in the worker Dockerfile build pipeline: (1) the copied api build stage still builds/links the API, not the worker, so the worker container would crash on a missing `apps/worker/dist` at CMD; (2) the BullMQ runtime deps are not explicitly declared in `apps/api/package.json` although the api now imports `BullModule`. One LOW (playwright-install stage placement) and one informational LOW (`--disable-dev-shm-usage`) round out the pass. No NEW HIGH concerns.
+
+### Consensus Summary (Cycle 5 update)
+
+- **Agreed strengths (unchanged):** promote-to-`@fit/extraction-core` boundary compliance (eslint `scope:app`→pure/app/infra/extraction at `eslint.config.mjs:42`); D-01/D-03 reuse intact; D-04 fail:true=completed honored; GET fallback chain correct; no HIGH threats; `@fit/*` source-bundling by webpack makes the Docker COPY fixes robust; `chromium.launch({ args: ['--no-sandbox'] })` is now correctly specified and grep-verifiable (Cycle 4 closed); the api Dockerfile has NO `USER` so root+`--no-sandbox` is the right posture.
+- **Cycle-4 (1) concern: RESOLVED** — `--no-sandbox` launch args present in 06-01 step 5 + acceptance grep; root container confirmed in repo.
+- **10 prior concerns: RESOLVED** (Cycle-1 ×5, Cycle-2 ×2, Cycle-3 ×3) — re-confirmed, no regression.
+- **NEW actionable concerns:** (1) worker Dockerfile build stage must build `worker:build` + copy `apps/worker/dist` (not api) or the worker container crashes — MEDIUM, not yet in 06-03 Task 1; (2) `@nestjs/bullmq`/`bullmq`/`ioredis` must be declared in `apps/api/package.json` (api imports `BullModule`) — MEDIUM, 06-01 step 6 target unspecified; (3) `playwright install --with-deps chromium` must be placed in the runtime stage — LOW; (4) optional `--disable-dev-shm-usage` — informational LOW.
+- **Divergent views:** None material beyond the two new MEDIUM build-pipeline gaps above.
+
+---
+
+*Cycle 5 complete. 0 HIGH-severity concerns; 2 actionable MEDIUM (worker Dockerfile builds api not worker; BullMQ deps not declared in apps/api) + 2 non-blocking LOW observations remain unresolved in the PLAN.md files; the Cycle-4 `--no-sandbox` fix and all 10 prior findings are RESOLVED with no regression.*
