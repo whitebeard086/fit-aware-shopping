@@ -15,10 +15,12 @@ import { AllExceptionsFilter } from '../common/filters/all-exceptions.filter';
 import { createValidationPipe } from '../common/validation-pipe';
 
 // The vision branch performs a server-side, SSRF-guarded image fetch. Mock DNS
-// so the SSRF guard resolves to a public IP (hermetic, mirrors extraction.e2e-spec).
+// so the SSRF guard resolves to a genuinely public IP (example.com's address,
+// 93.184.216.34) — the guard only permits public, non-loopback, non-link-local
+// ranges, so a real public address is what this hermetic mock must return.
 vi.mock('node:dns/promises', () => ({
   lookup: vi.fn((): Promise<{ address: string; family: number }[]> =>
-    Promise.resolve([{ address: '0.0.0.0', family: 4 }]),
+    Promise.resolve([{ address: '93.184.216.34', family: 4 }]),
   ),
 }));
 
@@ -102,6 +104,14 @@ describe.skipIf(!hasRedis)('Extraction jobs (e2e, 06-01)', () => {
   it('POST /v1/extraction/jobs rejects a payload missing required marketplace with 422 (V5)', async () => {
     const { marketplace: _omit, ...missing } = validJob;
     const res = await postJob(missing).expect(422);
+    expect(res.body.error?.code).toBeDefined();
+  });
+
+  it('POST /v1/extraction/jobs rejects a non-allowlisted (SSRF) URL with 422 (CR-1)', async () => {
+    const res = await postJob({
+      marketplace: 'temu',
+      url: 'http://127.0.0.1:1/never-reachable',
+    }).expect(422);
     expect(res.body.error?.code).toBeDefined();
   });
 
@@ -220,7 +230,15 @@ describe.skipIf(!workerRunning)('Extraction jobs — worker SC3 (06-02)', () => 
   });
 
   it('failed job is retained (status failed, not JOB_NOT_FOUND) after retries (SC3)', async () => {
-    const bad = { marketplace: 'temu', url: 'http://127.0.0.1:1/never-reachable', externalId: 'x' };
+    // A valid-format Temu goods URL (passes the CR-1 host allow-list + canHandle)
+    // whose host does not resolve. It exercises the worker failure/retention path
+    // (navigation throws -> BullMQ marks the job failed, then retained) without
+    // navigating to an internal/loopback address (which the SSRF guard now blocks).
+    const bad = {
+      marketplace: 'temu',
+      url: 'https://no-such-host-zzz123.temu.com/goods.html?goods_id=601193517091575',
+      externalId: 'x',
+    };
     const enq = await postJob(bad).expect(200);
     const jobId = (enq.body as { jobId: string }).jobId;
     let status = '';

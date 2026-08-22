@@ -1,4 +1,13 @@
-import { IsOptional, IsString, IsUrl, MaxLength } from 'class-validator';
+import {
+  IsOptional,
+  IsString,
+  IsUrl,
+  MaxLength,
+  Validate,
+  ValidatorConstraint,
+  ValidatorConstraintInterface,
+  ValidationArguments,
+} from 'class-validator';
 
 /**
  * POST /v1/extraction/jobs payload (D-11) — the async-job analogue of
@@ -7,6 +16,42 @@ import { IsOptional, IsString, IsUrl, MaxLength } from 'class-validator';
  * Playwright + TemuAdapter, so the client never supplies untrusted
  * RawProductData (cache-poisoning prevention). Caps mirror NormalizeDto.
  */
+
+/**
+ * SSRF guard (CR-1): the worker drives a REAL headless browser to the
+ * client-supplied URL, so it must be restricted to known marketplace hosts.
+ * Map each supported `marketplace` to the set of host suffixes it may target.
+ * Only HTTPS URLs whose host matches the marketplace's allow-list are accepted;
+ * everything else is rejected with 422 at the API boundary (fail-closed).
+ */
+const MARKETPLACE_URL_ALLOWLIST: Record<string, string[]> = {
+  temu: ['.temu.com'],
+};
+
+@ValidatorConstraint({ name: 'isAllowedMarketplaceUrl', async: false })
+class IsAllowedMarketplaceUrlConstraint implements ValidatorConstraintInterface {
+  validate(url: string, args: ValidationArguments): boolean {
+    const dto = args.object as CreateJobDto;
+    const suffixes = MARKETPLACE_URL_ALLOWLIST[dto.marketplace];
+    if (!suffixes || typeof url !== 'string') return false;
+    let parsed: URL;
+    try {
+      parsed = new URL(url);
+    } catch {
+      return false;
+    }
+    // Only encrypted transports to vetted marketplace hosts (no loopback,
+    // cloud-metadata 169.254.169.254, or internal hostnames).
+    if (parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    return suffixes.some((suffix) => host === suffix.slice(1) || host.endsWith(suffix));
+  }
+
+  defaultMessage(): string {
+    return 'url host is not an allowed marketplace domain (SSRF guard)';
+  }
+}
+
 export class CreateJobDto {
   @IsString()
   @MaxLength(32)
@@ -20,6 +65,7 @@ export class CreateJobDto {
   @IsString()
   @IsUrl({ require_tld: false })
   @MaxLength(512)
+  @Validate(IsAllowedMarketplaceUrlConstraint)
   url!: string;
 }
 
@@ -38,7 +84,7 @@ export class JobStatusDto {
 
   @IsOptional()
   // Lazy import avoided: ExtractionResultDto lives in the sibling dto file.
-  result?: import('./dto/extraction-result.dto.ts').ExtractionResultDto;
+  result?: import('./dto/extraction-result.dto.js').ExtractionResultDto;
 
   /** Present and true when the result was recovered from the Phase 5 cache (D-03). */
   @IsOptional()

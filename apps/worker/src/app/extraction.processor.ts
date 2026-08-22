@@ -2,6 +2,7 @@ import { Logger } from '@nestjs/common';
 import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { Job } from 'bullmq';
 import { EXTRACTION_QUEUE, ExtractionService, type NormalizeDto } from '@fit/extraction-core';
+import { TemuAdapter } from '@fit/extraction';
 import { PlaywrightExtraction } from './playwright-extraction';
 import { buildNormalizeDto } from './normalize-mapper';
 
@@ -38,6 +39,33 @@ export class ExtractionProcessor extends WorkerHost {
 
   async process(job: Job<ExtractionJobData>): Promise<unknown> {
     try {
+      // CR-1 (SSRF defense-in-depth): never launch a browser against a URL the
+      // marketplace adapter cannot handle. The DTO already restricts the host to
+      // the marketplace allow-list, but TemuAdapter.canHandle additionally
+      // enforces the goods-page shape (path + goods_id). Fail closed with a
+      // completed (non-retried) result instead of navigating.
+      const adapter = new TemuAdapter();
+      if (!adapter.canHandle(job.data.url)) {
+        return {
+          fail: true,
+          diagnostics: [
+            {
+              code: 'UNSUPPORTED_URL',
+              severity: 'error',
+              message: 'URL is not a supported marketplace goods page (SSRF guard)',
+            },
+          ],
+          sizes: [],
+          extraction: {
+            marketplace: job.data.marketplace,
+            url: job.data.url,
+            extractionMethod: 'ssr-state',
+            extractorVersion: '',
+            parserVersion: '',
+          },
+        };
+      }
+
       // Real Playwright render + TemuAdapter server-side -> RawProductData.
       const raw = await this.playwright.extract(job.data.url, job.data.externalId);
       // Map RawProductData -> NormalizeDto, then run through the shared pipeline.
