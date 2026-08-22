@@ -55,6 +55,9 @@ services:
     build:
       context: ..
       dockerfile: docker/worker/Dockerfile
+    # INFO-4: auto-recover the BullMQ processor if the worker process crashes
+    # (e.g. an unhandled Playwright error) instead of silently stalling the queue.
+    restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://fit:${POSTGRES_PASSWORD:-fit}@postgres:5432/fit
       REDIS_URL: redis://redis:6379
