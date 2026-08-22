@@ -7,6 +7,8 @@
     "emitDeclarationOnly": false,
     "importHelpers": false,
     "forceConsistentCasingInFileNames": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
     "types": ["node"]
   },
   "include": ["src/**/*.ts"],
