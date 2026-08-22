@@ -1,7 +1,13 @@
 import { Logger } from '@nestjs/common';
 import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { Job } from 'bullmq';
-import { EXTRACTION_QUEUE, ExtractionService, type NormalizeDto } from '@fit/extraction-core';
+import { createHash } from 'node:crypto';
+import {
+  EXTRACTION_QUEUE,
+  ExtractionService,
+  RedisMappingService,
+  type NormalizeDto,
+} from '@fit/extraction-core';
 import { TemuAdapter } from '@fit/extraction';
 import { PlaywrightExtraction } from './playwright-extraction';
 import { buildNormalizeDto } from './normalize-mapper';
@@ -33,6 +39,7 @@ export class ExtractionProcessor extends WorkerHost {
   constructor(
     private readonly extraction: ExtractionService,
     private readonly playwright: PlaywrightExtraction,
+    private readonly redisMapping: RedisMappingService,
   ) {
     super();
   }
@@ -71,6 +78,22 @@ export class ExtractionProcessor extends WorkerHost {
       // Map RawProductData -> NormalizeDto, then run through the shared pipeline.
       const dto: NormalizeDto = buildNormalizeDto(raw);
       const result = await this.extraction.normalize(dto);
+
+      // WR-1: the Phase-5 cache row is keyed by the WORKER-derived URL
+      // (page.url(), post-redirect), which can differ from the client-submitted
+      // URL the controller used when it persisted the jobId->productKey mapping.
+      // Overwrite the mapping with the real key so the cache-fallback in
+      // GET /jobs/:id can actually locate the cached result (R011/D-03).
+      const realProductKey = createHash('sha256')
+        .update(`${raw.marketplace}:${raw.url}`)
+        .digest('hex')
+        .slice(0, 12);
+      // `job.id` is `string | undefined` in the BullMQ typings; it is always
+      // present for an executing job, but guard to satisfy the strict signature.
+      if (job.id) {
+        await this.redisMapping.setJobProductKey(job.id, realProductKey);
+      }
+
       // D-04: fail:true (insufficient data) is a COMPLETED job, not a failure.
       return result;
     } catch (err) {
