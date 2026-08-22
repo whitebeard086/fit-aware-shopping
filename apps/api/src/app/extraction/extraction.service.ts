@@ -5,7 +5,7 @@ import { ErrorCodes } from '../common/errors/error-codes';
 import { NormalizeDto } from './dto/normalize.dto';
 import type { ExtractionResultDto } from './dto/extraction-result.dto';
 import { ExtractionCacheService, computeRawInputHash } from './extraction-cache.service';
-import { VISION_CHART_EXTRACTOR, GEMINI_MODEL, visionDiagnostic, type VisionChartExtractor, type VisionFailReason } from '@fit/ai-extraction';
+import { VISION_CHART_EXTRACTOR, GEMINI_MODEL, visionDiagnostic, fetchImageCapped, type VisionChartExtractor, type VisionFailReason } from '@fit/ai-extraction';
 import { createHash } from 'node:crypto';
 
 /**
@@ -95,14 +95,16 @@ export class ExtractionService {
       // normalize-on-open panel never hangs.
       let visionReason: VisionFailReason | null = null;
       try {
-        const providerResult = await this.provider.extract(
-          { base64: '', mimeType: 'image/png' },
-          {
-            marketplace: dto.marketplace,
-            productTitle: dto.title ?? '',
-            categoryHint: undefined,
-          },
-        );
+        // D-06 (CR-1): fetch the user-supplied chart image server-side. The
+        // fetch is SSRF-guarded and capped inside fetchImageCapped (CR-2), and
+        // the real provider now receives the actual image bytes instead of the
+        // previously-hardcoded empty image.
+        const image = await fetchImageCapped(dto.sizeChartImageUrl ?? '');
+        const providerResult = await this.provider.extract(image, {
+          marketplace: dto.marketplace,
+          productTitle: dto.title ?? '',
+          categoryHint: undefined,
+        });
         if (providerResult.ok && providerResult.rows) {
           const visionNormalized = normalizeChart(providerResult.rows);
           if (!visionNormalized.fail) {
@@ -121,10 +123,18 @@ export class ExtractionService {
           // ok:true without rows, or an unexpected shape -> degrade safely.
           visionReason = 'VALIDATION_EXHAUSTED';
         }
-      } catch {
-        // Provider threw (network / 429 / 5xx / unexpected) -> fail closed with
-        // an image-side diagnostic; never a propagated 5xx (D-16).
+      } catch (err) {
+        // Fail closed with an image-side diagnostic (D-09/D-16): never a 5xx,
+        // never a silently corrupted chart. Both image-fetch failures and
+        // provider throws land here. Log fixed fields only — never the key or
+        // image bytes (T-05-04b/T-05-04d / WR-1).
         visionReason = 'IMAGE_UNREADABLE';
+        this.logger.warn(
+          this.aiFallbackErrorLine(
+            dto.extractionMethod,
+            err instanceof Error ? err.message : String(err),
+          ),
+        );
       }
 
       // Any non-success vision outcome degrades to 200 + fail:true with the
@@ -251,6 +261,19 @@ export class ExtractionService {
       model: model || null,
       success,
       ...(reason ? { reason } : {}),
+    });
+  }
+
+  /**
+   * Structured error log line for the AI fallback (WR-1 / D-17). Fixed fields
+   * only — never the key, the image bytes, or full chart text. The `message`
+   * is a safe, server-side error string (no secret/image content).
+   */
+  private aiFallbackErrorLine(method: string, message: string): string {
+    return JSON.stringify({
+      event: 'ai_fallback_error',
+      method,
+      message,
     });
   }
 }
