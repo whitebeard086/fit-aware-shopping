@@ -2,6 +2,30 @@ import { describe, it, expect, vi, afterEach, beforeAll } from 'vitest';
 import { lookup } from 'node:dns/promises';
 import { fetchImageCapped, ImageFetchError } from './image-fetch.js';
 
+// Capture the pinned `connect.lookup` that `buildPinnedDispatcher` hands to the
+// undici Agent, so the rebinding test (IN-01) can prove the socket target is the
+// validated IP and NOT whatever the runtime hostname would re-resolve to.
+const mockState = vi.hoisted(() => ({
+  pinnedLookup:
+    null as
+      | ((hostname: string, opts: unknown, cb: (err: Error | null, addr: unknown) => void) => void)
+      | null,
+}));
+
+vi.mock('undici', async () => {
+  const actual = (await vi.importActual('undici')) as any;
+  return {
+    ...actual,
+    // Thin subclass that records the pinned lookup without changing behavior.
+    Agent: class extends actual.Agent {
+      constructor(opts: { connect?: { lookup?: typeof mockState.pinnedLookup } }) {
+        super(opts);
+        if (opts?.connect?.lookup) mockState.pinnedLookup = opts.connect.lookup;
+      }
+    },
+  };
+});
+
 // The SSRF guard resolves the host via dns.lookup; mock it so the suite stays
 // hermetic (no real DNS) and every host defaults to a public IP. Individual
 // tests override the resolution to exercise the private-IP rejection (CR-2).
@@ -243,5 +267,52 @@ describe('fetchImageCapped SSRF guard (CR-2)', () => {
     await expect(fetchImageCapped(URL)).rejects.toMatchObject({
       code: 'IMAGE_UNREADABLE',
     });
+  });
+});
+
+describe('CR-01 DNS-rebinding pinning (IN-01)', () => {
+  it('pins the socket to the validated IP regardless of the runtime hostname', async () => {
+    vi.mocked(lookup).mockResolvedValue([{ address: PUBLIC_IP, family: 4 }] as unknown as DnsLookupRet);
+    const body = new Uint8Array([1, 2, 3]);
+    const reader = {
+      read: vi
+        .fn()
+        .mockResolvedValueOnce({ done: false, value: body })
+        .mockResolvedValue({ done: true }),
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        fakeResponse({
+          ok: true,
+          status: 200,
+          contentType: 'image/png',
+          body: { getReader: () => reader },
+        }),
+      ),
+    );
+
+    const result = await fetchImageCapped(URL, 5 * 1024 * 1024);
+    expect(result.mimeType).toBe('image/png');
+
+    // A dispatcher (undici Agent) was constructed for the request.
+    expect(typeof mockState.pinnedLookup).toBe('function');
+
+    // CR-01: even if `fetch` were to (incorrectly) re-resolve the hostname at
+    // connect time, our pinned `connect.lookup` ignores it and returns the
+    // VALIDATED public IP — it must NOT rebound to an attacker-controlled IP.
+    const pinned = await new Promise<unknown>((resolve, reject) => {
+      try {
+        mockState.pinnedLookup!(
+          'rebinding.attacker.example',
+          {},
+          (_err: Error | null, addr: unknown) => resolve(addr),
+        );
+      } catch (e) {
+        reject(e);
+      }
+    });
+    expect(Array.isArray(pinned)).toBe(true);
+    expect((pinned as { address: string; family: number }[])[0]!.address).toBe(PUBLIC_IP);
   });
 });
