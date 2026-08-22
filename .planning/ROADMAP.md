@@ -18,7 +18,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [ ] **Phase 3: Extension Fixture Demo** - WXT extension product detection + Check My Fit + result rendering on fixture data; Next.js web app account/profile UI
 - [ ] **Phase 4: Real Marketplace Adapter** - Temu deterministic extraction behind the adapter interface, fixture-tested
 - [ ] **Phase 5: AI Fallback** - Gemini vision extraction for image-only charts, strict schema validation, versioned chart caching
-- [ ] **Phase 6: Async Extraction** - Redis + BullMQ worker for expensive extraction with retries/backoff and observable job status
+- [x] **Phase 6: Async Extraction** - Redis + BullMQ worker for expensive extraction with retries/backoff and observable job status
 - [ ] **Phase 7: Hardening** - Rate limits, structured logging/metrics, fixture regression suite, cache invalidation, auth hardening, V1-done verification
 
 ## Phase Details
