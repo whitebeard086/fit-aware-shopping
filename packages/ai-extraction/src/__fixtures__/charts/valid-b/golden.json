@@ -1,0 +1,19 @@
+{
+  "chartUnit": "in",
+  "sizes": [
+    {
+      "sizeLabel": "S",
+      "rows": [
+        { "label": "bust", "rawValue": "32-34" },
+        { "label": "waist", "rawValue": "26" }
+      ]
+    },
+    {
+      "sizeLabel": "XL",
+      "rows": [
+        { "label": "bust", "rawValue": "40-42" },
+        { "label": "waist", "rawValue": "34" }
+      ]
+    }
+  ]
+}

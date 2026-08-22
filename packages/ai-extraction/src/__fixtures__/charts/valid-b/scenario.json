@@ -1,0 +1,10 @@
+{
+  "marketplace": "Amazon",
+  "productTitle": "Women's Summer Dress",
+  "categoryHint": "dress",
+  "expected": {
+    "sizes": ["S", "XL"],
+    "units": "in",
+    "note": "Fully-evidenced chart: ranges parsed from rawValue, chart-declared inches applied to every row. No MISSING_UNIT, no midpoint collapse."
+  }
+}
