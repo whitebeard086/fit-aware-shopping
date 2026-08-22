@@ -9,6 +9,7 @@
  * @packageDocumentation
  */
 import type { StructuredSizeRow } from '@fit/measurements';
+import { createGeminiExtractor } from './gemini.js';
 
 /** A fetched chart image, ready for the vision model (D-06). */
 export interface FetchedImage {
@@ -55,3 +56,35 @@ export const VISION_CHART_EXTRACTOR = 'VISION_CHART_EXTRACTOR';
 
 /** Pinned Gemini flash model — part of the R010 cache key (D-13). */
 export const GEMINI_MODEL = 'gemini-3.6-flash';
+
+/**
+ * Env-gated factory (D-15).
+ *
+ * - A present `apiKey` returns the real Gemini provider.
+ * - An absent key returns a provider that fails closed with `AI_UNAVAILABLE`
+ *   (never a hang, never a 5xx — D-16). The key is read only here, in server
+ *   env, and never returned or logged (R006 / T-05-02b).
+ * - The mock provider (`createMockExtractor`) remains available for tests and is
+ *   unaffected by this factory.
+ *
+ * Note: the SDK only *warns* on a missing key and does not throw, so the gate is
+ * explicit here rather than relying on the constructor.
+ *
+ * @param apiKey - The `GEMINI_API_KEY`, if present.
+ * @returns A {@link VisionChartExtractor} (Gemini or fail-closed unavailable).
+ */
+export function createVisionExtractor(
+  apiKey?: string,
+): VisionChartExtractor {
+  if (apiKey && apiKey.length > 0) {
+    return createGeminiExtractor(apiKey);
+  }
+  return {
+    extract(
+      _image: FetchedImage,
+      _ctx: VisionExtractionContext,
+    ): Promise<VisionExtractionResult> {
+      return Promise.resolve({ ok: false, reason: 'AI_UNAVAILABLE' });
+    },
+  };
+}
