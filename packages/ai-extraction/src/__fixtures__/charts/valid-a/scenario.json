@@ -1,0 +1,10 @@
+{
+  "marketplace": "Temu",
+  "productTitle": "Men's Casual Shirt",
+  "categoryHint": "shirt",
+  "expected": {
+    "sizes": ["M", "L"],
+    "units": "cm",
+    "note": "Fully-evidenced chart: ranges parsed from rawValue, chart-declared cm applied to every row. No MISSING_UNIT, no midpoint collapse."
+  }
+}

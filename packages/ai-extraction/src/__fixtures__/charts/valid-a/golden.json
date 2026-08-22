@@ -1,0 +1,19 @@
+{
+  "chartUnit": "cm",
+  "sizes": [
+    {
+      "sizeLabel": "M",
+      "rows": [
+        { "label": "chest", "rawValue": "45-47" },
+        { "label": "length", "rawValue": "65" }
+      ]
+    },
+    {
+      "sizeLabel": "L",
+      "rows": [
+        { "label": "chest", "rawValue": "48-50" },
+        { "label": "length", "rawValue": "68" }
+      ]
+    }
+  ]
+}
