@@ -1,9 +1,14 @@
-import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post, Req } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { Public } from './auth.guard';
 import { LoginDto } from './dto/login.dto';
 import { RefreshDto } from './dto/refresh.dto';
 import { RegisterDto } from './dto/register.dto';
+
+/** Minimal request shape — AuthService stays DEFAULT-scoped; IP arrives as an argument. */
+interface RequestWithIp {
+  ip?: string;
+}
 
 /**
  * Identity endpoints (D-04/D-05). All routes carry their own credentials, so
@@ -16,15 +21,15 @@ export class AuthController {
 
   @Public()
   @Post('register')
-  register(@Body() dto: RegisterDto) {
-    return this.authService.register(dto.email, dto.password);
+  register(@Body() dto: RegisterDto, @Req() req: RequestWithIp) {
+    return this.authService.register(dto.email, dto.password, req.ip);
   }
 
   @Public()
   @HttpCode(HttpStatus.OK)
   @Post('login')
-  login(@Body() dto: LoginDto) {
-    return this.authService.login(dto.email, dto.password);
+  login(@Body() dto: LoginDto, @Req() req: RequestWithIp) {
+    return this.authService.login(dto.email, dto.password, req.ip);
   }
 
   @Public()
