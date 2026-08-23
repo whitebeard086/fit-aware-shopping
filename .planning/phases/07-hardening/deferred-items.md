@@ -1,0 +1,11 @@
+# Phase 7 — Deferred Items (out-of-scope discoveries)
+
+Recorded during 07-01 execution per executor scope-boundary rules.
+
+| # | Found during | Item | Origin | Disposition |
+|---|--------------|------|--------|-------------|
+| 1 | 07-01 Task 1 | `apps/api/src/app/extraction/jobs.e2e-spec.ts` had a latent compile bug since phase 06: `validJob` declared inside the first describe but referenced by the WORKER_RUNNING-gated describe (TS2304 ×2), plus an unused `lookup` import (TS6133). Repaired in commit 9050652 (Rule 3: the plan-mandated `api:typecheck` gate was red before this plan started). | Phase 06 worker-SC3 tests | Fixed (gate restoration), monitor at wave merge |
+| 2 | 07-01 Task 1 | `extraction.controller.ts` imported non-existent `Queue` export from `@nestjs/bullmq` (types belong to `bullmq`; repo convention per `extraction.processor.ts`) — part of why `api:typecheck` was red. Also surfaced `Job.id` as `string \| undefined` under bullmq 6 typings → added fail-loud guard before `setJobProductKey`. | Phase 06 | Fixed in 9050652 |
+| 3 | 07-01 Task 1 | Pre-existing eslint `no-empty-function` errors in `extraction.e2e-spec.ts` and `fail-closed.spec.ts` made `api:lint` red before this plan. Fixed minimally (comment-only bodies) in 9050652. | Phases 05/06 | Fixed (gate restoration) |
+| 4 | 07-01 Task 2 verify | Nx `@nx/vitest:test` executor does not forward positional file filters — the plan's literal command `npx nx test api -- <file>` runs the WHOLE suite. Single-spec gates must use `npx vitest run src/app/throttler.e2e-spec.ts` from `apps/api` until the project migrates to `@nx/vitest` inferred targets (Nx deprecation notice already printed). | Tooling (Nx 23) | Workaround documented in SUMMARY; migration optional future chore |
+| 5 | 07-01 Task 2 | Environment footgun: vitest's default `DATABASE_URL` points at `localhost:5432/fit`, but 5432 currently hosts an UNRELATED project's Postgres (`solveit-postgres`). The FIT test DB is `localhost:5433/fit_test` (docker-postgres-test-1). Test B correctly skips without the right URL; run specs with `DATABASE_URL=postgresql://fit:fit@localhost:5433/fit_test` to exercise DB-gated paths locally. | Environment | Documented; consider pinning test compose port or env in CI runner |
