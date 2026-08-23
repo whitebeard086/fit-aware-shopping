@@ -376,3 +376,90 @@ UNCHECKABLE (5) — grep cannot analyze these kinds; listed per contract, never 
 5. `npx nx test api -- <path/to/spec>` single-file passthrough form (Nx→Vitest filter forwarding) — carried from cycle 1; used uniformly by all six plans' verify commands, consistent with prior-phase practice.
 
 Not skipped: all other symbols cited by the revised plans were resolved against source. No MISSING findings this cycle (all five cycle-1 MISSING items now have explicit remediation steps inside their plans' executable content).
+
+---
+
+## Inline Agent Review — Cycle 3 (2026-08-23T12:31:33+01:00)
+
+Scope (final convergence): verified every N1–N8 fix from commit b8bebcb against the revised plans' executable content AND against source; traced the two semantic fixes mechanically against class-validator and Promise semantics; re-resolved all newly cited symbols by grep/direct read; swept all four edited plans plus 07-01/07-03 for contradictions, stale cross-references, and broken criteria.
+
+### Cycle-2 Finding Disposition
+
+| Finding | Severity | Verdict | Evidence (path:line in revised plan unless noted) |
+|---------|----------|---------|---------------------------------------------------|
+| N1 — metrics.e2e harness plain `setGlobalPrefix('v1')` → unprefixed /metrics 404s | MEDIUM | FULLY RESOLVED | 07-04-PLAN.md:107 (harness chain ends `setGlobalPrefix('v1', { exclude: ['metrics'] })`); :108 harness note 1 with rationale citing extraction.e2e-spec.ts:76; AC :114 asserts the exclude call. Source confirms extraction.e2e-spec.ts:76 uses the plain prefix, so a copy-the-proven-pattern executor WOULD have reproduced the bug — the note preempts exactly that. |
+| N2 — Test B /jobs reaches real RedisMappingService → hangs without Redis | MEDIUM | FULLY RESOLVED | 07-04-PLAN.md:107 (`overrideProvider(RedisMappingService).useValue({ setJobProductKey: async () => {}, getJobProductKey: async () => null })`); :108 note 2; Test B wording :110; AC :114. Grounding re-verified in source: createJob awaits `setJobProductKey` at extraction.controller.ts:70 after the stubbed `queue.add` (:61-66); RedisMappingService is injected as a CLASS token (extraction.controller.ts:30, imported :11) so overrideProvider(class) binds; redis-mapping.service.ts:16-21 confirms `maxRetriesPerRequest: null`, no lazyConnect, no error listener. |
+| N3 — Test F health 500s without Postgres despite "both infra states" claim | MEDIUM | FULLY RESOLVED | 07-05-PLAN.md:102 (Task 2 action mandates `describe.skipIf(!hasDb)` + SELECT 1 probe with corrected rationale), AC :108, Task 3 Test F :128, AC :137; "both infra states" corrected to "both REDIS states". Source re-verified: health.controller.ts:13 awaits `prisma.$queryRaw\`SELECT 1\`` before any return/probe — the DB-gate rationale is mechanically true. Cross-reference valid: 07-01-PLAN.md:97,:104 does define the identical Test B gate. |
+| N4 — ReprocessDto whole-object XOR on optional productKey? can be skipped when absent | MEDIUM | FULLY RESOLVED | 07-05-PLAN.md:69-72 (exact decorator stack pinned: productKey carries ONLY `@Validate(IsReprocessTargetConstraint)`, NO @IsOptional; marketplace/url/externalId validators under `@ValidateIf((o) => o.<field> !== undefined)`); AC :83 pins the stack so an empty body yields 422 (Test C reachable); artifacts :213 updated consistently. Mechanical trace PASSES — see trace (a). |
+| N5 — v1-done spec DB-dependent with no skipIf gate | MEDIUM | FULLY RESOLVED | 07-06-PLAN.md:92 (whole-spec gate mandated with shared phrasing + whole-spec-skip rationale), AC :100 (skip exits 0); disposition row :216. |
+| N6 — withTimeout race loser late rejection = unhandled-rejection crash vector | MEDIUM | FULLY RESOLVED | 07-02-PLAN.md:72 (helper contract: `void p.catch(() => {})` BEFORE racing, p kept in the race, full Node ≥15 crash rationale); AC :87; Task 3 late-rejecting spy case :138 + AC :144 (vitest run-failure self-assertion); threat row T-07-02-03 :206; disposition :239. Mechanics correct — see trace (b). |
+| N7 — extraction_total placement ambiguity risks dropping fail:true counts | LOW | FULLY RESOLVED | 07-04-PLAN.md:82 (increment immediately AFTER the if-block's closing brace, before the return at :216, NEVER inside it; early-return hits :59-64 documented uncounted-by-design); AC :91; artifacts :199. Source confirms: write branch confined to `if (!finalResult.fail)` at extraction.service.ts:204-214, return at :216 — post-block placement executes on BOTH fail paths. |
+| N8 — unreachable-host ~3.5s criterion authored by no task | LOW | FULLY RESOLVED | 07-02-PLAN.md:139 (real-client case: REDIS_URL='redis://127.0.0.1:1' set before construction, restored after, resolution asserted within ~3.5s); AC :144 names it as the authoring test for Task 1's criterion; disposition :240. Feasibility trace passes — see trace (c). |
+
+#### Cycle-3 mechanical traces
+
+(a) **N4 class-validator trace — PASSES.** The app pipe (validation-pipe.ts:20-23) sets `whitelist: true, forbidNonWhitelisted: true, transform: true` and does NOT set `skipMissingProperties` (default false), so unconditioned validators execute even when the property value is undefined. With the pinned stack, `productKey` carries exactly one validation metadata entry (@Validate custom constraint) and NO condition decorators, so the whole-object XOR fires on EVERY validation of ReprocessDto — empty body ⇒ `(marketplace && url) || productKey` over all-undefined ⇒ false ⇒ exceptionFactory (:25-29) emits 422 VALIDATION_FAILED. whitelist:true keeps all four declared fields (each carries validation metadata — @Validate registers property metadata just like built-ins; jobs.dto.ts:68 shows the same @Validate-on-property precedent live in this repo), and forbidNonWhitelisted is moot for `{}`. Per-field `@ValidateIf(o => o.f !== undefined)` replicates @IsOptional's permission semantics without its short-circuit. Robust under EITHER reading of the undefined-vs-@IsOptional nuance flagged in cycle 2's divergent views: unconditioned constraints fire regardless of value, and the stack removes every conditional that could suppress them. Test B's `{productKey:'abc123'}` body also traces clean (constraint truthy → pass).
+
+(b) **N6 loser-promise trace — PASSES.** Attaching `p.catch(() => {})` installs a rejection handler on p itself (its rejection becomes handled); the derived catch-promise RESOLVES and is discarded (no floating rejection); p remains an argument to Promise.race, so winner/loser semantics are unchanged. A command that rejects after the 1s timer won therefore hits the installed no-op instead of process-level unhandledRejection. The Task 3 late-rejecting spy (reject timer > timeout) exercises exactly this window, and vitest failing the run on unhandled rejections makes the case self-asserting.
+
+(c) **N8 real-client feasibility — PASSES.** Port 1 on loopback refuses instantly (ECONNREFUSED, no connect hang); env var is read at construction so set-before-construct works; `lazyConnect:true` defers the connect to the first command; `enableOfflineQueue:false` rejects commands issued while disconnected; the withTimeout(1s) wrapper bounds any residual half-open state — worst case ≪ 3.5s; the silent 'error' listener keeps ECONNREFUSED off the unhandled-event path.
+
+### New Findings This Cycle
+
+**Summary:** All 8 cycle-2 findings are resolved in executable content with mechanically correct semantics; both prior HIGH fixes remain intact and untouched. Sweeping the four edited plans (+ 07-01/07-03 cross-plan consistency) found ONE new MEDIUM — the revision fixed N2's defect pattern in 07-04's harness but did not propagate it to 07-05's new reprocess spec, which has the identical exposure — plus one LOW payload-specification gap. No contradictions, stale cross-references, or broken criteria were found anywhere else: no stale "both infra states" outside disposition-table quotes of the old finding; 07-01's plain-prefix harness is unaffected by 07-04's exclude change (its endpoints stay prefixed); frontmatter/task/artifact manifests agree in all four edited plans; the pinned decorator stack is stated identically in Task 1 action, AC, and artifacts of 07-05.
+
+- **[MEDIUM] N9 — 07-05 reprocess.e2e-spec hangs compose-less: url-bearing `/reprocess` calls reach the REAL `RedisMappingService.setJobProductKey`, and the N2 fix pattern was not propagated to this spec.** Task 1's planned handler enqueues then awaits `this.redisMapping.setJobProductKey(job.id, productKey)` (07-05-PLAN.md:76, mirroring verified extraction.controller.ts:70), but Task 3's harness overrides ONLY ExtractionCacheService + queue behavior (07-05-PLAN.md:122) — the real RedisMappingService client (`maxRetriesPerRequest: null`, redis-mapping.service.ts:16-21) queues the SET indefinitely without Redis, timing out Tests A (url-bearing POST, :123) and any url-bearing calls among Test E's first 20 accepted requests (:127). Unlike Test F, Tests A/C/D/E carry no infra gate, and the verify command (:141) expects exit 0 compose-less. This is the exact defect class fixed as N2 one plan earlier; only the instance was patched, not the pattern. Fix: add `overrideProvider(RedisMappingService)` with `{ setJobProductKey: async () => {}, getJobProductKey: async () => null }` to Task 3's harness sentence and acceptance criterion (:131), verbatim from 07-04's fix.
+- **[LOW] N10 — v1-done Steps 3-4 do not name the mandatory evaluate payload legs.** EvaluateDto requires `product` always (evaluate.dto.ts:122 @IsDefined), EXACTLY-ONE-OF fitProfileId|profile (IsXor, :125; neither ⇒ 422 VALIDATION_FAILED per the constraint's `!!a !== !!b` semantics, evaluate.dto.ts:74), and exactly-one-of sizes|normalizedSizes (IsXor2, :126). A literal reading of Step 3 ("feeding the normalizedSizes from step 2", :95) or Step 4 (inline sizes, :96) omits the profile leg, which would 422 VALIDATION_FAILED instead of the asserted 200 / UNPARSEABLE_CHART codes. Mitigations keep this LOW: the failure mode is loud and self-describing (the validation message names the missing pair), "mirror the extension loop" plus docs/API_CONTRACT.md (in read_first) document the shape, and step 1 already captures token + profile id. Fix: one clause per step naming the leg (e.g., Step 3/4 send `fitProfileId` from step 1 with the Bearer token, or inline `profile`).
+
+## Consensus Summary — Cycle 3
+
+Three review cycles converge: Phase 7's plans are architecturally sound, faithfully mapped to R012 SC1–SC5 and REQ-V1-DONE, and now contain zero unresolved findings from cycles 1-2 — all 27 cycle-1 items (including both HIGHs) and all 8 cycle-2 items are verified fixed in executable content with correct library/runtime semantics (ioredis offline-queue behavior, Promise race loser handling, class-validator conditional-validation rules, Nest prefix exclusion, e2e harness mock boundaries). The revision quality is high: fixes landed as engineering decisions with recorded rationale rather than checkbox edits, and each fix was re-grounded against freshly re-read source rather than assumed. Exactly one actionable defect remains — N9, a missed propagation of the N2 fix pattern into 07-05's reprocess spec harness — which is a one-line PLAN.md amendment mirroring an already-agreed fix. After that amendment, the phase is execution-ready with no outstanding reviewer concerns.
+
+### Agreed Strengths
+- Both originally-HIGH mechanisms now carry belt-and-braces proofs at three levels: plan contract, unit-gate cases (rejecting + forever-pending + late-rejecting fakes + real closed-port client), and threat-model rows — degradation behavior is specified precisely enough to implement without discretion.
+- N4's fix eliminates the entire class rather than the instance: no ReprocessDto field hides behind any conditional validator, making the XOR reachable by construction and Test C deterministic.
+- Revision hygiene across b8bebcb: dispositions quote-and-correct stale wording ("both infra states"), cross-plan references (07-01's gate phrasing reused in 07-05/07-06) resolve to real text, and artifact/frontmatter manifests were updated in the same commit.
+- The two remaining findings are propagation/polish items — evidence that the underlying design space is now fully explored.
+
+### Agreed Concerns
+- **[MEDIUM] N9 07-05:** reprocess.e2e-spec url-bearing legs hit the real RedisMappingService (`maxRetriesPerRequest: null`) and hang compose-less; needs the 07-04-style `overrideProvider(RedisMappingService)` stub added to Task 3's harness + AC.
+- **[LOW] N10 07-06:** v1-done Steps 3-4 leave the required evaluate payload legs (product; exactly-one-of fitProfileId|profile) implicit; name the XOR leg per step to avoid one wasted debug cycle.
+
+### Divergent Views
+None material this cycle. One recorded nuance: N10 could be argued MEDIUM under cycle-1's precedent (test-authoring details encoding wrong mechanisms were rated MEDIUM), but it is distinguished by being loud, self-describing (the 422 message names the missing pair), pre-existing since cycle 1 rather than edit-introduced, and mitigated by the extension-loop analogy plus API_CONTRACT.md in read_first — hence LOW at final convergence, where manufacturing MEDIUMs from defensible readings is explicitly out of discipline.
+
+## Verification coverage — Cycle 3
+
+Authority adapter: grep (+ direct file reads). Symbols declared under plans' "Artifacts this phase produces" excluded (AuthSecurityService/withTimeout internals, IsReprocessTargetConstraint, ReprocessDto, metrics.ts/MetricsController/Module/Interceptor, invalidateByProductKey, all new specs/docs).
+
+Totals: **24 checks — 17 VERIFIED, 0 MISSING, 0 AMBIGUOUS, 7 UNCHECKABLE.**
+
+VERIFIED (representative ledger; file:line):
+1. health.controller.ts:13 — SELECT 1 precedes probe/return (grounds N3 gating)
+2. extraction.controller.ts:61-66 queue.add stubbed point; :70 awaited setJobProductKey (grounds N2/N9)
+3. extraction.controller.ts:11,:30 — RedisMappingService injected as CLASS token (overrideProvider binds)
+4. redis-mapping.service.ts:16-21 — maxRetriesPerRequest:null, enableReadyCheck:false, eager client, no error listener
+5. extraction.service.ts:52-58 cache.read call site; :59-64 early-return hit; :204-214 write branch inside `if (!finalResult.fail)`; :216 return (grounds N7 placement)
+6. extraction.service.ts:47-50 GEMINI_MODEL cache-key consumption
+7. extraction.e2e-spec.ts:67-81 AppModule harness; :76 plain `setGlobalPrefix('v1')` (grounds N1 note)
+8. jobs.e2e-spec.ts:40-55 redisAvailable probe + describe.skipIf(!hasRedis); :200-203 WORKER_RUNNING gate (grounds N3/N5 shared phrasing)
+9. jobs.dto.ts:31-32 IsAllowedMarketplaceUrlConstraint still WITHOUT export (grounds 07-05 export step); :68 property-level @Validate precedent
+10. validation-pipe.ts:20-23 — whitelist/forbidNonWhitelisted/transform, NO skipMissingProperties (grounds N4 trace)
+11. STATE.md:82,:86 accumulated class-validator context (PropertyDecorator-only @Validate; IsXor on always-present property)
+12. fit.service.ts:38-49 profile resolution precedes sizes branch; :58-68 normalizedSizes skips stage-1; :77-84 inline-path UNPARSEABLE_CHART throw (grounds 07-06 Step 4 correction)
+13. evaluate.dto.ts:111-127 EvaluateDto contract — product @IsDefined, IsXor(fitProfileId|profile) exactly-one semantics (:74), IsXor2(sizes|normalizedSizes), optional inline profile (grounds N10)
+14. main.ts:31-32 production change sites (plain prefix + global pipe) for 07-04 Task 1
+15. 07-01-PLAN.md:97,:104 — Test B `SELECT 1` probe + describe.skipIf(!hasDb) gate exists as cited by 07-05/07-06 fixes
+16. b8bebcb diff — all four plans' edits confirmed present verbatim in current working tree (no post-commit drift)
+17. Cross-plan grep sweep — no stale "both infra states"/"AI_MODEL_VERSION"/post-cache-write placement remnants outside disposition quotes; 07-01/07-03 untouched sections remain consistent with revised siblings
+
+UNCHECKABLE (7) — grep cannot analyze these kinds; listed per contract, never treated as verified:
+1. ioredis runtime boundaries beyond documented semantics (exact reject timing with enableOfflineQueue:false mid-handshake; half-open sockets) — carried from cycle 2; the withTimeout wrapper exists precisely because of this residual.
+2. npm registry currency of pinned versions (throttler 6.5.0, nestjs-pino 4.6.1, pino 10.3.1, prom-client 15.1.3) — carried; secondhand via RESEARCH audit only.
+3. @nestjs/throttler v6 getTracker/throwThrottlerException/@Throttle shapes — carried; plan flags ASSUMED.
+4. prom-client Registry exposition format/content-type specifics — carried (library API).
+5. `npx nx test api -- <spec>` single-file passthrough — carried; used uniformly, consistent with prior-phase practice.
+6. Vitest unhandled-rejection run-failure semantics (grounds 07-02's late-rejecting-spy self-assertion) — documented tool behavior; no in-repo runtime proof available to grep.
+7. Nest `setGlobalPrefix` exclude-option mount semantics (framework API) — stable documented surface, and the identical mechanism is pinned in both production main.ts and the test harness, so parity holds regardless; exact mount behavior unverifiable by grep.
+
+Not skipped: all other symbols cited by the cycle-3 revisions were resolved against source.
