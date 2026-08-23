@@ -463,3 +463,70 @@ UNCHECKABLE (7) — grep cannot analyze these kinds; listed per contract, never 
 7. Nest `setGlobalPrefix` exclude-option mount semantics (framework API) — stable documented surface, and the identical mechanism is pinned in both production main.ts and the test harness, so parity holds regardless; exact mount behavior unverifiable by grep.
 
 Not skipped: all other symbols cited by the cycle-3 revisions were resolved against source.
+
+---
+
+## Inline Agent Review — Cycle 4 (2026-08-23T13:58:12+01:00)
+
+Scope (final convergence verification): verified the two cycle-3 findings (N9 MEDIUM, N10 LOW) against the revised plans' executable content AND against source anchors (redis-mapping.service.ts:16-21; evaluate.dto.ts:74,:122,:125), traced both fixes mechanically (DI override binding + ioredis offline-queue semantics; class-validator constraint satisfaction per step payload), grep/direct-read resolved every newly cited symbol, reviewed the full a7989c1 diff hunk-by-hunk, and swept both edited plans for contradictions, stale references, and broken criteria. Cycles 1–3 dispositions not re-litigated.
+
+### Cycle-3 Finding Disposition
+
+| Finding | Severity | Verdict | Evidence (path:line in revised plan unless noted) |
+|---------|----------|---------|---------------------------------------------------|
+| N9 — reprocess.e2e-spec url-bearing legs hit the REAL RedisMappingService.setJobProductKey and hang compose-less | MEDIUM | FULLY RESOLVED | 07-05-PLAN.md:122 (harness mandates `overrideProvider(RedisMappingService).useValue({ setJobProductKey: async () => {}, getJobProductKey: async () => null })` — string-identical to the pinned 07-04-PLAN.md:107 N2 fix; mandatory-override rationale in-action citing redis-mapping.service.ts:16-21); AC :131 asserts ALL THREE overrides incl. the RedisMappingService stub; disposition row :229. Mechanical trace PASSES — see trace (a). |
+| N10 — v1-done Steps 3–4 omit the mandatory evaluate payload legs (product; exactly-one-of fitProfileId\|profile) | LOW | FULLY RESOLVED | 07-06-PLAN.md:95 (Step 3: `product` + Step-1 `fitProfileId` as its XOR leg + Bearer token); :96 (Step 4: `product` + inline `profile` — the opposite leg, consistent with its inline-sizes design); ACs :102-103 assert both payload shapes; disposition row :217. Validation trace PASSES — see trace (b). |
+
+#### Cycle-4 mechanical traces
+
+(a) **N9 override prevents the hang — PASSES.** The planned handler awaits `setJobProductKey(job.id, productKey)` whenever `dto.url` is present (07-05-PLAN.md:76, mirroring verified extraction.controller.ts:70); the real service's client is eager with `maxRetriesPerRequest: null` (redis-mapping.service.ts:17-20 — re-verified), so without the override those SETs queue indefinitely compose-less and Test A times out. RedisMappingService is injected as a CLASS token (extraction.controller.ts:11 import, :30 ctor param — re-verified), so `overrideProvider(RedisMappingService)` binds the whole provider; the stub's method names/signatures match the real ones (setJobProductKey(jobId, productKey) / getJobProductKey(jobId), redis-mapping.service.ts:24-30) and resolve immediately — Test A reaches its asserted `{invalidated:true,status:'queued',jobId}` envelope with zero Redis. Binding precedent is in-repo: extraction.e2e-spec.ts:71-72 overrides ExtractionCacheService the same way. No collateral damage: Test F's health probe instantiates its OWN bounded dedicated ioredis client inside the controller (07-05-PLAN.md:101), not the overridden provider; Tests B/C/D never enqueue; Test E's 21 calls flow through the same stub.
+
+(b) **N10 payloads validate — PASSES.** EvaluateDto requires `product` always (@IsDefined, evaluate.dto.ts:122) and carries both whole-object XOR decorators on it (@IsXor(['fitProfileId','profile']) :125; @IsXor2(['sizes','normalizedSizes']) :126). Step 3 sends product + fitProfileId (optional string field :112-115, captured from Step 1) + normalizedSizes from Step 2: `!!fitProfileId !== !!profile` → true; `!!sizes !== !!normalizedSizes` → true; nested validators clean → handler reached → the 200 recommendedSize/per-measurement-status/confidence/warnings assertions are reachable. The mandated Step-1 Bearer token matters because fitProfileId is validated against the JWT at the service level (dto doc comment :99-101) — same user, so it passes. Step 4 sends product + inline `profile` + raw malformed `sizes`: opposite legs both satisfied → reaches the dto.sizes path where stage-1 normalization throws UNPARSEABLE_CHART (fit.service.ts:77-84) → the asserted 422 is reachable. The inline object is constructible from material the spec already builds: InlineProfileDto extends CreateProfileDto (inline-profile.dto.ts:9), i.e., the exact body Step 1 already POSTs to /v1/fit-profiles. Citation nuance (non-actionable): ":74" resolves to IsXor2Constraint.validate's `!!obj[a] !== !!obj[b]`; the IsXorConstraint twin carrying the byte-identical expression sits at :33 — either line proves the exactly-one-of semantics the fix relies on.
+
+### New Findings This Cycle
+
+None. Sweep performed: (1) the full a7989c1 diff was checked hunk-by-hunk — both edits live in executable content (07-05 Task 3 action+AC; 07-06 Task 2 Steps 3-4 + ACs) plus two matching disposition-table rows, with no drive-by changes; (2) action↔AC consistency post-edit holds in both plans (the three overrides are enumerated identically in 07-05 action :122 and AC :131; the payload shapes are stated identically in 07-06 steps :95-96 and ACs :102-103); (3) no stale references introduced — the new "pattern pinned in metrics.e2e-spec.ts" cross-reference is wave-safe because 07-05's frontmatter depends_on includes 07-04 (07-05-PLAN.md:6-8), so that spec exists before it is referenced; (4) no contradictions with untouched sibling content (the isolation-rule sentence survives intact alongside the new override; 07-06 must_haves/key_links remain accurate; Test F is unaffected by the new override); (5) grep across .planning/phases/07-hardening confirms no other spec harness retains the un-overridden RedisMappingService exposure — only 07-04:107 and 07-05:122 pin the pattern, everything else is historical quotation. No HIGH, MEDIUM, or LOW findings opened.
+
+## Consensus Summary — Cycle 4
+
+Four cycles converge with ZERO outstanding actionable findings; final verdict: APPROVED — execution-ready. Every finding across cycles 1-3 (2 HIGH, 35 MEDIUM/LOW items) is verified fixed in executable content with mechanically correct semantics; the final two (N9, N10) landed in a7989c1 exactly as prescribed — N9 copied the already-proven 07-04 override verbatim into 07-05's harness and acceptance criterion, and N10 named the concrete XOR leg plus required `product` for each step with matching acceptance criteria. All newly cited source anchors resolve (redis-mapping.service.ts:16-21/:24-30; extraction.controller.ts:11/:30/:70; evaluate.dto.ts:74/:99-127; inline-profile.dto.ts:9; 07-04-PLAN.md:107). No architectural objections, no unresolved reviewer concerns, and no remaining propagation gaps of the N2 defect pattern anywhere in the six plans.
+
+### Agreed Strengths
+- N9's fix is instance-vs-class done right: verbatim copy of the proven pattern, mandatory-flagged rationale quoting the exact hang mechanism (`maxRetriesPerRequest: null` offline queuing), and an acceptance criterion that fails loudly if any of the three harness overrides regresses.
+- N10's fix removes the ambiguity completely at near-zero cost: each step names its own leg (`fitProfileId` + Bearer vs inline `profile`), the two steps deliberately exercise OPPOSITE XOR legs, and the ACs encode the payload shapes so an executor cannot silently drop them.
+- Revision hygiene of a7989c1 matches prior cycles: edits confined to executable content, disposition rows added in the same commit, no drift elsewhere in either plan.
+
+### Agreed Concerns
+None outstanding. (Cycle-3 N9/N10 both FULLY RESOLVED this cycle; all earlier findings were FULLY RESOLVED in cycles 2-3.)
+
+### Divergent Views
+None material. One recorded nuance, non-actionable: 07-06 cites "evaluate.dto.ts:…,:74" for the XOR semantics, where line 74 is the IsXor2Constraint (sizes|normalizedSizes) twin and the fitProfileId|profile twin lives at line 33 — byte-identical expressions, so the claim holds under either reading.
+
+## Verification coverage — Cycle 4
+
+Authority adapter: grep (+ direct file reads). Symbols declared under plans' "Artifacts this phase produces" excluded (reprocess.e2e-spec.ts, v1-done.e2e-spec.ts, fixtures spec, docs, ReprocessDto/IsReprocessTargetConstraint internals). Historical quotes inside REVIEWS.md disposition tables excluded from symbol resolution (they quote superseded text by design).
+
+Totals: **17 checks — 17 VERIFIED, 0 MISSING, 0 AMBIGUOUS, 0 UNCHECKABLE (0 new; 7 carried forward from cycles 1-3, none newly cited by this diff).**
+
+VERIFIED ledger:
+1. redis-mapping.service.ts:16-21 — eager client, `maxRetriesPerRequest: null` (:18), enableReadyCheck:false, no lazyConnect/error listener (grounds N9 rationale)
+2. redis-mapping.service.ts:24-30 — setJobProductKey(jobId, productKey) / getJobProductKey(jobId) names+signatures match the stub `{ setJobProductKey, getJobProductKey }`
+3. extraction.controller.ts:70 — awaited setJobProductKey after queue.add (hang site mirrored by 07-05's planned handler :76)
+4. extraction.controller.ts:11,:30 — RedisMappingService injected as CLASS token (overrideProvider binds)
+5. 07-04-PLAN.md:107 — pinned override string exists; 07-05-PLAN.md:122's copy is string-identical (verbatim claim TRUE)
+6. Nest TestingModule.overrideProvider class-token binding — VERIFIED via in-repo precedent (extraction.e2e-spec.ts:71-72 overrides ExtractionCacheService identically)
+7. N9 trace: stub resolves immediately; Test A reaches its asserted envelope compose-less; Test F independent (health controller's own bounded client, 07-05-PLAN.md:101); Tests B/C/D non-enqueueing; Test E stubbed identically
+8. evaluate.dto.ts:122 @IsDefined product (required always)
+9. evaluate.dto.ts:125 @IsXor(['fitProfileId','profile'])
+10. evaluate.dto.ts:74 `!!obj[a] !== !!obj[b]` exactly-one-of semantics (note: IsXor2 twin; IsXor twin at :33, byte-identical expression)
+11. evaluate.dto.ts:112-115 optional string fitProfileId; :99-101 doc comment — validated against the JWT at service level (Step-1 token coherence)
+12. evaluate.dto.ts:117-120 inline `profile?: InlineProfileDto` under @ValidateNested
+13. inline-profile.dto.ts:9 — InlineProfileDto extends CreateProfileDto (Step-4 inline object = Step-1 profile-POST body shape; constructible)
+14. N10 trace: Step 3 payload (product + fitProfileId + normalizedSizes) satisfies @IsDefined + both XORs → 200 assertions reachable; Step 4 payload (product + profile + sizes) → dto.sizes path → UNPARSEABLE_CHART 422 (fit.service.ts:77-84, carried from cycle-3 ledger)
+15. 07-05-PLAN.md action↔AC consistency post-edit (:122 ↔ :131, all three overrides)
+16. 07-06-PLAN.md steps↔ACs consistency post-edit (:95-96 ↔ :102-103, payload shapes); disposition row :217 present
+17. 07-05-PLAN.md:6-8 depends_on includes 07-04 (wave-safety of the metrics.e2e-spec.ts cross-reference)
+
+UNCHECKABLE: 0 new. Carried from cycles 1-3 unchanged (library/runtime territory; none newly cited by a7989c1): ioredis disconnect/reject timing beyond documented semantics; npm registry currency of pinned versions; @nestjs/throttler v6 getTracker/throwThrottlerException/@Throttle shapes; prom-client Registry exposition specifics; `npx nx test api -- <spec>` single-file passthrough; vitest unhandled-rejection run-failure semantics; Nest setGlobalPrefix exclude-option mount semantics.
+
+Not skipped: every symbol newly cited by the a7989c1 diff was resolved against source; signature-shape checks (stub vs real methods) verified by direct read.
