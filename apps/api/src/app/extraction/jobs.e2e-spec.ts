@@ -9,7 +9,6 @@ import { Redis } from 'ioredis';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createHash } from 'node:crypto';
-import { lookup } from 'node:dns/promises';
 import { AppModule } from '../app.module';
 import { AllExceptionsFilter } from '../common/filters/all-exceptions.filter';
 import { createValidationPipe } from '../common/validation-pipe';
@@ -52,6 +51,18 @@ async function redisAvailable(): Promise<boolean> {
 
 const hasRedis = await redisAvailable();
 
+/**
+ * Shared enqueue fixture — module scope so BOTH describe blocks (the default
+ * suite and the WORKER_RUNNING-gated worker suite) can reference it. It was
+ * previously declared inside the first describe only, which left the worker
+ * suite referencing an out-of-scope name (typecheck failure).
+ */
+const validJob = {
+  marketplace: 'temu',
+  url: 'https://www.temu.com/goods.html?goods_id=601193517091575',
+  externalId: '601193517091575',
+};
+
 describe.skipIf(!hasRedis)('Extraction jobs (e2e, 06-01)', () => {
   let app: INestApplication;
   let mockProvider: VisionChartExtractor;
@@ -83,12 +94,6 @@ describe.skipIf(!hasRedis)('Extraction jobs (e2e, 06-01)', () => {
   afterAll(async () => {
     await app.close();
   });
-
-  const validJob = {
-    marketplace: 'temu',
-    url: 'https://www.temu.com/goods.html?goods_id=601193517091575',
-    externalId: '601193517091575',
-  };
 
   it('POST /v1/extraction/jobs returns immediately with jobId and NO result (SC1)', async () => {
     const res = await postJob(validJob).expect(200);

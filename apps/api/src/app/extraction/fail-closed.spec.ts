@@ -82,7 +82,9 @@ function scriptableProvider(
 /** No-op cache so fail-closed behavior tests stay hermetic (no DB writes). */
 const noOpCache = {
   read: vi.fn(async () => null),
-  write: vi.fn(async () => {}),
+  write: vi.fn(async () => {
+    /* no-op: cache writes are not asserted in these tests */
+  }),
 };
 
 /** Stateful cache mock that records writes so we can assert fail:true is never stored. */
@@ -192,8 +194,12 @@ describe('Fail-closed: provider throws (D-16)', () => {
     log: (message: unknown) => recorder.logs.push(String(message)),
     error: (message: unknown) => recorder.logs.push(String(message)),
     warn: (message: unknown) => recorder.logs.push(String(message)),
-    debug: () => {},
-    verbose: () => {},
+    debug: () => {
+      /* debug logs are not asserted */
+    },
+    verbose: () => {
+      /* verbose logs are not asserted */
+    },
   };
 
   beforeAll(async () => {

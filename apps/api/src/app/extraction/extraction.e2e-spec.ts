@@ -57,7 +57,9 @@ describe('Extraction normalize (e2e)', () => {
   // No-op cache so these normalization-behavior tests stay hermetic (no DB).
   const noOpCache = {
     read: vi.fn(async () => null),
-    write: vi.fn(async () => {}),
+    write: vi.fn(async () => {
+      /* no-op: cache writes are not asserted in these tests */
+    }),
   };
 
   function postNormalize(payload: Record<string, unknown>) {
