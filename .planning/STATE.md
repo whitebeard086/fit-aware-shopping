@@ -2,18 +2,18 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: 06
+current_phase: 07
+current_phase_name: hardening
 status: executing
-stopped_at: Phase 07 context gathered
-last_updated: "2026-08-23T01:28:51.293Z"
-last_activity: 2026-08-22
-last_activity_desc: Phase 06 marked complete
+stopped_at: Completed 07-02-PLAN.md (inline mode)
+last_updated: "2026-08-23T16:56:48.018Z"
+last_activity: 2026-08-23
+last_activity_desc: Phase 07 execution started
 progress:
   total_phases: 7
   completed_phases: 6
   total_plans: 30
-  completed_plans: 24
-current_phase_name: async-extraction
+  completed_plans: 26
 ---
 
 # Project State
@@ -23,16 +23,16 @@ current_phase_name: async-extraction
 See: .planning/PROJECT.md (updated 2026-08-14)
 
 **Core value:** The deterministic, explainable fit decision — "does this size fit my proportions?" with "insufficient data" instead of a confident wrong answer.
-**Current focus:** Phase 06 — async-extraction
+**Current focus:** Phase 07 — hardening
 
 ## Current Position
 
-Phase: 06 — COMPLETE
-Plan: 3 of 3
+Phase: 07 (hardening) — EXECUTING
+Plan: 2 of 6
 Status: Ready to execute
-Last activity: 2026-08-22 — Phase 06 marked complete
+Last activity: 2026-08-23 — Phase 07 execution started
 
-Progress: [██████████] 100%
+Progress: [█████████░] 87%
 
 ## Performance Metrics
 
@@ -62,6 +62,7 @@ Progress: [██████████] 100%
 | Phase 06 P01 | 45 | 2 tasks | 25 files |
 | Phase 06 P02 | 25 | 2 tasks | 7 files |
 | Phase 06 P03 | 30 | 3 tasks | 4 files |
+| Phase 07 P02 | 52 min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -85,6 +86,9 @@ Full log in PROJECT.md Key Decisions (ADR-001..010 + D007 locked). Recent decisi
 - [04-02]: Real Temu SKUs carry measurements in sizeDescHoverLists[].sizeDescList[].content (0 of 48 hoodie SKUs had a flat sizeDesc); adapter reads both with sizeDesc/sizeDescList fallbacks and dedupes by size label.
 - [04-03]: Chart-hard normalize → 200 with fail:true (D-03); 422 reserved for DTO-cap/validation. NormalizedSizes XOR on evaluate via IsXor2 second instance on the always-present product property (class-validator 0.15.1 dedupes validators per property). Non-info sizeDiagnostics surfaced into warnings so normalizedSizes evaluate deep-equals the inline path (success criterion 4). api-client mockResponse lacked headers (pre-existing crash) — fixed.
 - [04-04]: Content script matches broaden to localhost:8080/product/* + *.temu.com/* and dispatch via registry.canHandle → FixtureAdapter/TemuAdapter → RawProductData (D-05/D-06). Messaging protocol carries RawProductData; background recheckPage → 'fit:reextract'. Side panel auto-normalizes on open (Preparing size chart… + disabled CTA), derives the marketplace badge from data.marketplace (never hardcoded), renders amber EarlyDiagnosticsBanner (error-severity count, singular/plural) and gray InsufficientDataCard (Re-check page), and evaluates with normalizedSizes only (D-12). Pre-existing extension-lint failure root-caused: eslint linted generated .wxt/.output/.next/next-env.d.ts — fixed via ignores + gitignore; scope:app→scope:extraction boundary allow added. Remaining pnpm check failures are pre-existing/out-of-scope: @fit/web build (missing public dir), @fit/web test (no tests), and a parallel-DB count flake (api standalone 59/59 green).
+
+- [07-02]: Auth lockout via AuthSecurityService — dedicated ioredis client deviating from RedisMappingService mirror (enableOfflineQueue:false + bounded retryStrategy + withTimeout(1000ms) loser-promise-safe wrapper) because maxRetriesPerRequest:null would hang Redis-down ops forever and defeat fail-open; entry pre-check isLocked gates register/login BEFORE argon2id; refresh denylists consumed jti for exact exp−now TTL, replay → 401 TOKEN_REVOKED; success during active lock clears early (single-user V1 recovery over strict persistence); missing jti/exp refresh tokens rejected as INVALID_REFRESH_TOKEN.
+- [07-02]: vi.mock('ioredis') in-memory fake with passthrough switch to the REAL class is the established pattern for authoring unreachable-host bounded-latency tests hermetically.
 
 ### Prior Work (do not replan)
 
@@ -114,6 +118,6 @@ Items acknowledged and carried forward:
 
 ## Session Continuity
 
-Last session: 2026-08-23T00:29:19.050Z
-Stopped at: Phase 07 context gathered
-Resume file: C:/Users/Ejimk/Desktop/product-search/.planning/phases/07-hardening/07-CONTEXT.md
+Last session: 2026-08-23T16:56:47.881Z
+Stopped at: Completed 07-02-PLAN.md (inline mode)
+Resume file: None
