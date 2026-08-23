@@ -1,6 +1,9 @@
-import { Body, Controller, Get, HttpCode, Inject, NotFoundException, Param, Post } from '@nestjs/common';
-import { InjectQueue, Queue } from '@nestjs/bullmq';
+import { Body, Controller, Get, HttpCode, NotFoundException, Param, Post, UseGuards } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
+import { InjectQueue } from '@nestjs/bullmq';
+import type { Queue } from 'bullmq';
 import { OptionalAuth } from '../auth/auth.guard';
+import { StructuredThrottlerGuard } from '../common/guards/structured-throttler.guard';
 import {
   ExtractionResultDto,
   NormalizeDto,
@@ -31,9 +34,13 @@ export class ExtractionController {
     @InjectQueue(EXTRACTION_QUEUE) private readonly queue: Queue,
   ) {}
 
+  // Rate limiting (D-02/D-03): method-level guard so the global AuthGuard
+  // (APP_GUARD) runs FIRST and populates req.user.sub for hybrid keying.
   @Post('normalize')
   @OptionalAuth()
   @HttpCode(200)
+  @UseGuards(StructuredThrottlerGuard)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   async normalize(@Body() dto: NormalizeDto): Promise<ExtractionResultDto> {
     return this.extractionService.normalize(dto);
   }
@@ -47,9 +54,13 @@ export class ExtractionController {
    * Job name is the literal 'extract' (NOT the queue-name constant) so jobs are
    * identifiable in the dashboard/Redis (review finding 5).
    */
+  // Rate limiting (D-02/D-03): throttles the enqueue rate of expensive
+  // Playwright worker jobs; same ordering rationale as normalize above.
   @Post('jobs')
   @OptionalAuth()
   @HttpCode(200)
+  @UseGuards(StructuredThrottlerGuard)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   async createJob(@Body() dto: CreateJobDto) {
     // productKey (cache-fallback key) is the same sha256(marketplace:url)
     // formula used by ExtractionService.normalize and fit.service deriveStableId.
@@ -67,9 +78,15 @@ export class ExtractionController {
 
     // Persist jobId -> productKey so a completed result is recoverable from the
     // Phase 5 cache after the BullMQ job is evicted (R011 SC3 / D-03).
-    await this.redisMapping.setJobProductKey(job.id, productKey);
+    // BullMQ always auto-assigns an id when none is provided; fail loud rather
+    // than persisting an undefined mapping if that invariant ever breaks.
+    const jobId = job.id;
+    if (!jobId) {
+      throw new Error(`extraction job enqueued without an id (productKey=${productKey})`);
+    }
+    await this.redisMapping.setJobProductKey(jobId, productKey);
 
-    return { jobId: job.id, status: 'queued' as const };
+    return { jobId, status: 'queued' as const };
   }
 
   /**

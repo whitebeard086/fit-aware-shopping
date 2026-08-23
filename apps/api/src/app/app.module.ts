@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { PrismaModule } from '@fit/db';
 import { AuthGuard } from './auth/auth.guard';
 import { AuthModule } from './auth/auth.module';
@@ -9,11 +10,33 @@ import { FitModule } from './fit/fit.module';
 import { FitProfilesModule } from './fit-profiles/fit-profiles.module';
 import { HealthController } from './health/health.controller';
 
+/**
+ * Hybrid rate-limit keying (D-03): authenticated callers are keyed by their JWT
+ * subject (`req.user.sub`, populated by the global AuthGuard which runs before
+ * the method-level StructuredThrottlerGuard), anonymous callers by IP. Behind
+ * localhost all anonymous traffic shares 127.0.0.1 — accepted for the
+ * single-user V1 (D-03).
+ *
+ * NOTE: @nestjs/throttler v6 passes (req, context) to getTracker — verified
+ * against the installed 6.5.0 source (the plan sketch assumed a bare
+ * ExecutionContext).
+ */
+const hybridTracker = (req: Record<string, unknown>): string =>
+  ((req.user as { sub?: string } | undefined)?.sub ??
+    (req.ip as string | undefined) ??
+    'anon');
+
 @Module({
   // ConfigModule must precede the rest: it loads .env into process.env before
   // JwtModule.register reads JWT_SECRET at module-evaluation time.
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    // Rate limiting (D-02): 20 requests per minute per tracker key on the
+    // expensive endpoints that carry method-level @UseGuards(StructuredThrottlerGuard).
+    ThrottlerModule.forRoot({
+      throttlers: [{ ttl: 60_000, limit: 20 }],
+      getTracker: hybridTracker,
+    }),
     PrismaModule,
     AuthModule,
     FitProfilesModule,
