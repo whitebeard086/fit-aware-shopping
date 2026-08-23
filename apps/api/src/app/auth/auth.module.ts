@@ -4,6 +4,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { PrismaModule } from '@fit/db';
 import { AuthController } from './auth.controller';
 import { AuthGuard } from './auth.guard';
+import { AuthSecurityService } from './auth-security.service';
 import { AuthService } from './auth.service';
 import { Argon2PasswordHasher, PASSWORD_HASHER } from './password-hasher';
 
@@ -27,6 +28,9 @@ import { Argon2PasswordHasher, PASSWORD_HASHER } from './password-hasher';
   controllers: [AuthController],
   providers: [
     AuthService,
+    // Owns its dedicated ioredis client (no RedisModule needed — mirrors how
+    // RedisMappingService is provided directly in ExtractionCoreModule).
+    AuthSecurityService,
     { provide: PASSWORD_HASHER, useClass: Argon2PasswordHasher },
     AuthGuard,
   ],
