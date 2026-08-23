@@ -45,9 +45,9 @@ created: 2026-08-23
 | 07-03-01 | 03 | 2 | R012 SC3/D-04 | — | pino JSON logs, no secrets | integration | `npx nx run-many -t typecheck -p api,worker,extraction-core` (+ structured-log grep gate) | ❌ W0 | ⬜ pending |
 | 07-04-01 | 04 | 3 | R012 SC3/D-05 | — | /metrics exposes counters | integration | `npx nx test api -- apps/api/src/app/metrics.e2e-spec.ts` | ❌ W0 | ⬜ pending |
 | 07-05-01 | 05 | 4 | R012 SC5/D-06 | T-07-04 / V4 | reprocess invalidates + re-enqueues | e2e | `npx nx test api -- apps/api/src/app/extraction/reprocess.e2e-spec.ts` | ❌ W0 | ⬜ pending |
-| 07-06-01 | 06 | 4 | R012 SC4/D-08 | — | fixture regression catches drift | e2e | `npx nx test api -- apps/api/src/app/extraction/extraction.fixtures.e2e-spec.ts` | ❌ W0 | ⬜ pending |
-| 07-06-02 | 06 | 4 | REQ-V1-DONE | — | full V1 loop + insufficient-data | e2e | `npx nx test api -- apps/api/src/app/v1-done.e2e-spec.ts` | ❌ W0 | ⬜ pending |
-| 07-06-03 | 06 | 4 | R012 SC5 (async) | — | fail:true surfaces as insufficient-data | e2e | `npx nx test api -- apps/api/src/app/extraction/jobs.e2e-spec.ts` | ❌ W0 | ⬜ pending |
+| 07-06-01 | 06 | 5 | R012 SC4/D-08 | — | fixture regression catches drift | e2e | `npx nx test api -- apps/api/src/app/extraction/extraction.fixtures.e2e-spec.ts` | ❌ W0 | ⬜ pending |
+| 07-06-02 | 06 | 5 | REQ-V1-DONE | — | full V1 loop + insufficient-data | e2e | `npx nx test api -- apps/api/src/app/v1-done.e2e-spec.ts` | ❌ W0 | ⬜ pending |
+| 07-06-03 | 06 | 5 | R012 SC5 (async) | — | fail:true surfaces as insufficient-data | e2e | `npx nx test api -- apps/api/src/app/extraction/jobs.e2e-spec.ts` | ❌ W0 | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
