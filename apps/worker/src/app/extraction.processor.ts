@@ -40,6 +40,8 @@ export class ExtractionProcessor extends WorkerHost {
     private readonly redisMapping: RedisMappingService,
     // Pino-backed structured logger (D-04) — injected, never `new Logger`.
     private readonly logger: Logger,
+    // Inject TemuAdapter as a singleton instead of new-ing per job.
+    private readonly adapter: TemuAdapter,
   ) {
     super();
   }
@@ -51,8 +53,7 @@ export class ExtractionProcessor extends WorkerHost {
       // the marketplace allow-list, but TemuAdapter.canHandle additionally
       // enforces the goods-page shape (path + goods_id). Fail closed with a
       // completed (non-retried) result instead of navigating.
-      const adapter = new TemuAdapter();
-      if (!adapter.canHandle(job.data.url)) {
+      if (!this.adapter.canHandle(job.data.url)) {
         return {
           fail: true,
           diagnostics: [

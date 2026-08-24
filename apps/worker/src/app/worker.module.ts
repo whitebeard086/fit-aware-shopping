@@ -3,6 +3,7 @@ import { PrismaModule } from '@fit/db';
 import { ExtractionCoreModule, EXTRACTION_QUEUE } from '@fit/extraction-core';
 import { BullModule } from '@nestjs/bullmq';
 import { LoggerModule } from 'nestjs-pino';
+import { TemuAdapter } from '@fit/extraction';
 import { ExtractionProcessor } from './extraction.processor';
 import { PlaywrightExtraction } from './playwright-extraction';
 
@@ -43,6 +44,6 @@ import { PlaywrightExtraction } from './playwright-extraction';
     }),
     BullModule.registerQueue({ name: EXTRACTION_QUEUE }),
   ],
-  providers: [ExtractionProcessor, PlaywrightExtraction],
+  providers: [ExtractionProcessor, PlaywrightExtraction, TemuAdapter],
 })
 export class WorkerModule {}
