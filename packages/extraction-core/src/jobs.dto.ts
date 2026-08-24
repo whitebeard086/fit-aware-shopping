@@ -29,7 +29,7 @@ const MARKETPLACE_URL_ALLOWLIST: Record<string, string[]> = {
 };
 
 @ValidatorConstraint({ name: 'isAllowedMarketplaceUrl', async: false })
-class IsAllowedMarketplaceUrlConstraint implements ValidatorConstraintInterface {
+export class IsAllowedMarketplaceUrlConstraint implements ValidatorConstraintInterface {
   validate(url: string, args: ValidationArguments): boolean {
     const dto = args.object as CreateJobDto;
     const suffixes = MARKETPLACE_URL_ALLOWLIST[dto.marketplace];

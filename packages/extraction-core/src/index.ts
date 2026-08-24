@@ -25,6 +25,7 @@ export { EXTRACTION_QUEUE } from './extraction-queue.const.js';
 // DTOs shared across API + worker
 export { CreateJobDto, JobStatusDto } from './jobs.dto.js';
 export { NormalizeDto } from './dto/normalize.dto.js';
+export { ReprocessDto } from './dto/reprocess.dto.js';
 export {
   NormalizedMeasurementDto,
   NormalizedSizeDto,

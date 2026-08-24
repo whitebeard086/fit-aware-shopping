@@ -107,4 +107,15 @@ export class ExtractionCacheService {
     if (!row) return null;
     return row.result as unknown as ExtractionResultDto;
   }
+
+  /**
+   * Invalidate ALL cached rows for a productKey (D-06 / Area E).
+   *
+   * deleteMany (not delete) — a single productKey may have multiple version
+   * rows (D-10). The reprocess escape hatch calls this before re-enqueuing
+   * so the worker's fresh result replaces every stale version.
+   */
+  async invalidateByProductKey(productKey: string): Promise<void> {
+    await this.prisma.extractionCache.deleteMany({ where: { productKey } });
+  }
 }

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, NotFoundException, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, NotFoundException, Param, Post, UnprocessableEntityException, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { InjectQueue } from '@nestjs/bullmq';
 import type { Queue } from 'bullmq';
@@ -14,6 +14,7 @@ import {
   RedisMappingService,
   extractionJobsTotal,
 } from '@fit/extraction-core';
+import type { ReprocessDto } from '@fit/extraction-core';
 import { createHash } from 'node:crypto';
 
 /**
@@ -93,6 +94,63 @@ export class ExtractionController {
     extractionJobsTotal.inc({ status: 'queued' });
 
     return { jobId, status: 'queued' as const };
+  }
+
+  /**
+   * POST /v1/extraction/reprocess — cache invalidation escape hatch (D-06/D-07).
+   *
+   * Invalidates the cached row by productKey and, when a URL is provided,
+   * re-enqueues a BullMQ 'extract' job through the identical worker +
+   * cache-write path so re-extraction never diverges. productKey-only
+   * invalidates the cache but does NOT enqueue (the worker needs a URL
+   * for Playwright).
+   *
+   * Throttled (H3) — triggers an expensive worker job.
+   */
+  @Post('reprocess')
+  @OptionalAuth()
+  @HttpCode(200)
+  @UseGuards(StructuredThrottlerGuard)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  async reprocess(@Body() dto: ReprocessDto) {
+    // XOR validation: either (marketplace + url) or productKey is required.
+    // Validated here because class-validator 0.15.1 skips validators on
+    // undefined properties, making property-level XOR unreachable on empty bodies.
+    const hasMarketplaceUrl = !!dto.marketplace && !!dto.url;
+    const hasProductKey = !!dto.productKey;
+    if (!hasMarketplaceUrl && !hasProductKey) {
+      throw new UnprocessableEntityException({
+        code: 'VALIDATION_FAILED',
+        message: 'either (marketplace + url) or productKey is required',
+      });
+    }
+
+    const productKey =
+      dto.productKey ??
+      createHash('sha256')
+        .update(`${dto.marketplace}:${dto.url}`)
+        .digest('hex')
+        .slice(0, 12);
+
+    await this.extractionCache.invalidateByProductKey(productKey);
+
+    if (dto.url) {
+      const job = await this.queue.add('extract', {
+        marketplace: dto.marketplace,
+        url: dto.url,
+        externalId: dto.externalId,
+        productKey,
+      });
+      const jobId = job.id;
+      if (!jobId) {
+        throw new Error(`reprocess job enqueued without an id (productKey=${productKey})`);
+      }
+      await this.redisMapping.setJobProductKey(jobId, productKey);
+      extractionJobsTotal.inc({ status: 'queued' });
+      return { jobId, status: 'queued' as const, invalidated: true };
+    }
+
+    return { invalidated: true, enqueued: false, reason: 'url required to re-extract' };
   }
 
   /**
