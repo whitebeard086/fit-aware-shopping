@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { chromium, type Browser, type Page } from 'playwright';
 import { JSDOM } from 'jsdom';
+import { lookup } from 'node:dns/promises';
+import { isIPv4, isIPv6 } from 'node:net';
 import { TemuAdapter, type PageContext, type RawProductData } from '@fit/extraction';
 
 /**
@@ -19,6 +21,61 @@ import { TemuAdapter, type PageContext, type RawProductData } from '@fit/extract
  * Selectors stay inside `packages/extraction` (ADR-006) — this file only adapts
  * the DOM source to the adapter's contract.
  */
+
+/**
+ * Check whether an IP address is in a private, reserved, or loopback range.
+ * Covers RFC 1918, RFC 5735, link-local, loopback, and cloud-metadata ranges.
+ */
+function isPrivateOrReservedIp(ip: string): boolean {
+  if (isIPv4(ip)) {
+    const parts = ip.split('.').map(Number);
+    // 10.0.0.0/8
+    if (parts[0] === 10) return true;
+    // 172.16.0.0/12
+    if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) return true;
+    // 192.168.0.0/16
+    if (parts[0] === 192 && parts[1] === 168) return true;
+    // 127.0.0.0/8 (loopback)
+    if (parts[0] === 127) return true;
+    // 169.254.0.0/16 (link-local / cloud metadata)
+    if (parts[0] === 169 && parts[1] === 254) return true;
+    // 0.0.0.0/8
+    if (parts[0] === 0) return true;
+    return false;
+  }
+  if (isIPv6(ip)) {
+    // ::1 (loopback)
+    if (ip === '::1') return true;
+    // fe80::/10 (link-local)
+    if (ip.startsWith('fe80:')) return true;
+    // fc00::/7 (unique local)
+    if (ip.startsWith('fc') || ip.startsWith('fd')) return true;
+    // ::ffff:0:0/96 (IPv4-mapped IPv6)
+    if (ip.startsWith('::ffff:')) {
+      const mapped = ip.slice(7);
+      return isPrivateOrReservedIp(mapped);
+    }
+    return false;
+  }
+  return false;
+}
+
+/**
+ * SSRF defense-in-depth: resolve the hostname and verify no resolved address
+ * is in a private/reserved range. This catches DNS-rebinding attacks where a
+ * hostname passes the string-based suffix check but resolves to an internal IP.
+ */
+async function assertNoPrivateDnsRebinding(urlStr: string): Promise<void> {
+  const parsed = new URL(urlStr);
+  const addresses = await lookup(parsed.hostname, { all: true });
+  for (const addr of addresses) {
+    if (isPrivateOrReservedIp(addr.address)) {
+      throw new Error(
+        `SSRF blocked: ${parsed.hostname} resolves to private/reserved IP ${addr.address}`,
+      );
+    }
+  }
+}
 @Injectable()
 export class PlaywrightExtraction {
   /**
@@ -49,6 +106,10 @@ export class PlaywrightExtraction {
         args: ['--no-sandbox', '--disable-dev-shm-usage'],
       });
       const page: Page = await browser.newPage();
+
+      // SSRF defense-in-depth: verify the URL doesn't resolve to a private IP
+      // (catches DNS-rebinding attacks that bypass the hostname suffix check).
+      await assertNoPrivateDnsRebinding(url);
 
       // WR-4: `networkidle` can hang on long-poll/analytics connections, causing
       // a 30s timeout that fails the job. Use `domcontentloaded` with a bounded
