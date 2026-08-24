@@ -97,6 +97,11 @@ export class ExtractionCacheService {
    * the Phase 5 cache row outlives the job, so a completed result is never lost.
    * Only `fail:false` rows are ever written (D-11), so the newest row is the
    * canonical cached result for that product.
+   *
+   * NOTE: Unlike read(), this method does NOT verify rawInputHash. The fallback
+   * is best-effort — the BullMQ job was already evicted, so the newest row is
+   * the best available result. A hash mismatch means the chart changed since
+   * extraction; the caller should consider re-enqueuing via /reprocess.
    */
   async readLatestByProductKey(productKey: string): Promise<ExtractionResultDto | null> {
     const row = await this.prisma.extractionCache.findFirst({
