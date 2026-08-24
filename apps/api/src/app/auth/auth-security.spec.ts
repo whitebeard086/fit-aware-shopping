@@ -38,7 +38,9 @@ vi.mock('ioredis', async (importOriginal) => {
       }
     }
 
-    on(_event: string, _cb: (...args: unknown[]) => void): void {}
+    on(_event: string, _cb: (...args: unknown[]) => void): void {
+      // silent by design — mirrors the real client's error listener
+    }
 
     async exists(key: string): Promise<number> {
       const o = state.behavior?.exists;
@@ -173,7 +175,10 @@ describe('AuthSecurityService (unit)', () => {
 
     it('resolves via the timeout wrapper when a command NEVER settles', async () => {
       state.behavior = {
-        incr: () => new Promise<never>(() => {}),
+        incr: () =>
+          new Promise<never>(() => {
+            // intentionally never settles — proves the timeout wrapper fires
+          }),
       };
       const svc = new AuthSecurityService();
       const t0 = Date.now();
