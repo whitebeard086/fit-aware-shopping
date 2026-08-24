@@ -211,11 +211,11 @@ Plans:
   4. The extraction fixture regression suite plus adapter/extractor versioning catches live-marketplace drift before it reaches users.
   5. The cache invalidation policy works, and insufficient-data UX degrades gracefully end to end.
 
-**Plans**: 2/6 plans executed
+**Plans**: 3/6 plans executed
 
 - [x] 07-01-PLAN.md
 - [x] 07-02-PLAN.md
-- [ ] 07-03-PLAN.md
+- [x] 07-03-PLAN.md
 - [ ] 07-04-PLAN.md
 - [ ] 07-05-PLAN.md
 - [ ] 07-06-PLAN.md
@@ -233,4 +233,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | 4. Real Marketplace Adapter | 1/4 | In Progress|  |
 | 5. AI Fallback | 4/4 | In Progress|  |
 | 6. Async Extraction | 3/3 | In Progress|  |
-| 7. Hardening | 2/6 | In Progress|  |
+| 7. Hardening | 3/6 | In Progress|  |

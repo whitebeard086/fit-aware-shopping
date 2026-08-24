@@ -5,15 +5,15 @@ milestone_name: milestone
 current_phase: 07
 current_phase_name: hardening
 status: executing
-stopped_at: Completed 07-02-PLAN.md (inline mode)
-last_updated: "2026-08-23T16:56:48.018Z"
+stopped_at: Completed 07-03-PLAN.md (inline mode)
+last_updated: "2026-08-24T00:11:13.730Z"
 last_activity: 2026-08-23
 last_activity_desc: Phase 07 execution started
 progress:
   total_phases: 7
   completed_phases: 6
   total_plans: 30
-  completed_plans: 26
+  completed_plans: 27
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-08-14)
 ## Current Position
 
 Phase: 07 (hardening) — EXECUTING
-Plan: 2 of 6
+Plan: 3 of 6
 Status: Ready to execute
 Last activity: 2026-08-23 — Phase 07 execution started
 
-Progress: [█████████░] 87%
+Progress: [█████████░] 90%
 
 ## Performance Metrics
 
@@ -63,6 +63,7 @@ Progress: [█████████░] 87%
 | Phase 06 P02 | 25 | 2 tasks | 7 files |
 | Phase 06 P03 | 30 | 3 tasks | 4 files |
 | Phase 07 P02 | 52 min | 3 tasks | 5 files |
+| Phase 07 P03 | 22 min | 2 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -89,6 +90,8 @@ Full log in PROJECT.md Key Decisions (ADR-001..010 + D007 locked). Recent decisi
 
 - [07-02]: Auth lockout via AuthSecurityService — dedicated ioredis client deviating from RedisMappingService mirror (enableOfflineQueue:false + bounded retryStrategy + withTimeout(1000ms) loser-promise-safe wrapper) because maxRetriesPerRequest:null would hang Redis-down ops forever and defeat fail-open; entry pre-check isLocked gates register/login BEFORE argon2id; refresh denylists consumed jti for exact exp−now TTL, replay → 401 TOKEN_REVOKED; success during active lock clears early (single-user V1 recovery over strict persistence); missing jti/exp refresh tokens rejected as INVALID_REFRESH_TOKEN.
 - [07-02]: vi.mock('ioredis') in-memory fake with passthrough switch to the REAL class is the established pattern for authoring unreachable-host bounded-latency tests hermetically.
+
+- [07-03]: pino structured logging via nestjs-pino — plain JSON stdout in ALL environments, NO transport target (pino loads transports in a worker thread; undeclared target crashes bootstrap at runtime where typecheck/lint cannot catch it). LoggerModule.forRoot in AppModule + WorkerModule; Logger injected into ExtractionService + ExtractionProcessor replacing new Logger; aiFallbackLogLine/aiFallbackErrorLine helpers deleted in favor of inline object-first calls preserving the fixed-field no-secret contract.
 
 ### Prior Work (do not replan)
 
@@ -118,6 +121,6 @@ Items acknowledged and carried forward:
 
 ## Session Continuity
 
-Last session: 2026-08-23T16:56:47.881Z
-Stopped at: Completed 07-02-PLAN.md (inline mode)
+Last session: 2026-08-24T00:11:13.682Z
+Stopped at: Completed 07-03-PLAN.md (inline mode)
 Resume file: None
