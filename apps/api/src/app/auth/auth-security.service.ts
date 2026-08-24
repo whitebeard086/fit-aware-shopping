@@ -1,5 +1,6 @@
 import { HttpException, Injectable } from '@nestjs/common';
 import { Redis } from 'ioredis';
+import { Logger } from 'nestjs-pino';
 import { ErrorCodes } from '../common/errors/error-codes';
 
 /**
@@ -32,7 +33,7 @@ type AuthScope = 'acct' | 'ip';
 export class AuthSecurityService {
   private readonly client: Redis;
 
-  constructor() {
+  constructor(private readonly logger: Logger) {
     this.client = new Redis(process.env.REDIS_URL ?? 'redis://redis:6379', {
       enableReadyCheck: false,
       lazyConnect: true,
@@ -144,10 +145,9 @@ export class AuthSecurityService {
   }
 
   private warn(method: string, error: unknown): void {
-    console.warn(
-      `[AuthSecurityService] ${method} degraded open: ${
-        error instanceof Error ? error.message : String(error)
-      }`,
+    this.logger.warn(
+      { event: 'auth_security_degraded', method, message: error instanceof Error ? error.message : String(error) },
+      'auth security degraded open',
     );
   }
 }
