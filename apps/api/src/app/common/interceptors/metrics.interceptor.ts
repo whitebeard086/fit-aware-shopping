@@ -1,6 +1,6 @@
 import { Injectable, NestInterceptor, ExecutionContext, CallHandler } from '@nestjs/common';
-import { Observable } from 'rxjs';
-import { tap } from 'rxjs/operators';
+import { Observable, throwError } from 'rxjs';
+import { tap, catchError } from 'rxjs/operators';
 import { httpRequestsTotal, httpRequestDurationSeconds } from '@fit/extraction-core';
 
 /**
@@ -17,16 +17,18 @@ export class MetricsInterceptor implements NestInterceptor {
     const res = context.switchToHttp().getResponse();
     const start = Date.now();
 
-    return next.handle().pipe(
-      tap(() => {
-        const duration = (Date.now() - start) / 1000;
-        const route = (req.route?.path as string) ?? req.url ?? 'unknown';
-        const method = (req.method as string) ?? 'unknown';
-        const status = String(res.statusCode ?? 200);
+    const record = () => {
+      const duration = (Date.now() - start) / 1000;
+      const route = (req.route?.path as string) ?? req.url ?? 'unknown';
+      const method = (req.method as string) ?? 'unknown';
+      const status = String(res.statusCode ?? 200);
+      httpRequestsTotal.inc({ method, route, status });
+      httpRequestDurationSeconds.observe({ method, route, status }, duration);
+    };
 
-        httpRequestsTotal.inc({ method, route, status });
-        httpRequestDurationSeconds.observe({ method, route, status }, duration);
-      }),
+    return next.handle().pipe(
+      tap(record),
+      catchError((err) => { record(); return throwError(() => err); }),
     );
   }
 }
