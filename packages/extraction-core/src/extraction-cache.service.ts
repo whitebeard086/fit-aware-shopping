@@ -55,10 +55,9 @@ export class ExtractionCacheService {
     rawInputHash: string,
   ): Promise<ExtractionResultDto | null> {
     const row = await this.prisma.extractionCache.findFirst({
-      where: { productKey, extractorVersion, parserVersion, aiModelVersion },
+      where: { productKey, extractorVersion, parserVersion, aiModelVersion, rawInputHash },
     });
     if (!row) return null;
-    if (row.rawInputHash !== rawInputHash) return null; // hash mismatch -> miss
     return row.result as unknown as ExtractionResultDto;
   }
 
