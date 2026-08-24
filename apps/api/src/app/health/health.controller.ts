@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, OnModuleDestroy } from '@nestjs/common';
 import { PrismaService } from '@fit/db';
 import { ENGINE_VERSION } from '@fit/types';
 import { Redis } from 'ioredis';
@@ -17,7 +17,7 @@ const HEALTH_REDIS_TIMEOUT_MS = 1500;
  * queue disabled) and the ping is wrapped in a timeout race.
  */
 @Controller('health')
-export class HealthController {
+export class HealthController implements OnModuleDestroy {
   private readonly redis: Redis;
 
   constructor(private readonly prisma: PrismaService) {
@@ -31,6 +31,10 @@ export class HealthController {
     this.redis.on('error', () => {
       // silent by design — ECONNREFUSED must not become an unhandled error event
     });
+  }
+
+  onModuleDestroy() {
+    this.redis.disconnect();
   }
 
   @Public()
