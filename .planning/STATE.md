@@ -5,15 +5,15 @@ milestone_name: milestone
 current_phase: 07
 current_phase_name: hardening
 status: executing
-stopped_at: Completed 07-05-PLAN.md (inline mode)
-last_updated: "2026-08-24T00:52:32.919Z"
+stopped_at: Completed 07-06-PLAN.md (inline mode)
+last_updated: "2026-08-24T01:09:57.448Z"
 last_activity: 2026-08-23
 last_activity_desc: Phase 07 execution started
 progress:
   total_phases: 7
-  completed_phases: 6
+  completed_phases: 7
   total_plans: 30
-  completed_plans: 29
+  completed_plans: 30
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-08-14)
 ## Current Position
 
 Phase: 07 (hardening) — EXECUTING
-Plan: 5 of 6
+Plan: 6 of 6
 Status: Ready to execute
 Last activity: 2026-08-23 — Phase 07 execution started
 
-Progress: [██████████] 97%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -66,6 +66,7 @@ Progress: [██████████] 97%
 | Phase 07 P03 | 22 min | 2 tasks | 10 files |
 | Phase 07 P04 | 10 min | 2 tasks | 12 files |
 | Phase 07 P05 | 22 min | 3 tasks | 7 files |
+| Phase 07 P06 | 16 min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -99,6 +100,8 @@ Full log in PROJECT.md Key Decisions (ADR-001..010 + D007 locked). Recent decisi
 
 - [07-05]: Reprocess endpoint + cache invalidation + Redis health — XOR validated at controller level (class-validator 0.15.1 skips validators on undefined properties). Bounded dedicated ioredis client for health probes (NOT the RedisMappingService mirror). D-07 prohibition holds: no TTL sweep, pruning, or negative-cache.
 
+- [07-06]: Capstone verification — fixture regression suite (5 table-driven cases), V1-done e2e gate (register/login/profile/normalize/evaluate + insufficient-data 422), async fail:true lock in jobs.e2e-spec, V1_DONE_MANUAL_CHECKLIST.md, EXTRACTOR_VERSIONING.md. R012 + REQ-V1-DONE marked complete. Phase 7 hardening COMPLETE (6/6 plans, 30/30 total).
+
 ### Prior Work (do not replan)
 
 M001/S01 baseline already executed in the repo:
@@ -127,6 +130,6 @@ Items acknowledged and carried forward:
 
 ## Session Continuity
 
-Last session: 2026-08-24T00:52:32.864Z
-Stopped at: Completed 07-05-PLAN.md (inline mode)
+Last session: 2026-08-24T01:09:57.395Z
+Stopped at: Completed 07-06-PLAN.md (inline mode)
 Resume file: None

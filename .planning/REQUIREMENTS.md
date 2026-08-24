@@ -39,8 +39,8 @@ Requirements for initial release. Each maps to exactly one roadmap phase (owner 
 
 ### Hardening (owner M007 → Phase 7)
 
-- [ ] **R012**: V1 hardening: rate limiting, structured logging and metrics, a fixture regression suite for extraction, adapter/extractor versioning, a cache invalidation policy, and graceful insufficient-data UX.
-- [ ] **REQ-V1-DONE**: Definition of V1 done — a user can: (1) define a fit profile; (2) open a supported marketplace shirt; (3) click "Check My Fit"; (4) have the system extract the size chart; (5) receive a recommended size; (6) see why it matches/doesn't match; (7) see a confidence level; (8) receive a safe insufficient-data result when measurements cannot be trusted. No marketplace-wide search required for V1 completion.
+- [x] **R012**: V1 hardening: rate limiting, structured logging and metrics, a fixture regression suite for extraction, adapter/extractor versioning, a cache invalidation policy, and graceful insufficient-data UX.
+- [x] **REQ-V1-DONE**: Definition of V1 done — a user can: (1) define a fit profile; (2) open a supported marketplace shirt; (3) click "Check My Fit"; (4) have the system extract the size chart; (5) receive a recommended size; (6) see why it matches/doesn't match; (7) see a confidence level; (8) receive a safe insufficient-data result when measurements cannot be trusted. No marketplace-wide search required for V1 completion.
 
 ## v2 Requirements
 
@@ -76,9 +76,9 @@ Explicitly excluded. Documented to prevent scope creep.
 | R009 | Phase 5 | Pending |
 | R010 | Phase 5 | Pending |
 | R011 | Phase 6 | Complete |
-| R012 | Phase 7 | Pending |
+| R012 | Phase 7 | Complete |
 | R013 | Phase 2 | Complete |
-| REQ-V1-DONE | Phase 7 | Pending |
+| REQ-V1-DONE | Phase 7 | Complete |
 | R014 | Deferred (v2) | Deferred |
 | R015 | Deferred (v2) | Deferred |
 | R016 | Out of scope | n/a |
