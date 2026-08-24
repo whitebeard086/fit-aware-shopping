@@ -11,6 +11,8 @@ function corsOrigins() {
       : (process.env.CORS_ALLOWED_ORIGINS ?? '').split(',').filter(Boolean),
   );
   // Validate against known extension IDs to prevent any installed extension from accessing the API
+  // NOTE: When CORS_ALLOWED_EXTENSION_IDS is empty (default), ALL chrome-extension://
+  // origins are rejected in dev mode. Only explicitly listed extension IDs are allowed.
   const ALLOWED_EXTENSION_IDS = new Set(
     (process.env.CORS_ALLOWED_EXTENSION_IDS ?? '').split(',').filter(Boolean),
   );
