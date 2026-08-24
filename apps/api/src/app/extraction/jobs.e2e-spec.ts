@@ -298,4 +298,33 @@ describe.skipIf(!workerRunning)('Extraction jobs — worker SC3 (06-02)', () => 
     expect(status2).toBe('completed');
     expect(result2).toBeDefined();
   }, 120_000);
+
+  it('fail:true job surfaces as result.fail via GET /jobs/:id (Area G)', async () => {
+    // A temu.com URL that passes the DTO host allowlist but fails
+    // TemuAdapter.canHandle's goods-page shape (no goods_id) — the processor
+    // takes the UNSUPPORTED_URL path and returns fail:true as a COMPLETED job.
+    const nonGoodsUrl = {
+      marketplace: 'temu',
+      url: 'https://www.temu.com/categories/shirts.html',
+      externalId: 'non-goods-page',
+    };
+    const enq = await postJob(nonGoodsUrl).expect(200);
+    const jobId = (enq.body as { jobId: string }).jobId;
+
+    let status = '';
+    let failValue: unknown;
+    for (let i = 0; i < 80; i++) {
+      const r = await getJob(jobId);
+      if (r.status === 200) {
+        status = r.body.status;
+        if (status === 'completed' || status === 'failed') {
+          failValue = r.body.result?.fail;
+          break;
+        }
+      }
+      await new Promise((z) => setTimeout(z, 1000));
+    }
+    expect(status).toBe('completed');
+    expect(failValue).toBe(true);
+  }, 120_000);
 });
