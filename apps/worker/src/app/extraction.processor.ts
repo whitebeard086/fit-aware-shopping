@@ -1,7 +1,7 @@
-import { Logger } from '@nestjs/common';
 import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { Job } from 'bullmq';
 import { createHash } from 'node:crypto';
+import { Logger } from 'nestjs-pino';
 import {
   EXTRACTION_QUEUE,
   ExtractionService,
@@ -34,12 +34,12 @@ export interface ExtractionJobData {
  */
 @Processor(EXTRACTION_QUEUE)
 export class ExtractionProcessor extends WorkerHost {
-  private readonly logger = new Logger(ExtractionProcessor.name);
-
   constructor(
     private readonly extraction: ExtractionService,
     private readonly playwright: PlaywrightExtraction,
     private readonly redisMapping: RedisMappingService,
+    // Pino-backed structured logger (D-04) — injected, never `new Logger`.
+    private readonly logger: Logger,
   ) {
     super();
   }
@@ -98,7 +98,8 @@ export class ExtractionProcessor extends WorkerHost {
       return result;
     } catch (err) {
       this.logger.error(
-        `extraction job ${job.id} failed: ${err instanceof Error ? err.message : String(err)}`,
+        { event: 'extraction_job_failed', jobId: job.id, message: err instanceof Error ? err.message : String(err) },
+        'extraction job failed',
       );
       // Real error (Playwright crash, network/429/5xx, unrecoverable adapter error)
       // -> BullMQ retries with exponential backoff (D-04).

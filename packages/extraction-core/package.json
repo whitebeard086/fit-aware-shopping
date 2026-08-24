@@ -21,15 +21,17 @@
     }
   },
   "dependencies": {
-    "@fit/db": "workspace:*",
     "@fit/ai-extraction": "workspace:*",
+    "@fit/db": "workspace:*",
     "@fit/measurements": "workspace:*",
     "@fit/types": "workspace:*",
     "@nestjs/common": "^11.0.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
+    "ioredis": "6.0.0",
+    "nestjs-pino": "4.6.1",
+    "pino": "10.3.1",
     "reflect-metadata": "^0.2.0",
-    "rxjs": "^7.8.0",
-    "ioredis": "6.0.0"
+    "rxjs": "^7.8.0"
   }
 }

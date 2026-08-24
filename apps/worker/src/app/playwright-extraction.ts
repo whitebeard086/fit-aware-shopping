@@ -57,7 +57,9 @@ export class PlaywrightExtraction {
       await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20_000 });
       await page
         .waitForSelector(PlaywrightExtraction.CHART_SELECTOR, { timeout: 10_000 })
-        .catch(() => {});
+        .catch(() => {
+          // best-effort wait — non-fatal if the chart never appears (WR-4)
+        });
 
       // Mutable DOM snapshot: `click` re-parses after the Playwright reveal so
       // the adapter's post-click re-scan (scanVisibleDomChart) observes the

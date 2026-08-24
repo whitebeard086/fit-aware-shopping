@@ -1,4 +1,5 @@
-import { Injectable, UnprocessableEntityException, Inject, Logger } from '@nestjs/common';
+import { Injectable, UnprocessableEntityException, Inject } from '@nestjs/common';
+import { Logger } from 'nestjs-pino';
 import { parseChartText, normalizeChart, PARSER_VERSION, warningDiagnostic } from '@fit/measurements';
 import type { NormalizeResult } from '@fit/measurements';
 import { ErrorCodes } from './common/errors/error-codes.js';
@@ -25,11 +26,11 @@ import { createHash } from 'node:crypto';
  */
 @Injectable()
 export class ExtractionService {
-  private readonly logger = new Logger(ExtractionService.name);
-
   constructor(
     private readonly cache: ExtractionCacheService,
     @Inject(VISION_CHART_EXTRACTOR) private readonly provider: VisionChartExtractor,
+    // Pino-backed structured logger (D-04) — injected, never `new Logger`.
+    private readonly logger: Logger,
   ) {}
 
   async normalize(dto: NormalizeDto): Promise<ExtractionResultDto> {
@@ -137,11 +138,10 @@ export class ExtractionService {
         // user-facing diagnostic keeps its fidelity (WR-01).
         const code = err instanceof ImageFetchError ? err.code : 'IMAGE_UNREADABLE';
         visionReason = code;
+        // Fixed fields only — never the key or image bytes (T-05-04b / WR-1).
         this.logger.warn(
-          this.aiFallbackErrorLine(
-            dto.extractionMethod,
-            err instanceof Error ? err.message : String(err),
-          ),
+          { event: 'ai_fallback_error', method: dto.extractionMethod, message: err instanceof Error ? err.message : String(err) },
+          'ai fallback error',
         );
       }
 
@@ -171,12 +171,8 @@ export class ExtractionService {
       // Minimal structured observability line (ARCHITECTURE §10 / D-17). Only
       // fixed fields — never the API key or raw image bytes (T-05-04b/T-05-04d).
       this.logger.log(
-        this.aiFallbackLogLine(
-          dto.extractionMethod,
-          modelVersion,
-          visionReason === null,
-          visionReason ?? undefined,
-        ),
+        { event: 'ai_fallback_used', method: dto.extractionMethod, model: modelVersion || null, success: visionReason === null, reason: visionReason ?? undefined },
+        'ai fallback',
       );
     }
 
@@ -250,38 +246,5 @@ export class ExtractionService {
       fail: true,
       diagnostics: [...result.diagnostics, visionDiagnostic(reason)],
     };
-  }
-
-  /**
-   * Structured log line for the AI fallback (ARCHITECTURE §10 / D-17). Fixed
-   * fields only — no key, no image bytes, no interpolated chart text (the
-   * T-05-04d log-injection guard: chart text is never placed in the message).
-   */
-  private aiFallbackLogLine(
-    method: string,
-    model: string,
-    success: boolean,
-    reason?: VisionFailReason,
-  ): string {
-    return JSON.stringify({
-      event: 'ai_fallback_used',
-      method,
-      model: model || null,
-      success,
-      ...(reason ? { reason } : {}),
-    });
-  }
-
-  /**
-   * Structured error log line for the AI fallback (WR-1 / D-17). Fixed fields
-   * only — never the key, the image bytes, or full chart text. The `message`
-   * is a safe, server-side error string (no secret/image content).
-   */
-  private aiFallbackErrorLine(method: string, message: string): string {
-    return JSON.stringify({
-      event: 'ai_fallback_error',
-      method,
-      message,
-    });
   }
 }
