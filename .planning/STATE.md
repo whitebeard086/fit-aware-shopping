@@ -5,15 +5,15 @@ milestone_name: milestone
 current_phase: 07
 current_phase_name: hardening
 status: executing
-stopped_at: Completed 07-04-PLAN.md (inline mode)
-last_updated: "2026-08-24T00:27:23.265Z"
+stopped_at: Completed 07-05-PLAN.md (inline mode)
+last_updated: "2026-08-24T00:52:32.919Z"
 last_activity: 2026-08-23
 last_activity_desc: Phase 07 execution started
 progress:
   total_phases: 7
   completed_phases: 6
   total_plans: 30
-  completed_plans: 28
+  completed_plans: 29
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-08-14)
 ## Current Position
 
 Phase: 07 (hardening) — EXECUTING
-Plan: 4 of 6
+Plan: 5 of 6
 Status: Ready to execute
 Last activity: 2026-08-23 — Phase 07 execution started
 
-Progress: [█████████░] 93%
+Progress: [██████████] 97%
 
 ## Performance Metrics
 
@@ -65,6 +65,7 @@ Progress: [█████████░] 93%
 | Phase 07 P02 | 52 min | 3 tasks | 5 files |
 | Phase 07 P03 | 22 min | 2 tasks | 10 files |
 | Phase 07 P04 | 10 min | 2 tasks | 12 files |
+| Phase 07 P05 | 22 min | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -96,6 +97,8 @@ Full log in PROJECT.md Key Decisions (ADR-001..010 + D007 locked). Recent decisi
 
 - [07-04]: Prometheus /metrics endpoint via module-level singleton Registry in extraction-core — single source of truth shared by MetricsController, MetricsInterceptor, ExtractionService, and ExtractionController. Cache hit/miss counters at the ExtractionService CALL SITE (not inside ExtractionCacheService.read) so they survive the standard e2e mock. extraction_total incremented AFTER the cache-write if-block so fail:true extractions ARE counted. setGlobalPrefix exclude mechanism pinned for unprefixed /metrics.
 
+- [07-05]: Reprocess endpoint + cache invalidation + Redis health — XOR validated at controller level (class-validator 0.15.1 skips validators on undefined properties). Bounded dedicated ioredis client for health probes (NOT the RedisMappingService mirror). D-07 prohibition holds: no TTL sweep, pruning, or negative-cache.
+
 ### Prior Work (do not replan)
 
 M001/S01 baseline already executed in the repo:
@@ -124,6 +127,6 @@ Items acknowledged and carried forward:
 
 ## Session Continuity
 
-Last session: 2026-08-24T00:27:23.198Z
-Stopped at: Completed 07-04-PLAN.md (inline mode)
+Last session: 2026-08-24T00:52:32.864Z
+Stopped at: Completed 07-05-PLAN.md (inline mode)
 Resume file: None
