@@ -102,6 +102,8 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "ioredis": "6.0.0",
+    "nestjs-pino": "4.6.1",
+    "pino": "10.3.1",
     "reflect-metadata": "^0.2.0",
     "rxjs": "^7.8.0",
     "tslib": "^2.3.0"

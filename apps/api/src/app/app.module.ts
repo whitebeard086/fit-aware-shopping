@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { LoggerModule } from 'nestjs-pino';
 import { PrismaModule } from '@fit/db';
 import { AuthGuard } from './auth/auth.guard';
 import { AuthModule } from './auth/auth.module';
@@ -31,6 +32,12 @@ const hybridTracker = (req: Record<string, unknown>): string =>
   // JwtModule.register reads JWT_SECRET at module-evaluation time.
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    // Structured logging (D-04): plain pino JSON to stdout in ALL environments.
+    // NO transport target configured on purpose — pino loads transports in a
+    // worker thread, so an undeclared target (e.g. pino-pretty) crashes
+    // bootstrap at runtime where typecheck/lint cannot catch it. Pipe through
+    // `npx pino-pretty` outside the workspace for pretty output.
+    LoggerModule.forRoot({ pinoHttp: { level: 'info' } }),
     // Rate limiting (D-02): 20 requests per minute per tracker key on the
     // expensive endpoints that carry method-level @UseGuards(StructuredThrottlerGuard).
     ThrottlerModule.forRoot({

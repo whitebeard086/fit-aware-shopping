@@ -1,4 +1,5 @@
 import { NestFactory } from '@nestjs/core';
+import { Logger } from 'nestjs-pino';
 import { WorkerModule } from './app/worker.module';
 
 /**
@@ -10,8 +11,8 @@ import { WorkerModule } from './app/worker.module';
 async function bootstrap() {
   const app = await NestFactory.createApplicationContext(WorkerModule);
   await app.init();
-  // eslint-disable-next-line no-console
-  console.log('[worker] extraction worker initialized');
+  // Pino-backed init line (D-04) — object-first structured form.
+  app.get(Logger).log({ event: 'worker_initialized' }, '[worker] extraction worker initialized');
 }
 
 bootstrap().catch((err) => {

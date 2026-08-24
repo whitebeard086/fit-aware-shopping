@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { PrismaModule } from '@fit/db';
 import { ExtractionCoreModule, EXTRACTION_QUEUE } from '@fit/extraction-core';
 import { BullModule } from '@nestjs/bullmq';
+import { LoggerModule } from 'nestjs-pino';
 import { ExtractionProcessor } from './extraction.processor';
 import { PlaywrightExtraction } from './playwright-extraction';
 
@@ -19,6 +20,11 @@ import { PlaywrightExtraction } from './playwright-extraction';
 @Module({
   imports: [
     PrismaModule,
+    // Structured logging (D-04): REQUIRED here (not just in the API) because the
+    // worker is a headless ApplicationContext — pino only works if the module is
+    // imported AND the Logger is injected (Pitfall 3). Plain JSON to stdout, no
+    // transport target configured (same rationale as AppModule).
+    LoggerModule.forRoot({ pinoHttp: { level: 'info' } }),
     ExtractionCoreModule,
     BullModule.forRoot({
       connection: {
