@@ -8,6 +8,7 @@ import type { ExtractionResultDto } from './dto/extraction-result.dto.js';
 import { ExtractionCacheService, computeRawInputHash } from './extraction-cache.service.js';
 import { VISION_CHART_EXTRACTOR, GEMINI_MODEL, visionDiagnostic, fetchImageCapped, ImageFetchError, type VisionChartExtractor, type VisionFailReason } from '@fit/ai-extraction';
 import { createHash } from 'node:crypto';
+import { extractionTotal, extractionCacheHitsTotal, extractionCacheMissesTotal } from './metrics.js';
 
 /**
  * POST /v1/extraction/normalize orchestration (D-01/D-02/D-03/D-10/D-11/D-12).
@@ -58,11 +59,16 @@ export class ExtractionService {
       rawInputHash,
     );
     if (cached) {
+      // Cache hit — instrumented at the ExtractionService call site (NOT inside
+      // ExtractionCacheService.read) so the counter increments even when the
+      // cache is overridden by a no-op mock in e2e harnesses.
+      extractionCacheHitsTotal.inc();
       return {
         ...cached,
         extraction: { ...cached.extraction, cachedAt: new Date().toISOString() },
       };
     }
+    extractionCacheMissesTotal.inc();
 
     // Deterministic ladder (D-11): tolerant chart-text parser -> normalize.
     // The DTO already caps rawSizeChart <= 10_000 (T-04-05); the RangeError
@@ -208,6 +214,16 @@ export class ExtractionService {
         extraction,
       );
     }
+
+    // Extraction total — incremented AFTER the if-block so fail:true extractions
+    // ARE counted (the label carries `fail: String(finalResult.fail)`).
+    // Early-return cache hits (:60-65) bypass this by design (they have their
+    // own hit counter).
+    extractionTotal.inc({
+      method: dto.extractionMethod,
+      marketplace: dto.marketplace,
+      fail: String(finalResult.fail),
+    });
 
     return extraction;
   }

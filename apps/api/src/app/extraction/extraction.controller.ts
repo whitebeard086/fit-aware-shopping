@@ -12,6 +12,7 @@ import {
   ExtractionService,
   ExtractionCacheService,
   RedisMappingService,
+  extractionJobsTotal,
 } from '@fit/extraction-core';
 import { createHash } from 'node:crypto';
 
@@ -85,6 +86,11 @@ export class ExtractionController {
       throw new Error(`extraction job enqueued without an id (productKey=${productKey})`);
     }
     await this.redisMapping.setJobProductKey(jobId, productKey);
+
+    // Async job enqueue counter (D-05) — incremented at the API controller so
+    // the scrape endpoint sees it. Worker-process terminal-state increments
+    // land in the worker registry, which is intentionally NOT scraped here.
+    extractionJobsTotal.inc({ status: 'queued' });
 
     return { jobId, status: 'queued' as const };
   }

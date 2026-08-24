@@ -10,6 +10,7 @@ import { ExtractionModule } from './extraction/extraction.module';
 import { FitModule } from './fit/fit.module';
 import { FitProfilesModule } from './fit-profiles/fit-profiles.module';
 import { HealthController } from './health/health.controller';
+import { MetricsModule } from './metrics/metrics.module';
 
 /**
  * Hybrid rate-limit keying (D-03): authenticated callers are keyed by their JWT
@@ -49,6 +50,7 @@ const hybridTracker = (req: Record<string, unknown>): string =>
     FitProfilesModule,
     FitModule,
     ExtractionModule,
+    MetricsModule,
   ],
   controllers: [HealthController],
   providers: [

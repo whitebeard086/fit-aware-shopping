@@ -32,3 +32,14 @@ export {
   ExtractionMetaDto,
   ExtractionResultDto,
 } from './dto/extraction-result.dto.js';
+
+// Prometheus metrics singleton (D-05) — shared by MetricsController + ExtractionService
+export {
+  registry,
+  httpRequestsTotal,
+  httpRequestDurationSeconds,
+  extractionTotal,
+  extractionCacheHitsTotal,
+  extractionCacheMissesTotal,
+  extractionJobsTotal,
+} from './metrics.js';
