@@ -39,7 +39,7 @@ export class ExtractionService {
     const productKey = createHash('sha256')
       .update(`${dto.marketplace}:${dto.url}`)
       .digest('hex')
-      .slice(0, 12);
+      .slice(0, 16);
 
     // Cache read must precede parse (D-10). Vision requests are keyed by the
     // model version; deterministic rows use the '' sentinel. A cache hit

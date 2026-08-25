@@ -69,7 +69,7 @@ export class ExtractionController {
     const productKey = createHash('sha256')
       .update(`${dto.marketplace}:${dto.url}`)
       .digest('hex')
-      .slice(0, 12);
+      .slice(0, 16);
 
     const job = await this.queue.add('extract', {
       marketplace: dto.marketplace,
@@ -130,7 +130,7 @@ export class ExtractionController {
       createHash('sha256')
         .update(`${dto.marketplace}:${dto.url}`)
         .digest('hex')
-        .slice(0, 12);
+        .slice(0, 16);
 
     await this.extractionCache.invalidateByProductKey(productKey);
 

@@ -88,7 +88,7 @@ export class ExtractionProcessor extends WorkerHost {
       const realProductKey = createHash('sha256')
         .update(`${raw.marketplace}:${raw.url}`)
         .digest('hex')
-        .slice(0, 12);
+        .slice(0, 16);
       // `job.id` is `string | undefined` in the BullMQ typings; it is always
       // present for an executing job, but guard to satisfy the strict signature.
       if (job.id) {
