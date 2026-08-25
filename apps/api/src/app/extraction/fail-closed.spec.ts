@@ -167,8 +167,12 @@ describe('Fail-closed: no-key env-gating (D-15)', () => {
   });
 
   afterAll(async () => {
-    await app.close();
-    if (savedKey !== undefined) process.env.GEMINI_API_KEY = savedKey;
+    try {
+      await app.close();
+    } finally {
+      if (savedKey !== undefined) process.env.GEMINI_API_KEY = savedKey;
+      else delete process.env.GEMINI_API_KEY;
+    }
   });
 
   it('image-chart -> 200 fail:true with AI_UNAVAILABLE diagnostic (no LLM call, bounded < 5s)', async () => {
