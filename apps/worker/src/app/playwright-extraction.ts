@@ -55,8 +55,9 @@ function isPrivateOrReservedIp(ip: string): boolean {
   if (isIPv6(ip)) {
     // ::1 (loopback)
     if (ip === '::1') return true;
-    // fe80::/10 (link-local)
-    if (ip.startsWith('fe80:')) return true;
+    // fe80::/10 (link-local): first 10 bits are 1111111010 → fe80:-febf:
+    const firstGroup = parseInt(ip.split(':')[0], 16);
+    if ((firstGroup & 0xffc0) === 0xfe80) return true;
     // fc00::/7 (unique local)
     if (ip.startsWith('fc') || ip.startsWith('fd')) return true;
     // ::ffff:0:0/96 (IPv4-mapped IPv6)
