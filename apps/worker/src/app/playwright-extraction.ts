@@ -78,6 +78,8 @@ async function assertNoPrivateDnsRebinding(urlStr: string): Promise<void> {
 }
 @Injectable()
 export class PlaywrightExtraction {
+  constructor(private readonly adapter: TemuAdapter) {}
+
   /**
    * Size-chart container selector (mirrors the adapter's CHART_SELECTOR). Used
    * only as a best-effort readiness wait after navigation (WR-4).
@@ -155,8 +157,7 @@ export class PlaywrightExtraction {
         },
       } as PageContext;
 
-      const adapter = new TemuAdapter();
-      return adapter.extractProduct(pageContext);
+      return this.adapter.extractProduct(pageContext);
     } finally {
       // WR-2: launch() may have thrown before `browser` was assigned.
       if (browser) await browser.close();
