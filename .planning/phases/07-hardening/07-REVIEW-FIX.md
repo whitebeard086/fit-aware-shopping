@@ -1,8 +1,8 @@
 ---
 phase: 07-hardening
-fixed_at: 2026-08-25T13:00:00Z
+fixed_at: 2026-08-25T19:15:00Z
 review_path: .planning/phases/07-hardening/07-REVIEW.md
-iteration: 2
+iteration: 1
 findings_in_scope: 9
 fixed: 9
 skipped: 0
@@ -11,72 +11,73 @@ status: all_fixed
 
 # Phase 07: Code Review Fix Report
 
-**Fixed at:** 2026-08-25T13:00:00Z
+**Fixed at:** 2026-08-25T19:15:00Z
 **Source review:** .planning/phases/07-hardening/07-REVIEW.md
-**Iteration:** 2
+**Iteration:** 1
 
 **Summary:**
-- Findings in scope: 9 (1 critical + 8 warnings)
-- Fixed: 9 (all fixed in iteration 1, verified still in place)
+- Findings in scope: 9 (3 critical + 6 warning)
+- Fixed: 9
 - Skipped: 0
 
 ## Fixed Issues
 
-All 9 findings were fixed in iteration 1 and verified as still present in the current codebase. No new commits were needed for this iteration.
-
-### CR-01: Incomplete IPv6 link-local SSRF check allows bypass of `fe80::/10` range
-
-**Files modified:** `apps/worker/src/app/playwright-extraction.ts`
-**Commit:** d7bba2b
-**Applied fix:** Replaced `ip.startsWith('fe80:')` with bitwise check `(firstGroup & 0xffc0) === 0xfe80` to properly cover the full fe80::/10 range (fe80:-febf:), preventing SSRF bypass via addresses like fe90::1, fea0::1, etc.
-
-### WR-01: Test productKey slice length mismatch with production code
-
-**Files modified:** `apps/api/src/app/extraction/jobs.e2e-spec.ts`
-**Commit:** 387f7f3
-**Applied fix:** Changed `.slice(0, 12)` to `.slice(0, 16)` in the cache-fallback test to match production code's slice length.
-
-### WR-02: AuthSecurityService unit tests construct without required Logger dependency
-
-**Files modified:** `apps/api/src/app/auth/auth-security.spec.ts`
-**Commit:** 238d52e
-**Applied fix:** Added mock Logger object with vi.fn() methods (warn, debug, log, error) and passed it to all `new AuthSecurityService(mockLogger)` constructions. This prevents TypeError when Redis commands reject and the warn path is triggered.
-
-### WR-03: Health endpoint fails hard on Postgres but soft on Redis
+### CR-01: Health controller Redis ping creates unhandled promise rejection
 
 **Files modified:** `apps/api/src/app/health/health.controller.ts`
-**Commit:** 5d05745
-**Applied fix:** Wrapped Postgres `$queryRaw` check in try/catch, returning `db: 'down'` on failure. Updated status logic to return 'degraded' when either db or redis is down, enabling monitoring systems to distinguish "Postgres down" from "application crash."
+**Commit:** 2e90bbc
+**Applied fix:** Extracted `this.redis.ping()` into a named `pingPromise` variable and attached `void pingPromise.catch(() => {})` before passing it to `Promise.race`. This prevents unhandled promise rejection if the timeout wins the race and the ping later rejects (same pattern as `AuthSecurityService`).
 
-### WR-04: CORS chrome-extension handling only works in dev mode
+### CR-02: RedisMappingService missing error event listener
 
-**Files modified:** `apps/api/src/main.ts`
-**Commit:** 4b2a8bd
-**Applied fix:** Removed the `isDev` guard from the chrome-extension origin check so extension IDs are validated in all environments. When `CORS_ALLOWED_EXTENSION_IDS` is empty (default), all chrome-extension:// origins are rejected. Only explicitly listed extension IDs are allowed.
+**Files modified:** `packages/extraction-core/src/redis-mapping.service.ts`
+**Commit:** 5d2814c
+**Applied fix:** Added `this.client.on('error', ...)` listener in the constructor to prevent unhandled `error` events from crashing the Node.js process. The listener logs a warning but does not throw, since mapping failures are non-fatal (GET /jobs/:id falls back to 404).
 
-### WR-05: Worker env var parsing produces NaN on non-numeric input
+### CR-03: RedisMappingService uses `maxRetriesPerRequest: null` without timeout
 
-**Files modified:** `apps/worker/src/app/worker.module.ts`, `apps/api/src/app/extraction/extraction.module.ts`
-**Commit:** 800b49a, d756211
-**Applied fix:** Added `Math.max` guards with `||` fallbacks: `Math.max(1, Number(process.env.EXTRACTION_JOB_ATTEMPTS) || 3)` and `Math.max(100, Number(process.env.EXTRACTION_JOB_BACKOFF_MS) || 5000)`. This prevents NaN propagation and enforces minimum values.
+**Files modified:** `packages/extraction-core/src/redis-mapping.service.ts`
+**Commit:** 5d2814c
+**Applied fix:** Replaced `maxRetriesPerRequest: null` with `enableOfflineQueue: false`, `lazyConnect: true`, `connectTimeout: 2000`, and a bounded `retryStrategy`. Added a `withTimeout` wrapper (same pattern as `AuthSecurityService`) that races each Redis command against a 2-second timer with loser-promise no-op catch. Both `setJobProductKey` and `getJobProductKey` now use try/catch with the timeout wrapper — failures degrade to cache miss (404) instead of hanging indefinitely.
 
-### WR-06: Reprocess endpoint XOR validation is actually OR — both inputs accepted simultaneously
+### WR-01: Duplicate ErrorCodes definitions across packages
 
-**Files modified:** `apps/api/src/app/extraction/extraction.controller.ts`
-**Commit:** ec960bf
-**Applied fix:** Updated comment from "XOR validation" to "OR validation" with documentation that when both inputs are provided, productKey is used for cache invalidation and marketplace+url for re-extraction (intentional behavior).
+**Files modified:** `apps/api/src/app/common/errors/error-codes.ts`, `packages/extraction-core/src/common/errors/error-codes.ts`
+**Commit:** bc64db9
+**Applied fix:** Consolidated into a single source of truth. Added the 3 missing codes (`RATE_LIMITED`, `TOKEN_REVOKED`, `JOB_NOT_FOUND`) to `packages/extraction-core/src/common/errors/error-codes.ts`. Changed `apps/api/src/app/common/errors/error-codes.ts` to re-export from `@fit/extraction-core` instead of defining its own copy.
 
-### WR-07: Hardcoded error code strings instead of ErrorCodes enum
-
-**Files modified:** `apps/api/src/app/common/errors/error-codes.ts`, `apps/api/src/app/extraction/extraction.controller.ts`
-**Commit:** 669a0f5
-**Applied fix:** Added `JOB_NOT_FOUND: 'JOB_NOT_FOUND'` to the ErrorCodes enum. Replaced hardcoded string literals `'VALIDATION_FAILED'` and `'JOB_NOT_FOUND'` with `ErrorCodes.VALIDATION_FAILED` and `ErrorCodes.JOB_NOT_FOUND` references.
-
-### WR-08: Comment/code mismatch on productKey slice length
+### WR-02: `computeConfidence` returns 1 for empty non-fail results
 
 **Files modified:** `packages/extraction-core/src/extraction.service.ts`
-**Commit:** fc6f5df
-**Applied fix:** Updated stale comment from `.slice(0,12)` to `.slice(0,16)` to match the actual code implementation.
+**Commit:** 2032e07
+**Applied fix:** Changed `if (total === 0) return result.fail ? 0 : 1` to `if (total === 0) return 0`. No measurements means no confidence, regardless of fail status. This is a logic bug fix — requires human verification that the semantic change is correct.
+
+### WR-03: `isPrivateOrReservedIp` missing RFC 5737 TEST-NET ranges
+
+**Files modified:** `apps/worker/src/app/playwright-extraction.ts`
+**Commit:** 91585be
+**Applied fix:** Added three missing IP ranges to the SSRF blocklist:
+- `198.51.100.0/24` (TEST-NET-2, RFC 5737)
+- `203.0.113.0/24` (TEST-NET-3, RFC 5737)
+- `224.0.0.0/4` (multicast, 224-239.x.x.x)
+
+### WR-04: RedisMappingService missing `OnModuleDestroy`
+
+**Files modified:** `packages/extraction-core/src/redis-mapping.service.ts`
+**Commit:** 5d2814c
+**Applied fix:** Added `implements OnModuleDestroy` to the class declaration and implemented `onModuleDestroy()` method that calls `this.client.disconnect()`. This prevents the Node.js process from hanging on shutdown waiting for the Redis connection to close.
+
+### WR-05: `isExtractionResultDto` type guard is too loose
+
+**Files modified:** `packages/extraction-core/src/extraction-cache.service.ts`
+**Commit:** 7b5d4af
+**Applied fix:** Strengthened the runtime type guard to also validate `diagnostics` (must be an array) and `extraction` (must be an object). Corrupted cache rows that lack these required fields will now correctly return `false` (cache miss) instead of passing validation and causing downstream `TypeError`.
+
+### WR-06: `fail-closed.spec.ts` afterAll doesn't use try/finally
+
+**Files modified:** `apps/api/src/app/extraction/fail-closed.spec.ts`
+**Commit:** d2efe88
+**Applied fix:** Wrapped `app.close()` in a try/finally block so that `GEMINI_API_KEY` is always restored to `process.env`, even if `app.close()` throws. Also added the `else delete process.env.GEMINI_API_KEY` branch to handle the case where the key was originally undefined.
 
 ## Skipped Issues
 
@@ -84,6 +85,6 @@ None — all findings were successfully fixed.
 
 ---
 
-_Fixed: 2026-08-25T13:00:00Z_
+_Fixed: 2026-08-25T19:15:00Z_
 _Fixer: the agent (gsd-code-fixer)_
-_Iteration: 2_
+_Iteration: 1_
