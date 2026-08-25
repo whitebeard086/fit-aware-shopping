@@ -19,7 +19,7 @@ export class MetricsInterceptor implements NestInterceptor {
 
     const record = () => {
       const duration = (Date.now() - start) / 1000;
-      const route = (req.route?.path as string) ?? req.url ?? 'unknown';
+      const route = (req.route?.path as string) ?? 'unmatched';
       const method = (req.method as string) ?? 'unknown';
       const status = String(res.statusCode ?? 200);
       httpRequestsTotal.inc({ method, route, status });
