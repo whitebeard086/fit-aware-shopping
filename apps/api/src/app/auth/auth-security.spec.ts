@@ -1,4 +1,4 @@
-import { HttpException } from '@nestjs/common';
+import { HttpException, Logger } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
@@ -89,6 +89,14 @@ const { AuthSecurityService, AUTH_SECURITY_REDIS_TIMEOUT_MS } = await import(
 const WINDOW = 15 * 60;
 const THRESHOLD = 5;
 
+/** Mock Logger for AuthSecurityService constructor (WR-02). */
+const mockLogger = {
+  warn: vi.fn(),
+  debug: vi.fn(),
+  log: vi.fn(),
+  error: vi.fn(),
+} as unknown as Logger;
+
 function captureError(p: Promise<void>): Promise<unknown> {
   return p.then(
     () => null,
@@ -109,7 +117,7 @@ describe('AuthSecurityService (unit)', () => {
 
   describe('lockout threshold boundary (R012)', () => {
     it('records failure N silently and throws structured 429 only on N+1', async () => {
-      const svc = new AuthSecurityService();
+      const svc = new AuthSecurityService(mockLogger);
       for (let i = 0; i < THRESHOLD; i++) {
         await expect(svc.recordFailure('acct', 'a@b.c', WINDOW, THRESHOLD)).resolves.toBeUndefined();
       }
@@ -120,7 +128,7 @@ describe('AuthSecurityService (unit)', () => {
     });
 
     it('clearFailures resets BOTH the counter and the lock', async () => {
-      const svc = new AuthSecurityService();
+      const svc = new AuthSecurityService(mockLogger);
       for (let i = 0; i < THRESHOLD; i++) {
         await svc.recordFailure('acct', 'a@b.c', WINDOW, THRESHOLD);
       }
@@ -130,7 +138,7 @@ describe('AuthSecurityService (unit)', () => {
     });
 
     it('ip failures are independent of acct failures at the boundary', async () => {
-      const svc = new AuthSecurityService();
+      const svc = new AuthSecurityService(mockLogger);
       for (let i = 0; i < THRESHOLD; i++) {
         await svc.recordFailure('ip', '10.0.0.1', WINDOW, THRESHOLD);
       }
@@ -143,7 +151,7 @@ describe('AuthSecurityService (unit)', () => {
     });
 
     it('pre-check contract: isLocked flips false -> true once the lock exists', async () => {
-      const svc = new AuthSecurityService();
+      const svc = new AuthSecurityService(mockLogger);
       await expect(svc.isLocked('acct', 'a@b.c')).resolves.toBe(false);
       for (let i = 0; i < THRESHOLD; i++) {
         await svc.recordFailure('acct', 'a@b.c', WINDOW, THRESHOLD);
@@ -154,7 +162,7 @@ describe('AuthSecurityService (unit)', () => {
 
   describe('refresh denylist', () => {
     it('revoke marks the jti revoked; unrelated jti stays clean', async () => {
-      const svc = new AuthSecurityService();
+      const svc = new AuthSecurityService(mockLogger);
       await expect(svc.isRevoked('jti-1')).resolves.toBe(false);
       await svc.revoke('jti-1', 100);
       await expect(svc.isRevoked('jti-1')).resolves.toBe(true);
@@ -167,7 +175,7 @@ describe('AuthSecurityService (unit)', () => {
       state.behavior = {
         exists: () => Promise.reject(new Error('connection down')),
       };
-      const svc = new AuthSecurityService();
+      const svc = new AuthSecurityService(mockLogger);
       await expect(svc.recordFailure('acct', 'a@b.c', WINDOW, THRESHOLD)).resolves.toBeUndefined();
       await expect(svc.isLocked('acct', 'a@b.c')).resolves.toBe(false);
       await expect(svc.isRevoked('jti-1')).resolves.toBe(false);
@@ -180,7 +188,7 @@ describe('AuthSecurityService (unit)', () => {
             // intentionally never settles — proves the timeout wrapper fires
           }),
       };
-      const svc = new AuthSecurityService();
+      const svc = new AuthSecurityService(mockLogger);
       const t0 = Date.now();
       await expect(svc.recordFailure('acct', 'a@b.c', WINDOW, THRESHOLD)).resolves.toBeUndefined();
       const elapsed = Date.now() - t0;
@@ -197,7 +205,7 @@ describe('AuthSecurityService (unit)', () => {
             setTimeout(() => reject(new Error('late failure')), 5_000);
           }),
       };
-      const svc = new AuthSecurityService();
+      const svc = new AuthSecurityService(mockLogger);
       const t0 = Date.now();
       await expect(svc.revoke('jti-late', 100)).resolves.toBeUndefined();
       expect(Date.now() - t0).toBeLessThan(3 * AUTH_SECURITY_REDIS_TIMEOUT_MS);
@@ -210,7 +218,7 @@ describe('AuthSecurityService (unit)', () => {
       process.env.REDIS_URL = 'redis://127.0.0.1:1';
       state.passthrough = true;
       try {
-        const svc = new AuthSecurityService();
+        const svc = new AuthSecurityService(mockLogger);
         const t0 = Date.now();
         await expect(svc.recordFailure('acct', 'a@b.c', WINDOW, THRESHOLD)).resolves.toBeUndefined();
         await expect(svc.isRevoked('jti-1')).resolves.toBe(false);
