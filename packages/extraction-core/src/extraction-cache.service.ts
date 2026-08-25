@@ -4,6 +4,22 @@ import { PrismaService, Prisma } from '@fit/db';
 import type { ExtractionResultDto } from './dto/extraction-result.dto.js';
 
 /**
+ * Minimal runtime shape guard for cached ExtractionResultDto values.
+ * Validates the two critical invariants: `sizes` is an array and `fail` is a
+ * boolean. Corrupted or schema-mismatched JSON returns `false` (cache miss).
+ */
+function isExtractionResultDto(val: unknown): val is ExtractionResultDto {
+  return (
+    typeof val === 'object' &&
+    val !== null &&
+    'sizes' in val &&
+    Array.isArray((val as Record<string, unknown>).sizes) &&
+    'fail' in val &&
+    typeof (val as Record<string, unknown>).fail === 'boolean'
+  );
+}
+
+/**
  * Stable hash of the chart-relevant raw inputs only (D-10 / Pitfall 6).
  *
  * Excludes volatile fields (title/price/attributes) so a repeat evaluation
@@ -58,7 +74,8 @@ export class ExtractionCacheService {
       where: { productKey, extractorVersion, parserVersion, aiModelVersion, rawInputHash },
     });
     if (!row) return null;
-    return row.result as unknown as ExtractionResultDto;
+    if (!isExtractionResultDto(row.result)) return null;
+    return row.result;
   }
 
   async write(
@@ -109,7 +126,8 @@ export class ExtractionCacheService {
       orderBy: { createdAt: 'desc' },
     });
     if (!row) return null;
-    return row.result as unknown as ExtractionResultDto;
+    if (!isExtractionResultDto(row.result)) return null;
+    return row.result;
   }
 
   /**
