@@ -1,4 +1,4 @@
-import { HttpException, Injectable } from '@nestjs/common';
+import { HttpException, Injectable, OnModuleDestroy } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import { Logger } from 'nestjs-pino';
 import { ErrorCodes } from '../common/errors/error-codes';
@@ -30,7 +30,7 @@ type AuthScope = 'acct' | 'ip';
  * op in {@link withTimeout} as belt-and-braces for half-open socket states.
  */
 @Injectable()
-export class AuthSecurityService {
+export class AuthSecurityService implements OnModuleDestroy {
   private readonly client: Redis;
 
   constructor(private readonly logger: Logger) {
@@ -42,9 +42,16 @@ export class AuthSecurityService {
       retryStrategy: (times) => (times > 2 ? null : Math.min(times * 250, 500)),
     });
     // Unreachable-host error events must never surface as unhandled exceptions.
-    this.client.on('error', () => {
-      // silent by design — fail-open degradation handles the outage path
+    this.client.on('error', (err) => {
+      this.logger.debug(
+        { event: 'auth_redis_connection_error', message: err.message },
+        'auth security redis connection error (fail-open)',
+      );
     });
+  }
+
+  onModuleDestroy() {
+    this.client.disconnect();
   }
 
   /**
