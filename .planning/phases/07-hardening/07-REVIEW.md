@@ -1,6 +1,6 @@
 ---
 phase: 07-hardening
-reviewed: 2026-08-25T12:00:00Z
+reviewed: 2026-08-25T18:30:00Z
 depth: standard
 files_reviewed: 38
 files_reviewed_list:
@@ -11,9 +11,13 @@ files_reviewed_list:
   - apps/api/src/app/auth/auth.service.ts
   - apps/api/src/app/auth/auth-security.service.ts
   - apps/api/src/app/auth/auth-security.spec.ts
+  - apps/api/src/app/auth/auth.guard.ts
+  - apps/api/src/app/auth/password-hasher.ts
   - apps/api/src/app/common/errors/error-codes.ts
   - apps/api/src/app/common/guards/structured-throttler.guard.ts
   - apps/api/src/app/common/interceptors/metrics.interceptor.ts
+  - apps/api/src/app/common/filters/all-exceptions.filter.ts
+  - apps/api/src/app/common/validation-pipe.ts
   - apps/api/src/app/extraction/extraction.controller.ts
   - apps/api/src/app/extraction/extraction.e2e-spec.ts
   - apps/api/src/app/extraction/extraction.fixtures.e2e-spec.ts
@@ -42,9 +46,12 @@ files_reviewed_list:
   - packages/extraction-core/src/index.ts
   - packages/extraction-core/src/jobs.dto.ts
   - packages/extraction-core/src/metrics.ts
+  - packages/extraction-core/src/redis-mapping.service.ts
+  - packages/extraction-core/src/extraction-core.module.ts
+  - packages/extraction-core/src/common/errors/error-codes.ts
 findings:
-  critical: 1
-  warning: 8
+  critical: 3
+  warning: 6
   info: 2
   total: 11
 status: issues_found
@@ -52,171 +59,214 @@ status: issues_found
 
 # Phase 07: Code Review Report
 
-**Reviewed:** 2026-08-25T12:00:00Z
+**Reviewed:** 2026-08-25T18:30:00Z
 **Depth:** standard
 **Files Reviewed:** 38
 **Status:** issues_found
 
 ## Summary
 
-Reviewed the hardening phase source files covering auth security (lockout + denylist), rate limiting (structured throttler + hybrid keying), SSRF defense (DNS rebinding guard), Prometheus metrics, async extraction jobs, cache invalidation/reprocess, health probes, and the worker Playwright pipeline.
-
-The codebase demonstrates strong security posture overall: fail-closed auth guard, argon2id password hashing, refresh-token rotation with denylist, structured 429 responses, SSRF URL allowlisting, and bounded-latency Redis timeouts. One critical SSRF bypass was found in the IPv6 link-local check. Several warnings around test correctness, CORS handling, and code consistency were also identified.
+Reviewed the hardening phase implementation covering auth security (lockout + denylist), rate limiting (structured throttler + hybrid keying), health/metrics endpoints, SSRF defense in Playwright extraction, and the extraction cache/service pipeline. The codebase demonstrates strong security awareness (fail-closed guards, bounded Redis timeouts, SSRF allowlists) but has three critical issues in the Redis integration layer that could cause process crashes or indefinite hangs in production.
 
 ## Critical Issues
 
-### CR-01: Incomplete IPv6 link-local SSRF check allows bypass of `fe80::/10` range
+### CR-01: Health controller Redis ping creates unhandled promise rejection
 
-**File:** `apps/worker/src/app/playwright-extraction.ts:59`
-**Issue:** The `isPrivateOrReservedIp` function checks `ip.startsWith('fe80:')` for IPv6 link-local addresses, but `fe80::/10` spans `fe80:` through `febf:`. Addresses like `fe90::1`, `fea0::1`, `feb0::1` are link-local but pass the check, allowing the Playwright browser to navigate to them. This is a defense-in-depth gap — the primary guard is the URL allowlist restricting to `*.temu.com`, but a DNS-rebinding attack on a controlled `temu.com` subdomain could resolve to a link-local IPv6 address in the `fe90:-febf:` range and bypass this check.
-
+**File:** `apps/api/src/app/health/health.controller.ts:53-62`
+**Issue:** The `Promise.race` between `this.redis.ping()` and a timeout does not attach a no-op catch to the losing promise. If the ping rejects after the timeout wins the race (e.g., slow Redis response), the rejection is unhandled. In Node.js ≥15, unhandled promise rejections crash the process by default. The `auth-security.service.ts` explicitly handles this exact pattern with `void p.catch(() => {})` (line 139), but the health controller omits it.
 **Fix:**
 ```typescript
-if (isIPv6(ip)) {
-  // ::1 (loopback)
-  if (ip === '::1') return true;
-  // fe80::/10 (link-local): first 10 bits are 1111111010 → fe80:-febf:
-  const firstGroup = parseInt(ip.split(':')[0], 16);
-  if ((firstGroup & 0xffc0) === 0xfe80) return true;
-  // fc00::/7 (unique local)
-  if (ip.startsWith('fc') || ip.startsWith('fd')) return true;
-  // ...rest unchanged
+// In health.controller.ts check() method, replace lines 53-62:
+const pingPromise = this.redis.ping();
+void pingPromise.catch(() => {
+  // loser-promise no-op catch — prevents unhandled rejection if timeout wins
+});
+await Promise.race([
+  pingPromise,
+  new Promise<never>((_, reject) => {
+    const timer = setTimeout(
+      () => reject(new Error('health-redis-timeout')),
+      HEALTH_REDIS_TIMEOUT_MS,
+    );
+    timer.unref();
+  }),
+]);
+```
+
+### CR-02: RedisMappingService missing error event listener — process crash on Redis failure
+
+**File:** `packages/extraction-core/src/redis-mapping.service.ts:16-21`
+**Issue:** The Redis client is created without an `error` event listener. In Node.js, if an EventEmitter emits `error` with no listener, it throws as an unhandled exception, crashing the process. Compare with `AuthSecurityService` (line 45-50) and `HealthController` (line 31-33) which both attach `this.client.on('error', ...)`. A transient Redis connection error will crash the entire API process.
+**Fix:**
+```typescript
+constructor() {
+  this.client = new Redis(process.env.REDIS_URL ?? 'redis://redis:6379', {
+    maxRetriesPerRequest: null,
+    enableReadyCheck: false,
+  });
+  this.client.on('error', (err) => {
+    // Prevent unhandled error from crashing the process.
+    // Mapping failures are non-fatal: GET /jobs/:id falls back to 404.
+    console.warn('[RedisMappingService] redis connection error:', err.message);
+  });
+}
+```
+
+### CR-03: RedisMappingService uses `maxRetriesPerRequest: null` without timeout — commands hang indefinitely
+
+**File:** `packages/extraction-core/src/redis-mapping.service.ts:18`
+**Issue:** `maxRetriesPerRequest: null` causes commands to queue INDEFINITELY when Redis is disconnected (the exact anti-pattern documented in `AuthSecurityService` lines 24-30). If Redis goes down after initial connection, `setJobProductKey` in `ExtractionController.createJob` (line 90) will hang forever, blocking the HTTP response. The `AuthSecurityService` solves this with `enableOfflineQueue: false` + `withTimeout` wrapper; `RedisMappingService` has neither.
+**Fix:**
+```typescript
+constructor() {
+  this.client = new Redis(process.env.REDIS_URL ?? 'redis://redis:6379', {
+    enableReadyCheck: false,
+    lazyConnect: true,
+    connectTimeout: 2000,
+    enableOfflineQueue: false,
+    retryStrategy: (times) => (times > 2 ? null : Math.min(times * 250, 500)),
+  });
+  this.client.on('error', () => {
+    // silent — mapping failures degrade to 404, never crash
+  });
+}
+
+// Add timeout wrapper (same pattern as AuthSecurityService):
+private withTimeout<T>(p: Promise<T>, ms = 2000): Promise<T> {
+  void p.catch(() => {});
+  return Promise.race([
+    p,
+    new Promise<never>((_, reject) => {
+      const timer = setTimeout(() => reject(new Error('redis-mapping timeout')), ms);
+      timer.unref();
+    }),
+  ]);
+}
+
+async setJobProductKey(jobId: string, productKey: string): Promise<void> {
+  try {
+    await this.withTimeout(this.client.set(`extraction-job:${jobId}:pk`, productKey, 'EX', 172_800));
+  } catch {
+    // Non-fatal: cache fallback in GET /jobs/:id will miss, returning 404
+  }
+}
+
+async getJobProductKey(jobId: string): Promise<string | null> {
+  try {
+    return await this.withTimeout(this.client.get(`extraction-job:${jobId}:pk`));
+  } catch {
+    return null;
+  }
 }
 ```
 
 ## Warnings
 
-### WR-01: Test productKey slice length mismatch with production code
+### WR-01: Duplicate ErrorCodes definitions across packages — divergence risk
 
-**File:** `apps/api/src/app/extraction/jobs.e2e-spec.ts:169`
-**Issue:** The cache-fallback test computes `productKey` with `.slice(0, 12)` but all production code (controller line 72, service line 42, worker line 91) uses `.slice(0, 16)`. The test seeds the cache with a 12-char key, but the controller stores the `jobId → productKey` mapping with a 16-char key. After the BullMQ job is evicted, the GET fallback looks up the 16-char key in the cache, which won't match the 12-char seeded entry. The test assertion (`fromCache: true`) would fail if the job is genuinely evicted.
+**File:** `apps/api/src/app/common/errors/error-codes.ts` AND `packages/extraction-core/src/common/errors/error-codes.ts`
+**Issue:** Two separate `ErrorCodes` objects exist with overlapping but divergent contents. The API version has 10 codes (including `RATE_LIMITED`, `TOKEN_REVOKED`, `JOB_NOT_FOUND`); the extraction-core version has only 7. The extraction-core `index.ts` exports its version, so any consumer importing `ErrorCodes` from `@fit/extraction-core` gets the reduced set. If a new code is added to one but not the other, runtime lookups will silently return `undefined`.
+**Fix:** Consolidate into a single source of truth. Either:
+1. Have extraction-core import from the API's error-codes (circular dependency risk), or
+2. Move ALL error codes into extraction-core and have the API import from `@fit/extraction-core`, or
+3. Create a shared `@fit/errors` package.
 
+### WR-02: `computeConfidence` returns 1 (100%) for empty non-fail results
+
+**File:** `packages/extraction-core/src/extraction.service.ts:246`
+**Issue:** When `total === 0` (no measurements) and `result.fail` is false, `computeConfidence` returns `1`. This is semantically wrong — 100% confidence with zero data is misleading. While `normalizeChart` should set `fail: true` when there are no usable measurements, the defensive fallback should not claim full confidence.
 **Fix:**
 ```typescript
-// jobs.e2e-spec.ts:169 — match production slice length
-const productKey = createHash('sha256')
-  .update(`${validJob.marketplace}:${validJob.url}`)
-  .digest('hex')
-  .slice(0, 16);  // was: .slice(0, 12)
+if (total === 0) return 0;  // No measurements = no confidence, regardless of fail status
 ```
 
-### WR-02: AuthSecurityService unit tests construct without required Logger dependency
+### WR-03: `isPrivateOrReservedIp` missing RFC 5737 TEST-NET ranges
 
-**File:** `apps/api/src/app/auth/auth-security.spec.ts:112`
-**Issue:** `new AuthSecurityService()` is called without the required `Logger` constructor parameter. The `logger` field is `undefined`. In tests where Redis commands reject (line 166-174), the `catch` block calls `this.warn(...)` which calls `this.logger.warn(...)` — this would throw `TypeError: Cannot read properties of undefined (reading 'warn')`, causing the test to fail. The test may be passing only if the mocked Redis never triggers the warn path, but the fail-open tests explicitly set up rejecting behavior.
-
+**File:** `apps/worker/src/app/playwright-extraction.ts:30-53`
+**Issue:** The SSRF IP blocklist is missing `198.51.100.0/24` (TEST-NET-2) and `203.0.113.0/24` (TEST-NET-3). While these are documentation ranges per RFC 5737, they are not routable and should be blocked as defense-in-depth. Also missing: `224.0.0.0/4` (multicast) and `192.88.99.0/24` (6to4 relay anycast).
 **Fix:**
 ```typescript
-// Create a mock Logger for all test constructions
-const mockLogger = {
-  warn: vi.fn(),
-  debug: vi.fn(),
-  log: vi.fn(),
-  error: vi.fn(),
-} as unknown as Logger;
-
-// Then use: new AuthSecurityService(mockLogger)
+// Add after the benchmarking check (line 52):
+// 198.51.100.0/24 (TEST-NET-2, RFC 5737)
+if (parts[0] === 198 && parts[1] === 51 && parts[2] === 100) return true;
+// 203.0.113.0/24 (TEST-NET-3, RFC 5737)
+if (parts[0] === 203 && parts[1] === 0 && parts[2] === 113) return true;
+// 224.0.0.0/4 (multicast)
+if (parts[0] >= 224 && parts[0] <= 239) return true;
 ```
 
-### WR-03: Health endpoint fails hard on Postgres but soft on Redis
+### WR-04: RedisMappingService missing `OnModuleDestroy` — Redis client never disconnected
 
-**File:** `apps/api/src/app/health/health.controller.ts:43`
-**Issue:** The Postgres health check (`await this.prisma.$queryRaw\`SELECT 1\``) is not wrapped in try/catch — if Postgres is down, the endpoint throws a 500 instead of returning a structured `{ db: 'down' }` response. The Redis check at lines 46-60 is properly wrapped and returns `redis: 'down'` gracefully. This inconsistency means monitoring systems can't distinguish "Postgres down" from "application crash."
-
+**File:** `packages/extraction-core/src/redis-mapping.service.ts`
+**Issue:** The Redis client is never disconnected on module destroy. Compare with `AuthSecurityService` (line 53-55) and `HealthController` (line 36-38) which both implement `OnModuleDestroy`. This can cause the Node.js process to hang on shutdown waiting for the Redis connection to close.
 **Fix:**
 ```typescript
-let db: 'up' | 'down';
-try {
-  await this.prisma.$queryRaw`SELECT 1`;
-  db = 'up';
-} catch {
-  db = 'down';
+@Injectable()
+export class RedisMappingService implements OnModuleDestroy {
+  // ... existing code ...
+  onModuleDestroy() {
+    this.client.disconnect();
+  }
 }
-
-let redis: 'up' | 'down';
-// ... existing Redis check ...
-
-return { status: db === 'up' && redis === 'up' ? 'ok' : 'degraded', db, redis, engineVersion: ENGINE_VERSION };
 ```
 
-### WR-04: CORS chrome-extension handling only works in dev mode
+### WR-05: `isExtractionResultDto` type guard is too loose — corrupted cache rows pass validation
 
-**File:** `apps/api/src/main.ts:22`
-**Issue:** The `chrome-extension://` origin check is gated behind `isDev` (line 22). In production, chrome-extension:// origins fall through to the `else` branch and are always rejected. If the browser extension is meant to work in production, this is a functional gap. The `CORS_ALLOWED_EXTENSION_IDS` env var is documented but has no effect in production.
-
-**Fix:** Either remove the `isDev` guard so extension IDs are checked in all environments, or document that production deployments must list the full `chrome-extension://<id>` URL in `CORS_ALLOWED_ORIGINS`.
-
-### WR-05: Worker env var parsing produces NaN on non-numeric input
-
-**File:** `apps/worker/src/app/worker.module.ts:39-40`
-**Issue:** `Number(process.env.EXTRACTION_JOB_ATTEMPTS ?? 3)` returns `NaN` if the env var is set to a non-numeric string (e.g., `"three"`). BullMQ would receive `NaN` as the attempts count, causing undefined behavior. Same for `EXTRACTION_JOB_BACKOFF_MS`.
-
+**File:** `packages/extraction-core/src/extraction-cache.service.ts:11-20`
+**Issue:** The runtime guard only validates `sizes` (array) and `fail` (boolean). A corrupted or schema-mismatched row like `{sizes: [], fail: false}` would pass the guard but lack required `diagnostics` and `extraction` fields, causing downstream `TypeError` when accessing `result.diagnostics` or `result.extraction`.
 **Fix:**
 ```typescript
-attempts: Math.max(1, Number(process.env.EXTRACTION_JOB_ATTEMPTS) || 3),
-backoff: { type: 'exponential', delay: Math.max(100, Number(process.env.EXTRACTION_JOB_BACKOFF_MS) || 5000) },
+function isExtractionResultDto(val: unknown): val is ExtractionResultDto {
+  return (
+    typeof val === 'object' &&
+    val !== null &&
+    'sizes' in val &&
+    Array.isArray((val as Record<string, unknown>).sizes) &&
+    'fail' in val &&
+    typeof (val as Record<string, unknown>).fail === 'boolean' &&
+    'diagnostics' in val &&
+    Array.isArray((val as Record<string, unknown>).diagnostics) &&
+    'extraction' in val &&
+    typeof (val as Record<string, unknown>).extraction === 'object'
+  );
+}
 ```
 
-### WR-06: Reprocess endpoint XOR validation is actually OR — both inputs accepted simultaneously
+### WR-06: `fail-closed.spec.ts` afterAll doesn't use try/finally for env var restoration
 
-**File:** `apps/api/src/app/extraction/extraction.controller.ts:119-126`
-**Issue:** The comment says "XOR validation" but the check only rejects when NEITHER input is present (`!hasMarketplaceUrl && !hasProductKey`). When BOTH `productKey` AND `marketplace+url` are provided, the code silently uses `productKey` for cache invalidation AND enqueues a job with `url`. This may cause unexpected double-invalidation or mask client bugs where both were sent by mistake.
-
-**Fix:** Either enforce true XOR (reject when both are present) or update the comment to document the OR semantics as intentional.
-
-### WR-07: Hardcoded error code strings instead of ErrorCodes enum
-
-**File:** `apps/api/src/app/extraction/extraction.controller.ts:122,183`
-**Issue:** The reprocess validation error uses `'VALIDATION_FAILED'` (line 122) and the job-not-found error uses `'JOB_NOT_FOUND'` (line 183) as string literals instead of referencing the `ErrorCodes` enum. `JOB_NOT_FOUND` isn't even defined in the enum. This creates a drift risk — clients or filters matching on `ErrorCodes` constants would miss these codes.
-
+**File:** `apps/api/src/app/extraction/fail-closed.spec.ts:169-172`
+**Issue:** If `app.close()` throws in `afterAll`, `GEMINI_API_KEY` is never restored to `process.env`. This can cause subsequent test suites in the same vitest worker to fail unexpectedly (the no-key tests corrupt the env for later suites).
 **Fix:**
 ```typescript
-// Add to error-codes.ts:
-JOB_NOT_FOUND: 'JOB_NOT_FOUND',
-
-// In extraction.controller.ts, use the enum:
-import { ErrorCodes } from '../common/errors/error-codes';
-// line 122: code: ErrorCodes.VALIDATION_FAILED
-// line 183: code: ErrorCodes.JOB_NOT_FOUND
-```
-
-### WR-08: Comment/code mismatch on productKey slice length
-
-**File:** `packages/extraction-core/src/extraction.service.ts:38`
-**Issue:** The comment says `sha256(\`${marketplace}:${url}\`).slice(0,12)` but the code at line 42 does `.slice(0, 16)`. The controller (line 72) and worker (line 91) also use `.slice(0, 16)`. The comment is stale from an earlier iteration and misleads anyone reading the code.
-
-**Fix:**
-```typescript
-// D-10 productKey: sha256(`${marketplace}:${url}`).slice(0,16) (deriveStableId).
+afterAll(async () => {
+  try {
+    await app.close();
+  } finally {
+    if (savedKey !== undefined) process.env.GEMINI_API_KEY = savedKey;
+    else delete process.env.GEMINI_API_KEY;
+  }
+});
 ```
 
 ## Info
 
-### IN-01: Double type assertion in cache write
+### IN-01: `getJob` endpoint does not validate `id` parameter length
 
-**File:** `packages/extraction-core/src/extraction-cache.service.ts:98`
-**Issue:** `result as unknown as Prisma.InputJsonValue` is a double type assertion that bypasses TypeScript's type safety. If `ExtractionResultDto` ever contains non-JSON-serializable values (e.g., `undefined`, `BigInt`, circular refs), the write would succeed but the read guard (`isExtractionResultDto`) might reject the corrupted data.
+**File:** `apps/api/src/app/extraction/extraction.controller.ts:166`
+**Issue:** The `:id` route parameter is passed directly to `this.queue.getJob(id)` and `this.redisMapping.getJobProductKey(id)` without length or format validation. A very long `id` string could be used for resource exhaustion on Redis key lookups.
+**Fix:** Add a `@MaxLength(128)` pipe or inline validation on the `id` parameter.
 
-**Fix:** Consider adding a `JSON.parse(JSON.stringify(result))` step to ensure serializability, or document the invariant that `ExtractionResultDto` is always JSON-safe.
+### IN-02: `corsOrigins` doesn't trim whitespace from `CORS_ALLOWED_ORIGINS` entries
 
-### IN-02: fetchImageCapped called with empty string when sizeChartImageUrl is undefined
-
-**File:** `packages/extraction-core/src/extraction.service.ts:113`
-**Issue:** When `extractionMethod === 'image-chart'` but `sizeChartImageUrl` is undefined, `fetchImageCapped('')` is called. This will fail (no URL to fetch), which is caught by the catch block at line 137. The behavior is correct but wasteful — a guard clause could skip the fetch entirely.
-
+**File:** `apps/api/src/main.ts:11`
+**Issue:** If `CORS_ALLOWED_ORIGINS` is set to `"https://a.com, https://b.com"` (with spaces after commas), the split produces entries with leading spaces that won't match incoming `Origin` headers.
 **Fix:**
 ```typescript
-const imageUrl = dto.sizeChartImageUrl ?? '';
-if (!imageUrl) {
-  visionReason = 'IMAGE_UNREADABLE';
-} else {
-  const image = await fetchImageCapped(imageUrl);
-  // ... rest of vision logic
-}
+: (process.env.CORS_ALLOWED_ORIGINS ?? '').split(',').map(s => s.trim()).filter(Boolean),
 ```
 
 ---
 
-_Reviewed: 2026-08-25T12:00:00Z_
+_Reviewed: 2026-08-25T18:30:00Z_
 _Reviewer: the agent (gsd-code-reviewer)_
 _Depth: standard_
