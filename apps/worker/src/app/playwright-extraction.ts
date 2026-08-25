@@ -24,7 +24,8 @@ import { TemuAdapter, type PageContext, type RawProductData } from '@fit/extract
 
 /**
  * Check whether an IP address is in a private, reserved, or loopback range.
- * Covers RFC 1918, RFC 5735, link-local, loopback, and cloud-metadata ranges.
+ * Covers RFC 1918, RFC 5735, link-local, loopback, cloud-metadata, CGNAT,
+ * reserved, IETF protocol assignments, and benchmarking ranges.
  */
 function isPrivateOrReservedIp(ip: string): boolean {
   if (isIPv4(ip)) {
@@ -41,6 +42,14 @@ function isPrivateOrReservedIp(ip: string): boolean {
     if (parts[0] === 169 && parts[1] === 254) return true;
     // 0.0.0.0/8
     if (parts[0] === 0) return true;
+    // 100.64.0.0/10 (CGNAT — RFC 6598)
+    if (parts[0] === 100 && parts[1] >= 64 && parts[1] <= 127) return true;
+    // 240.0.0.0/4 (Reserved for Future Use)
+    if (parts[0] >= 240) return true;
+    // 192.0.0.0/24 (IETF Protocol Assignments)
+    if (parts[0] === 192 && parts[1] === 0 && parts[2] === 0) return true;
+    // 198.18.0.0/15 (benchmarking — RFC 2544)
+    if (parts[0] === 198 && (parts[1] === 18 || parts[1] === 19)) return true;
     return false;
   }
   if (isIPv6(ip)) {
@@ -64,6 +73,14 @@ function isPrivateOrReservedIp(ip: string): boolean {
  * SSRF defense-in-depth: resolve the hostname and verify no resolved address
  * is in a private/reserved range. This catches DNS-rebinding attacks where a
  * hostname passes the string-based suffix check but resolves to an internal IP.
+ *
+ * ACCEPTED RISK (WR-01): There is a TOCTOU gap — this check resolves DNS
+ * before `page.goto()`, but the browser performs its own DNS resolution during
+ * navigation. An attacker controlling DNS could return a public IP for the
+ * check and a private IP for the actual request. The primary defense is the
+ * URL allowlist in `IsAllowedMarketplaceUrlConstraint` (restricts to
+ * *.temu.com), which makes exploitation require controlling a temu.com
+ * subdomain. This DNS check is defense-in-depth, not the primary guard.
  */
 async function assertNoPrivateDnsRebinding(urlStr: string): Promise<void> {
   const parsed = new URL(urlStr);
