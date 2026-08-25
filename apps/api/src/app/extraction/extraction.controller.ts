@@ -4,6 +4,7 @@ import { InjectQueue } from '@nestjs/bullmq';
 import type { Queue } from 'bullmq';
 import { OptionalAuth } from '../auth/auth.guard';
 import { StructuredThrottlerGuard } from '../common/guards/structured-throttler.guard';
+import { ErrorCodes } from '../common/errors/error-codes';
 import {
   ExtractionResultDto,
   NormalizeDto,
@@ -122,7 +123,7 @@ export class ExtractionController {
     const hasProductKey = !!dto.productKey;
     if (!hasMarketplaceUrl && !hasProductKey) {
       throw new UnprocessableEntityException({
-        code: 'VALIDATION_FAILED',
+        code: ErrorCodes.VALIDATION_FAILED,
         message: 'either (marketplace + url) or productKey is required',
       });
     }
@@ -183,7 +184,7 @@ export class ExtractionController {
     }
 
     throw new NotFoundException({
-      code: 'JOB_NOT_FOUND',
+      code: ErrorCodes.JOB_NOT_FOUND,
       message: 'job id unknown or fully evicted',
     });
   }

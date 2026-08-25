@@ -11,4 +11,6 @@ export const ErrorCodes = {
   RATE_LIMITED: 'RATE_LIMITED',
   /** 401 — consumed refresh token replayed (denylist hit, D-01, plan 07-02). */
   TOKEN_REVOKED: 'TOKEN_REVOKED',
+  /** 404 — job id unknown or fully evicted (R011 SC3). */
+  JOB_NOT_FOUND: 'JOB_NOT_FOUND',
 } as const;
