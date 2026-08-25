@@ -166,7 +166,7 @@ describe.skipIf(!hasRedis)('Extraction jobs (e2e, 06-01)', () => {
     const productKey = createHash('sha256')
       .update(`${validJob.marketplace}:${validJob.url}`)
       .digest('hex')
-      .slice(0, 12);
+      .slice(0, 16);
     const seeded = {
       sizes: [],
       diagnostics: [],
