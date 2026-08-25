@@ -25,8 +25,8 @@ import { ExtractionController } from './extraction.controller';
       // Env-configurable retry/backoff + retention (D-04 / R011 SC3). Identical
       // in apps/worker so enqueued jobs and processed jobs share the same policy.
       defaultJobOptions: {
-        attempts: Number(process.env.EXTRACTION_JOB_ATTEMPTS ?? 3),
-        backoff: { type: 'exponential', delay: Number(process.env.EXTRACTION_JOB_BACKOFF_MS ?? 5000) },
+        attempts: Math.max(1, Number(process.env.EXTRACTION_JOB_ATTEMPTS) || 3),
+        backoff: { type: 'exponential', delay: Math.max(100, Number(process.env.EXTRACTION_JOB_BACKOFF_MS) || 5000) },
         removeOnComplete: { age: 86_400 },
         removeOnFail: { age: 86_400 },
       },
