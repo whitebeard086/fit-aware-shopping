@@ -35,7 +35,7 @@ export class ExtractionService {
   ) {}
 
   async normalize(dto: NormalizeDto): Promise<ExtractionResultDto> {
-    // D-10 productKey: sha256(`${marketplace}:${url}`).slice(0,12) (deriveStableId).
+    // D-10 productKey: sha256(`${marketplace}:${url}`).slice(0,16) (deriveStableId).
     const productKey = createHash('sha256')
       .update(`${dto.marketplace}:${dto.url}`)
       .digest('hex')
