@@ -19,7 +19,7 @@ function corsOrigins() {
   return (origin: string | undefined, cb: (err: Error | null, allow?: boolean) => void) => {
     if (!origin || allowed.has(origin)) {
       cb(null, true);
-    } else if (isDev && origin.startsWith('chrome-extension://')) {
+    } else if (origin.startsWith('chrome-extension://')) {
       const extId = origin.replace('chrome-extension://', '').replace(/\/$/, '');
       cb(null, ALLOWED_EXTENSION_IDS.has(extId));
     } else {
