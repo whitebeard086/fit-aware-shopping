@@ -4,9 +4,10 @@ import { PrismaService, Prisma } from '@fit/db';
 import type { ExtractionResultDto } from './dto/extraction-result.dto.js';
 
 /**
- * Minimal runtime shape guard for cached ExtractionResultDto values.
- * Validates the two critical invariants: `sizes` is an array and `fail` is a
- * boolean. Corrupted or schema-mismatched JSON returns `false` (cache miss).
+ * Runtime shape guard for cached ExtractionResultDto values.
+ * Validates all critical invariants: `sizes` is an array, `fail` is a boolean,
+ * `diagnostics` is an array, and `extraction` is an object. Corrupted or
+ * schema-mismatched JSON returns `false` (cache miss).
  */
 function isExtractionResultDto(val: unknown): val is ExtractionResultDto {
   return (
@@ -15,7 +16,11 @@ function isExtractionResultDto(val: unknown): val is ExtractionResultDto {
     'sizes' in val &&
     Array.isArray((val as Record<string, unknown>).sizes) &&
     'fail' in val &&
-    typeof (val as Record<string, unknown>).fail === 'boolean'
+    typeof (val as Record<string, unknown>).fail === 'boolean' &&
+    'diagnostics' in val &&
+    Array.isArray((val as Record<string, unknown>).diagnostics) &&
+    'extraction' in val &&
+    typeof (val as Record<string, unknown>).extraction === 'object'
   );
 }
 
