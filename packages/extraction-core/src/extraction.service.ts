@@ -243,7 +243,7 @@ export class ExtractionService {
         }
       }
     }
-    if (total === 0) return result.fail ? 0 : 1;
+    if (total === 0) return 0; // No measurements = no confidence, regardless of fail status
     return usable / total;
   }
 
