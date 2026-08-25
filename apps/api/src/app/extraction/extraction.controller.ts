@@ -113,7 +113,9 @@ export class ExtractionController {
   @UseGuards(StructuredThrottlerGuard)
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
   async reprocess(@Body() dto: ReprocessDto) {
-    // XOR validation: either (marketplace + url) or productKey is required.
+    // OR validation: at least one of (marketplace + url) or productKey is required.
+    // When both are provided, productKey is used for cache invalidation and
+    // marketplace+url for re-extraction (intentional — not a bug).
     // Validated here because class-validator 0.15.1 skips validators on
     // undefined properties, making property-level XOR unreachable on empty bodies.
     const hasMarketplaceUrl = !!dto.marketplace && !!dto.url;
