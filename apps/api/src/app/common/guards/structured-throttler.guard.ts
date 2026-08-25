@@ -31,6 +31,9 @@ export class StructuredThrottlerGuard extends ThrottlerGuard {
         code: ErrorCodes.RATE_LIMITED,
         message: 'Rate limit exceeded',
         // HTTP Retry-After semantics are SECONDS; the throttler ttl is ms.
+        // Conservative: always returns the full window. The throttler v6 API
+        // does not expose per-key time-to-reset, so we overestimate rather
+        // than underestimate (safe for clients, technically imprecise).
         retryAfter: Math.ceil(throttlerLimitDetail.ttl / 1000),
       },
       429,
