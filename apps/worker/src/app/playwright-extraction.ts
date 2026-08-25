@@ -50,6 +50,12 @@ function isPrivateOrReservedIp(ip: string): boolean {
     if (parts[0] === 192 && parts[1] === 0 && parts[2] === 0) return true;
     // 198.18.0.0/15 (benchmarking — RFC 2544)
     if (parts[0] === 198 && (parts[1] === 18 || parts[1] === 19)) return true;
+    // 198.51.100.0/24 (TEST-NET-2, RFC 5737)
+    if (parts[0] === 198 && parts[1] === 51 && parts[2] === 100) return true;
+    // 203.0.113.0/24 (TEST-NET-3, RFC 5737)
+    if (parts[0] === 203 && parts[1] === 0 && parts[2] === 113) return true;
+    // 224.0.0.0/4 (multicast)
+    if (parts[0] >= 224 && parts[0] <= 239) return true;
     return false;
   }
   if (isIPv6(ip)) {
