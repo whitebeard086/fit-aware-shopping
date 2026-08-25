@@ -50,8 +50,12 @@ export class HealthController implements OnModuleDestroy {
 
     let redis: 'up' | 'down';
     try {
+      const pingPromise = this.redis.ping();
+      void pingPromise.catch(() => {
+        // loser-promise no-op catch — prevents unhandled rejection if timeout wins
+      });
       await Promise.race([
-        this.redis.ping(),
+        pingPromise,
         new Promise<never>((_, reject) => {
           const timer = setTimeout(
             () => reject(new Error('health-redis-timeout')),
