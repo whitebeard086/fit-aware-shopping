@@ -40,7 +40,13 @@ export class HealthController implements OnModuleDestroy {
   @Public()
   @Get()
   async check() {
-    await this.prisma.$queryRaw`SELECT 1`;
+    let db: 'up' | 'down';
+    try {
+      await this.prisma.$queryRaw`SELECT 1`;
+      db = 'up';
+    } catch {
+      db = 'down';
+    }
 
     let redis: 'up' | 'down';
     try {
@@ -60,8 +66,8 @@ export class HealthController implements OnModuleDestroy {
     }
 
     return {
-      status: 'ok',
-      db: 'up',
+      status: db === 'up' && redis === 'up' ? 'ok' : 'degraded',
+      db,
       redis,
       engineVersion: ENGINE_VERSION,
     };
