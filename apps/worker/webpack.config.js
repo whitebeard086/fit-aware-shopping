@@ -29,7 +29,10 @@ module.exports = {
       compiler: 'tsc',
       main: './src/main.ts',
       tsConfig: './tsconfig.app.json',
-      assets: ["./src/assets"],
+      // No static assets: this is a Node backend service. Must stay [] —
+      // NxAppWebpackPlugin eagerly fs.statSync()s each entry at config load,
+      // so a dangling path here breaks `webpack-cli build` before compilation.
+      assets: [],
       optimization: false,
       outputHashing: 'none',
       generatePackageJson: false,
