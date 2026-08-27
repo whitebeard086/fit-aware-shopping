@@ -49,11 +49,30 @@ describe('isTemuGoodsUrl', () => {
     expect(isTemuGoodsUrl('https://www.temu.com/goods.html?goods_id=601193517091571&x=1')).toBe(true);
   });
 
+  it('accepts live 2026 Temu path-form goods URLs (<slug>-g-<id>.html)', () => {
+    // Real captured URLs — what clicking a product from search lands on.
+    expect(
+      isTemuGoodsUrl('https://www.temu.com/ca/1pc-tote-bag-g-601101223241730.html'),
+    ).toBe(true);
+    expect(isTemuGoodsUrl('https://www.temu.com/do/camiseta--g-605923531679265.html')).toBe(true);
+    expect(isTemuGoodsUrl('https://www.temu.com/hoodie-shirt-1-g-605728379136156.html')).toBe(true);
+  });
+
+  it('accepts locale-prefixed /goods.html and .html-suffixed goods_id values', () => {
+    expect(isTemuGoodsUrl('https://www.temu.com/ca/goods.html?goods_id=601193517091571')).toBe(true);
+    expect(
+      isTemuGoodsUrl('https://www.temu.com/goods.html?_bg_fs=1&goods_id=601099769178067.html'),
+    ).toBe(true);
+  });
+
   it('rejects hosts, paths, and ids that do not match (D-06)', () => {
     expect(isTemuGoodsUrl('https://evil-temu.com/goods.html?goods_id=601193517091571')).toBe(false);
+    expect(isTemuGoodsUrl('https://www.temu.com.evil.com/goods.html?goods_id=601193517091571')).toBe(false);
     expect(isTemuGoodsUrl('https://www.temu.com/search.html?goods_id=601193517091571')).toBe(false);
+    expect(isTemuGoodsUrl('https://www.temu.com/channel/best-sellers.html')).toBe(false);
     expect(isTemuGoodsUrl('https://www.temu.com/goods.html')).toBe(false);
     expect(isTemuGoodsUrl('https://www.temu.com/goods.html?goods_id=abc')).toBe(false);
+    expect(isTemuGoodsUrl('https://www.temu.com/slug-g-notanumber.html')).toBe(false);
     expect(isTemuGoodsUrl('https://www.temu.com/')).toBe(false);
     expect(isTemuGoodsUrl('not a url')).toBe(false);
   });
@@ -74,6 +93,21 @@ describe('TemuAdapter.extractProduct — rawData primary path (D-01)', () => {
     expect(result.currency).toBe('USD');
     expect(result.extractionMethod).toBe('ssr-state');
     expect(result.extractorVersion).toBe('0.1.0');
+  });
+
+  it('derives externalId from live path-form URLs (<slug>-g-<id>.html)', async () => {
+    const html = loadFixture('synthetic-mixed-units');
+    const url =
+      'https://www.temu.com/ca/mixed-units-hoodie-g-605728379136156.html';
+    const { page } = makePage(html, url);
+
+    // canHandle must accept the live navigation URL shape (regression:
+    // the strict /goods.html-only predicate silently skipped real pages).
+    const adapter = new TemuAdapter();
+    expect(adapter.canHandle(url)).toBe(true);
+
+    const result = await adapter.extractProduct(page);
+    expect(result.externalId).toBe('605728379136156');
   });
 
   it('composes {specValue}: {sizeDesc} lines and normalizes via parseChartText→normalizeChart (Pitfall 5, Pattern 2)', async () => {
@@ -335,4 +369,122 @@ describe('TemuAdapter real-fixture regression (D-08/D-09/D-10)', () => {
       expect(r1).toEqual(r2);
     },
   );
+});
+
+describe('TemuAdapter.extractProduct — wire-cap clamping (debug normalize-422-live-temu)', () => {
+  /**
+   * Regression guard for the live-Temu 422: the API's NormalizeDto caps
+   * (@MaxLength title 256 / url 512 / rawSizeChart 10_000) hard-reject
+   * over-cap payloads with 422 VALIDATION_FAILED before the engine runs.
+   * Live Temu titles/hrefs exceed those caps; synthetic fixtures never did.
+   * Every emitted field must fit its cap.
+   */
+
+  it('clamps an over-cap h1-fallback title to exactly @MaxLength(256)', async () => {
+    // No rawData script → title falls back to the page h1 (live pages with
+    // marketing-stuffed goodsName overflow the DTO cap and used to 422).
+    const longTitle = `X`.repeat(300) + ' Trendy Oversize Marketing Name';
+    const html = `<html><body><h1>${longTitle}</h1></body></html>`;
+    const { page } = makePage(html, 'https://www.temu.com/ca/tote-bag-g-601101223241730.html');
+
+    const result = await new TemuAdapter().extractProduct(page);
+    expect(result.title).toHaveLength(256); // exactly at cap → passes @MaxLength
+  });
+
+  it('leaves under-cap titles untouched', async () => {
+    const html = '<html><body><h1>Mixed Units Hoodie</h1></body></html>';
+    const { page } = makePage(html, 'https://www.temu.com/goods.html?goods_id=601193517091572');
+    const result = await new TemuAdapter().extractProduct(page);
+    expect(result.title).toBe('Mixed Units Hoodie');
+  });
+
+  it('canonicalizes a tracking-heavy over-cap URL to the identity-preserving goods.html form', async () => {
+    const html = loadFixture('synthetic-mixed-units');
+    const longUrl =
+      'https://www.temu.com/ca/mixed-units-hoodie-g-605728379136156.html' +
+      `?_bg_fs=1&goods_id=605728379136156&pad=${'q'.repeat(600)}`;
+    const { page } = makePage(html, longUrl);
+
+    const result = await new TemuAdapter().extractProduct(page);
+    expect(result.url).toBe('https://www.temu.com/goods.html?goods_id=605728379136156');
+    expect(result.externalId).toBe('605728379136156'); // identity preserved
+    expect(result.url!.length).toBeLessThanOrEqual(512);
+  });
+
+  it('keeps tracking-param URLs verbatim when they are under the cap', async () => {
+    const html = loadFixture('synthetic-mixed-units');
+    const url =
+      'https://www.temu.com/ca/tote-bag-g-601101223241730.html' +
+      '?_bg_fs=1&refer_page_name=search&refer_page_el=grid_item&_x_sessn_id=abc123';
+    const { page } = makePage(html, url);
+
+    const result = await new TemuAdapter().extractProduct(page);
+    expect(result.url).toBe(url); // unchanged — no information destroyed
+  });
+
+  it('treats an over-cap size-guide image URL as "no image chart" so the ladder continues (D-04/D-03)', async () => {
+    const hugeImage = `https://img.kwcdn.com/size-guide/${'a'.repeat(600)}.png`;
+    const rawData = {
+      store: {
+        goods: { goodsName: 'Image Chart Dress', normalPrice: 1999 },
+        sku: [],
+        skuControl: { sizeGuideSpecKey: 'Size' },
+        sizeGuide: { show: 1, imageUrl: hugeImage },
+      },
+    };
+    const html =
+      `<html><head><script>window.rawData = ${JSON.stringify(rawData)};</script></head>` +
+      '<body><h1>Image Chart Dress</h1></body></html>';
+    const { page } = makePage(html, 'https://www.temu.com/dress-g-605923531679265.html');
+
+    const result = await new TemuAdapter().extractProduct(page);
+    // Over-cap image is unusable on the wire — must NOT be emitted (would
+    // 422), must NOT claim image-chart, and chart-hard degrade applies.
+    expect(result.sizeChartImageUrl).toBeUndefined();
+    expect(result.extractionMethod).not.toBe('image-chart');
+  });
+
+  it('keeps an under-cap size-guide image URL and the image-chart marker (D-04)', async () => {
+    const rawData = {
+      store: {
+        goods: { goodsName: 'Image Chart Dress', normalPrice: 1999 },
+        sku: [],
+        skuControl: { sizeGuideSpecKey: 'Size' },
+        sizeGuide: { show: 1, imageUrl: 'https://img.kwcdn.com/size-guide/chart.png' },
+      },
+    };
+    const html =
+      `<html><head><script>window.rawData = ${JSON.stringify(rawData)};</script></head>` +
+      '<body><h1>Image Chart Dress</h1></body></html>';
+    const { page } = makePage(html, 'https://www.temu.com/dress-g-605923531679265.html');
+
+    const result = await new TemuAdapter().extractProduct(page);
+    expect(result.sizeChartImageUrl).toBe('https://img.kwcdn.com/size-guide/chart.png');
+    expect(result.extractionMethod).toBe('image-chart');
+  });
+
+  it('clamps composed rawSizeChart to exactly @MaxLength(10_000)', async () => {
+    // Many SKUs × long measurements — a pathological catalog overflows the
+    // chart-text cap. Truncation may shear the final line; parseChartText
+    // drops unparseable rows with dropped-row diagnostics (D-14).
+    const skus = Array.from({ length: 200 }, (_, i) => ({
+      specs: [{ specKey: 'Size', specValue: `S${i}` }],
+      sizeDesc: `Bust: ${40 + (i % 20)}.${i % 10} inch, `.repeat(12),
+    }));
+    const rawData = {
+      store: {
+        goods: { goodsName: 'Huge Catalog', normalPrice: 2599 },
+        sku: skus,
+        skuControl: { sizeGuideSpecKey: 'Size' },
+      },
+    };
+    const html =
+      `<html><head><script>window.rawData = ${JSON.stringify(rawData)};</script></head>` +
+      '<body></body></html>';
+    const { page } = makePage(html, 'https://www.temu.com/catalog-g-601193517091573.html');
+
+    const result = await new TemuAdapter().extractProduct(page);
+    expect(result.rawSizeChart).toBeDefined();
+    expect(result.rawSizeChart!.length).toBeLessThanOrEqual(10_000);
+  });
 });

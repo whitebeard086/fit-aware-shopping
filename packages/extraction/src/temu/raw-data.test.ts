@@ -20,7 +20,7 @@ function pageWithScripts(scripts: string[]): PageContext {
       document.querySelector<T>(selector),
     querySelectorAll: <T extends Element>(selector: string) =>
       Array.from(document.querySelectorAll<T>(selector)),
-    click: () => undefined,
+    click: () => Promise.resolve(),
   };
 }
 

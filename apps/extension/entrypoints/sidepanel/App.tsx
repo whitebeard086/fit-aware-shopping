@@ -37,6 +37,7 @@ import ProfileForm from './components/ProfileForm';
 import ProfileSelector from './components/ProfileSelector';
 import InsufficientDataCard from './components/InsufficientDataCard';
 import EarlyDiagnosticsBanner from './components/EarlyDiagnosticsBanner';
+import NormalizeErrorCard, { type NormalizeError } from './components/NormalizeErrorCard';
 import { getMarketplaceBadgeLabel } from '../../lib/badge';
 
 const queryClient = new QueryClient();
@@ -128,6 +129,7 @@ function AppContent() {
   const [normalizedResult, setNormalizedResult] = useState<NormalizeResult | null>(null);
   const [normalizing, setNormalizing] = useState(false);
   const [normalizeFailed, setNormalizeFailed] = useState(false);
+  const [normalizeError, setNormalizeError] = useState<NormalizeError | null>(null);
   const [recheckNonce, setRecheckNonce] = useState(0);
   const requestIdRef = useRef(0);
 
@@ -172,14 +174,22 @@ function AppContent() {
     apiClientRef.current = client;
     setNormalizing(true);
     setNormalizeFailed(false);
+    setNormalizeError(null);
     setNormalizedResult(null);
     try {
       const result = await client.normalize(raw);
       if (requestIdRef.current !== requestId) return; // stale response
       setNormalizedResult(result);
-    } catch {
+    } catch (err) {
       if (requestIdRef.current !== requestId) return;
       setNormalizeFailed(true);
+      // Surface WHY the request was rejected (e.g. 422 VALIDATION_FAILED
+      // with class-validator messages) instead of swallowing the body, and
+      // log the exact outgoing payload so rejected bodies are inspectable.
+      if (err instanceof ApiError) {
+        setNormalizeError({ code: err.code, message: err.message });
+      }
+      console.warn('[CheckMyFit] normalize failed — outgoing payload:', raw);
     } finally {
       if (requestIdRef.current === requestId) setNormalizing(false);
     }
@@ -226,6 +236,20 @@ function AppContent() {
     // Force a fresh normalize run even when the URL is unchanged (same page).
     setRecheckNonce((n) => n + 1);
   }, []);
+
+  /**
+   * Manual normalize retry (debug normalize-422-live-temu user request):
+   * logs the EXACT outgoing request payload to the console before
+   * re-sending, so a rejected body (e.g. 422 VALIDATION_FAILED) can be
+   * inspected field-by-field. The nonce bump re-runs the auto-normalize
+   * effect with the same stored productData — identical bytes on the wire.
+   */
+  const handleRetryNormalize = useCallback(() => {
+    if (!productData) return;
+    console.log('[CheckMyFit] Retry normalize — outgoing payload:', productData);
+    console.log('[CheckMyFit] Retry normalize — request body (JSON):', JSON.stringify(productData));
+    setRecheckNonce((n) => n + 1);
+  }, [productData]);
 
   const evaluateMutation = useMutation({
     mutationFn: async (): Promise<FitEvaluation> => {
@@ -481,17 +505,7 @@ function AppContent() {
       )}
 
       {normalizeFailed && (
-        <div
-          style={{
-            padding: '12px',
-            backgroundColor: '#fee2e2',
-            borderRadius: '8px',
-            color: '#991b1b',
-            fontSize: '14px',
-          }}
-        >
-          Something went wrong. Could not prepare the size chart. Try again.
-        </div>
+        <NormalizeErrorCard error={normalizeError} onRetry={handleRetryNormalize} />
       )}
 
       {!normalizing && normalizedResult?.fail && (

@@ -24,7 +24,7 @@ const FIXTURE_URL = 'http://localhost:8080/product/shirt-1.html';
  * No-op click for fixture pages — the size-guide reveal ladder (click
  * + re-scan) is exercised by the Temu adapter tests (Plan 2).
  */
-const noopClick = (): void => undefined;
+const noopClick = (): Promise<void> => Promise.resolve();
 
 /** Build a PageContext over the jsdom global document. */
 function makePage(html: string): PageContext {
@@ -51,6 +51,20 @@ describe('FixtureAdapter', () => {
 
     const result = await new FixtureAdapter().extractProduct(page);
     expect(result.title).toBe('Test Shirt');
+  });
+
+  it('clamps an over-cap h1 title to exactly 256 chars (wire-cap parity, debug normalize-422-live-temu)', async () => {
+    const longTitle = 'Y'.repeat(300);
+    const page = makePage(`
+      <h1>${longTitle}</h1>
+      <table id="size-chart">
+        <thead><tr><th>Size</th><th>Chest</th></tr></thead>
+        <tbody><tr><td>M</td><td>40"</td></tr></tbody>
+      </table>
+    `);
+
+    const result = await new FixtureAdapter().extractProduct(page);
+    expect(result.title).toHaveLength(256); // at cap → passes NormalizeDto @MaxLength
   });
 
   it('extracts URL from page context', async () => {

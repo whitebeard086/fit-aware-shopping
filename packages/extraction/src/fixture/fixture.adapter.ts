@@ -16,6 +16,7 @@
 
 import { EXTRACTOR_VERSION, type MarketplaceExtractor, type RawProductData } from '../types.js';
 import type { PageContext } from '../page-context.js';
+import { WIRE_CAPS, clampWireString } from '../wire-caps.js';
 
 /** Marketplace identifier for local fixture pages. */
 export const FIXTURE_MARKETPLACE = 'fixture' as const;
@@ -102,8 +103,11 @@ export class FixtureAdapter implements MarketplaceExtractor {
     return {
       marketplace: FIXTURE_MARKETPLACE,
       url,
-      title,
-      rawSizeChart,
+      // Wire-cap clamping (parity with TemuAdapter, debug
+      // normalize-422-live-temu): emitted strings must fit the normalize
+      // endpoint's NormalizeDto caps or the API hard-rejects with 422.
+      title: clampWireString(title, WIRE_CAPS.title),
+      rawSizeChart: clampWireString(rawSizeChart, WIRE_CAPS.rawSizeChart),
       rawAttributes: {
         sizeChartTable: { headers, rows },
       },

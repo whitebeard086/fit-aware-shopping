@@ -28,6 +28,7 @@
 
 import { EXTRACTOR_VERSION, type MarketplaceExtractor, type RawProductData } from '../types.js';
 import type { PageContext } from '../page-context.js';
+import { WIRE_CAPS, clampWireString, fitWireUrl } from '../wire-caps.js';
 import { EXTRACTION_METHOD_DOM } from '../fixture/fixture.adapter.js';
 import { parseRawDataScript, type TemuRawData, type TemuSku } from './raw-data.js';
 
@@ -45,38 +46,64 @@ export const PRICE_MISSING = 'PRICE_MISSING';
 /** Diagnostic code for a missing size chart (D-03 — chart-hard, non-fatal here). */
 export const SIZE_CHART_MISSING = 'SIZE_CHART_MISSING';
 
+/**
+ * Whether a size-chart image URL is usable on the wire (D-04). Live CDN
+ * image URLs can exceed the normalize endpoint's @MaxLength(512); an
+ * over-cap URL is treated as "no image chart advertised" so the extraction
+ * ladder continues (DOM/reveal fallbacks, then chart-hard fail:true per
+ * D-03) instead of emitting a payload the API would hard-reject with 422.
+ */
+function usableImageUrl(url: string | undefined): string | undefined {
+  if (!url || url.length > WIRE_CAPS.url) return undefined;
+  return url;
+}
+
 /** PageContext selector for the visible-DOM size chart (table or div grid). */
 const CHART_SELECTOR = 'table, [class*="sizeGuide"], [class*="size-guide"]';
 
 /**
- * Strict Temu goods-page URL matcher (D-06).
+ * Extract the numeric goods_id from either real-world Temu goods URL
+ * shape, or undefined when the URL is not a goods page.
  *
- * Accepts host `temu.com` or `*.temu.com`, path exactly `/goods.html`,
- * and a numeric `goods_id` query param. Returns false otherwise.
+ * Accepted shapes (host must be `temu.com` / `*.temu.com`, D-06):
+ *  1. Canonical query form — `/goods.html?...&goods_id=<digits>` (an
+ *     optional `.html` suffix on the value is tolerated; Temu share links
+ *     carry it, e.g. `goods_id=601098512413021.html`). Locale-prefixed
+ *     paths (`/ca/goods.html`) are accepted too.
+ *  2. Path form — `<slug>-g-<digits>.html`, optionally behind locale
+ *     segments. This is what live Temu navigation lands on (2026
+ *     captures: `/ca/tote-bag-g-601101223241730.html`,
+ *     `/do/camiseta--g-605923531679265.html`).
  */
-export function isTemuGoodsUrl(raw: string): boolean {
+export function extractTemuGoodsId(raw: string): string | undefined {
   try {
     const u = new URL(raw);
     const host = u.hostname.toLowerCase();
-    if (host !== 'temu.com' && !host.endsWith('.temu.com')) return false;
-    if (u.pathname !== '/goods.html') return false;
-    const goodsId = u.searchParams.get('goods_id');
-    return goodsId !== null && /^\d+$/.test(goodsId);
+    if (host !== 'temu.com' && !host.endsWith('.temu.com')) return undefined;
+
+    // Canonical query form.
+    if (/\/goods\.html$/i.test(u.pathname)) {
+      const goodsId = u.searchParams.get('goods_id');
+      const m = /^(\d+)(?:\.html)?$/i.exec(goodsId ?? '');
+      if (m) return m[1];
+    }
+
+    // Path form (live navigation): <slug>-g-<id>[.html].
+    const pm = /-g-(\d+)(?:\.html)?$/i.exec(u.pathname);
+    if (pm) return pm[1];
+
+    return undefined;
   } catch {
-    return false;
+    return undefined;
   }
 }
 
 /**
- * Extract the numeric goods_id from a matched Temu goods URL, or undefined.
+ * Strict Temu goods-page URL matcher (D-06). True when the URL carries a
+ * Temu goods id in either the canonical query form or the live path form.
  */
-function goodsIdFromUrl(url: string): string | undefined {
-  try {
-    const goodsId = new URL(url).searchParams.get('goods_id');
-    return goodsId && /^\d+$/.test(goodsId) ? goodsId : undefined;
-  } catch {
-    return undefined;
-  }
+export function isTemuGoodsUrl(raw: string): boolean {
+  return extractTemuGoodsId(raw) !== undefined;
 }
 
 /**
@@ -146,7 +173,7 @@ function composeSizeChart(
 
   // Image-only detection (D-04): sizeGuide.show === 1 with no text chart.
   if (lines.length === 0 && store?.sizeGuide?.show === 1) {
-    const imageUrl = findSizeGuideImageUrl(rawData);
+    const imageUrl = usableImageUrl(findSizeGuideImageUrl(rawData));
     if (imageUrl) {
       return { chartText: '', sizeChartImageUrl: imageUrl };
     }
@@ -333,7 +360,7 @@ export class TemuAdapter implements MarketplaceExtractor {
 
     if (!chartText && !sizeChartImageUrl && rawData?.store?.sizeGuide?.show === 1) {
       // Image-only detection (D-04) — no screenshot/LLM work in Phase 4.
-      const imageUrl = findSizeGuideImageUrl(rawData);
+      const imageUrl = usableImageUrl(findSizeGuideImageUrl(rawData));
       if (imageUrl) {
         sizeChartImageUrl = imageUrl;
         extractionMethod = EXTRACTION_METHOD_IMAGE_CHART;
@@ -363,19 +390,31 @@ export class TemuAdapter implements MarketplaceExtractor {
         }
       : undefined;
 
+    // Wire-cap clamping (debug normalize-422-live-temu): live page strings
+    // are untrusted and can exceed the normalize endpoint's ASVS V5 payload
+    // caps (T-04-05..07). Over-cap title/url/rawSizeChart previously reached
+    // the API's ValidationPipe and hard-failed with 422 VALIDATION_FAILED
+    // before the engine ran. Clamp here so every emitted payload fits.
+    const externalId = clampWireString(extractTemuGoodsId(url) ?? '', WIRE_CAPS.externalId);
+    const wireUrl = fitWireUrl(url, WIRE_CAPS.url, () =>
+      // Identity-preserving canonical form when tracking-heavy hrefs exceed
+      // the url cap (matches the captured-fixture URL shape).
+      externalId ? `https://www.temu.com/goods.html?goods_id=${externalId}` : undefined,
+    );
+
     const result: RawProductData = {
       marketplace: TEMU_MARKETPLACE,
-      externalId: goodsIdFromUrl(url),
-      url,
+      externalId: externalId || undefined,
+      url: wireUrl,
       extractionMethod,
       extractorVersion: EXTRACTOR_VERSION,
     };
-    if (title) result.title = title;
+    if (title) result.title = clampWireString(title, WIRE_CAPS.title);
     if (price !== undefined) {
       result.price = price;
-      result.currency = currency;
+      result.currency = currency ? clampWireString(currency, WIRE_CAPS.currency) : currency;
     }
-    if (chartText) result.rawSizeChart = chartText;
+    if (chartText) result.rawSizeChart = clampWireString(chartText, WIRE_CAPS.rawSizeChart);
     if (sizeChartImageUrl) result.sizeChartImageUrl = sizeChartImageUrl;
     if (rawAttributes) result.rawAttributes = rawAttributes;
 
